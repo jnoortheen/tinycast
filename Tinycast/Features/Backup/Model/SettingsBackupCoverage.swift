@@ -66,6 +66,7 @@ enum SettingsBackupCoverage {
         "pomodoroAutoStartBreaks": .pomodoroAutoStartBreaks,
         "pomodoroAutoStartWork": .pomodoroAutoStartWork,
         "pomodoroPlaysSounds": .pomodoroPlaysSounds,
+        "pomodoroPersistentAlert": .pomodoroPersistentAlert,
         "windowManagementEnabled": .windowManagementEnabled,
         "windowManagementShowInLauncher": .windowManagementShowInLauncher,
         "windowGap": .windowGap,

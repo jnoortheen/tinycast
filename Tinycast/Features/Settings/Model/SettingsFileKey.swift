@@ -109,6 +109,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case pomodoroAutoStartBreaks = "pomodoro.autoStartBreaks"
     case pomodoroAutoStartWork = "pomodoro.autoStartWork"
     case pomodoroPlaysSounds = "pomodoro.playsSounds"
+    case pomodoroPersistentAlert = "pomodoro.persistentAlert"
     case pomodoroCommands = "pomodoro.commands"
     case windowManagementEnabled = "windowManagement.enabled"
     case windowManagementShowInLauncher = "windowManagement.showInLauncher"

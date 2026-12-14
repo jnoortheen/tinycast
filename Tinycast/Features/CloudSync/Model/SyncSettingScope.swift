@@ -59,7 +59,7 @@ enum SyncSettingScope {
             .altTabShowsHidden, .altTabShowsFullscreen, .altTabShowDelayMs, .altTabExcludedApps,
             .pomodoroWorkMinutes, .pomodoroShortBreakMinutes, .pomodoroLongBreakMinutes,
             .pomodoroSessionsBeforeLongBreak, .pomodoroAutoStartBreaks, .pomodoroAutoStartWork,
-            .pomodoroPlaysSounds,
+            .pomodoroPlaysSounds, .pomodoroPersistentAlert,
             .windowManagementShowInLauncher, .windowGap, .windowCycle, .windowWrapsDisplays,
             .windowKeepsProportions, .windowLayoutsShowInLauncher, .windowRoomsShowInLauncher,
             .clipboardRetention, .clipboardDefaultAction, .clipboardDisabledApps, .emojiSkinTone,

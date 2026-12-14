@@ -15,3 +15,9 @@ session-count intervals, plus a live menu bar countdown while active.
   (running or paused) and removes it immediately on reset or disable.
 - **Disabling Pomodoro stops the session.** Turning off `pomodoroEnabled` hides its commands from
   `AppIndex`, resets any active timer, cancels the tick task, and removes the menu bar item.
+- **Completion sound and persistent alert.** `PomodoroSoundRunner` constructs a fresh
+  `AVAudioPlayer` per chime (falling back to `NSSound` and `NSSound.beep()`) so output device
+  changes do not leave a stale sink. When `pomodoroPersistentAlert` is enabled and a completed phase
+  does not auto-start the next one, `PomodoroCoordinator` presents a non-activating dialog with
+  `dismissesOnResignKey = false` so it stays visible across focus changes until answered or cleared
+  by a manual timer action.

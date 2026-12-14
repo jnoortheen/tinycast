@@ -70,6 +70,7 @@ extension SettingsBackup {
             pomodoroAutoStartBreaks: s.pomodoroAutoStartBreaks,
             pomodoroAutoStartWork: s.pomodoroAutoStartWork,
             pomodoroPlaysSounds: s.pomodoroPlaysSounds,
+            pomodoroPersistentAlert: s.pomodoroPersistentAlert,
             windowManagementEnabled: s.windowManagementEnabled,
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
             windowGap: s.windowGap,
@@ -464,6 +465,10 @@ extension SettingsBackup {
         }
         if let flag = s.pomodoroPlaysSounds {
             settings.pomodoroPlaysSounds = flag
+            count += 1
+        }
+        if let flag = s.pomodoroPersistentAlert {
+            settings.pomodoroPersistentAlert = flag
             count += 1
         }
         if let apps = s.altTabExcludedApps {

@@ -76,6 +76,7 @@ enum AppSettingsKey: String, CaseIterable {
     case pomodoroAutoStartBreaks = "pomodoroAutoStartBreaks"
     case pomodoroAutoStartWork = "pomodoroAutoStartWork"
     case pomodoroPlaysSounds = "pomodoroPlaysSounds"
+    case pomodoroPersistentAlert = "pomodoroPersistentAlert"
     case windowManagementEnabled = "windowManagementEnabled"
     case windowManagementShowInLauncher = "windowManagementShowInLauncher"
     case windowGap = "windowManagementGap"

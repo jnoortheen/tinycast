@@ -29,6 +29,7 @@ final class DialogPanel: NSPanel, AnimatedPanel {
         isFloatingPanel = true
         level = .dialog
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        hidesOnDeactivate = false
         isMovableByWindowBackground = false
         titleVisibility = .hidden
         titlebarAppearsTransparent = true

@@ -141,4 +141,32 @@ struct PomodoroTests {
         #expect(!state.isActive)
         #expect(state.remaining(at: Self.start) == 0)
     }
+
+    @Test func transitionAlertCopyMatchesNextPhase() {
+        let shortBreak = PomodoroTransition.workCompleted(
+            nextPhase: .shortBreak, autoStarted: false, nextMinutes: 5)
+        #expect(!shortBreak.autoStarted)
+        #expect(shortBreak.nextPhase == .shortBreak)
+        #expect(shortBreak.alertSymbol == "cup.and.saucer.fill")
+        #expect(shortBreak.alertTitle == String(localized: "Focus session complete"))
+        #expect(shortBreak.alertMessage == String(localized: "Ready to start a 5 min short break?"))
+        #expect(shortBreak.alertConfirmTitle == String(localized: "Start Short Break"))
+
+        let longBreak = PomodoroTransition.workCompleted(
+            nextPhase: .longBreak, autoStarted: false, nextMinutes: 15)
+        #expect(longBreak.nextPhase == .longBreak)
+        #expect(longBreak.alertSymbol == "leaf.fill")
+        #expect(longBreak.alertTitle == String(localized: "Focus cycle complete"))
+        #expect(longBreak.alertMessage == String(localized: "Ready to start a 15 min long break?"))
+        #expect(longBreak.alertConfirmTitle == String(localized: "Start Long Break"))
+
+        let focus = PomodoroTransition.breakCompleted(
+            wasLongBreak: false, autoStarted: true, nextMinutes: 25)
+        #expect(focus.autoStarted)
+        #expect(focus.nextPhase == .work)
+        #expect(focus.alertSymbol == "timer")
+        #expect(focus.alertTitle == String(localized: "Break is over"))
+        #expect(focus.alertMessage == String(localized: "Ready to start a 25 min focus session?"))
+        #expect(focus.alertConfirmTitle == String(localized: "Start Focus"))
+    }
 }

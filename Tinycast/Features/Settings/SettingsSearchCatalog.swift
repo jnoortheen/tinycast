@@ -532,6 +532,9 @@ enum SettingsSearchCatalog {
             .pomodoroBehavior, "Play sound when timer ends",
             keywords: ["audio", "alert", "chime", "notification"]),
         .init(
+            .pomodoroBehavior, "Persistent alert when session ends",
+            keywords: ["dialog", "popup", "prompt", "reminder", "modal", "notification"]),
+        .init(
             group: .pomodoroCommands, "Pomodoro commands",
             keywords: ["shortcut", "hotkey", "alias", "launcher"])
     ]

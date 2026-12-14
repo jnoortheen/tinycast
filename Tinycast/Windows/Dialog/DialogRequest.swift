@@ -30,6 +30,7 @@ struct DialogRequest {
     var defaultIndex: Int
     /// Resolved when the dialog goes without a choice: Esc, or losing key status.
     var cancelIndex: Int
+    var dismissesOnResignKey: Bool = true
     /// The caller reads the result back out of the state object it passed in.
     var accessory: DialogAccessory?
 }

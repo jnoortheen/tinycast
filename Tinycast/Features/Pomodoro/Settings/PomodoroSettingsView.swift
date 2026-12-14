@@ -76,6 +76,10 @@ struct PomodoroSettingsView: View {
             Toggle(isOn: settings.pomodoroPlaysSounds) {
                 SettingsRowTitle(.pomodoroBehavior, "Play sound when timer ends")
             }
+            Toggle(isOn: settings.pomodoroPersistentAlert) {
+                SettingsRowTitle(.pomodoroBehavior, "Persistent alert when session ends")
+                Text("Keeps an alert on screen when waiting to start the next session.")
+            }
         } header: {
             SettingsSectionHeader(.pomodoroBehavior)
         }

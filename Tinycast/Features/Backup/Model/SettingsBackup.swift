@@ -87,6 +87,7 @@ struct SettingsBackup: Codable {
         var pomodoroAutoStartBreaks: Bool?
         var pomodoroAutoStartWork: Bool?
         var pomodoroPlaysSounds: Bool?
+        var pomodoroPersistentAlert: Bool?
         var windowManagementEnabled: Bool?
         var windowManagementShowInLauncher: Bool?
         var windowGap: Int?

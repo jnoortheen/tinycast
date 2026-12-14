@@ -520,6 +520,10 @@ final class AppSettings {
         didSet { defaults.set(pomodoroPlaysSounds, forKey: Key.pomodoroPlaysSounds.rawValue) }
     }
 
+    var pomodoroPersistentAlert: Bool {
+        didSet { defaults.set(pomodoroPersistentAlert, forKey: Key.pomodoroPersistentAlert.rawValue) }
+    }
+
     var pomodoroConfiguration: PomodoroConfiguration {
         PomodoroConfiguration(
             workMinutes: pomodoroWorkMinutes,
@@ -956,6 +960,7 @@ final class AppSettings {
         case .pomodoroAutoStartBreaks: adopt(\.pomodoroAutoStartBreaks, from: stored)
         case .pomodoroAutoStartWork: adopt(\.pomodoroAutoStartWork, from: stored)
         case .pomodoroPlaysSounds: adopt(\.pomodoroPlaysSounds, from: stored)
+        case .pomodoroPersistentAlert: adopt(\.pomodoroPersistentAlert, from: stored)
         case .windowManagementEnabled: adopt(\.windowManagementEnabled, from: stored)
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
@@ -1305,6 +1310,7 @@ final class AppSettings {
         pomodoroPlaysSounds =
             defaults.object(forKey: Key.pomodoroPlaysSounds.rawValue) == nil
             || defaults.bool(forKey: Key.pomodoroPlaysSounds.rawValue)
+        pomodoroPersistentAlert = defaults.bool(forKey: Key.pomodoroPersistentAlert.rawValue)
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =
             defaults.object(forKey: Key.windowManagementShowInLauncher.rawValue) == nil

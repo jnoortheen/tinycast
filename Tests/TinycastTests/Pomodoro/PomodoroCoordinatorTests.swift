@@ -10,9 +10,37 @@ struct PomodoroCoordinatorTests {
         func remove() { isRemoved = true }
     }
 
+    @MainActor
+    private final class StubPlayer: PomodoroSoundRunner.Player {
+        var prepareCount = 0
+        var playCount = 0
+        var stopCount = 0
+        var shouldPlay = true
+
+        @discardableResult func prepareToPlay() -> Bool {
+            prepareCount += 1
+            return true
+        }
+
+        @discardableResult func play() -> Bool {
+            playCount += 1
+            return shouldPlay
+        }
+
+        func stop() {
+            stopCount += 1
+        }
+    }
+
     private final class Recorder {
         var menuBars: [StubMenuBar] = []
         var messages: [(String, DialogTone)] = []
+        var soundPlays = 0
+        var confirmRequests: [PomodoroTransition] = []
+        var confirmResponses: [Bool] = []
+        var dismissCount = 0
+        var isDialogBusy = false
+        var pendingConfirm: CheckedContinuation<Bool, Never>?
     }
 
     private final class ClockBox {
@@ -37,7 +65,7 @@ struct PomodoroCoordinatorTests {
         appIndex = AppIndex(ranking: ranking, aliases: AliasStore())
     }
 
-    private func makeCoordinator() -> PomodoroCoordinator {
+    private func makeCoordinator(usePendingConfirm: Bool = false) -> PomodoroCoordinator {
         let palette = PaletteState()
         let windowController = PaletteWindowController(core: AppCore.shared)
         let paletteCoordinator = PaletteCoordinator(
@@ -45,7 +73,7 @@ struct PomodoroCoordinatorTests {
             fileSearch: FileSearchSession(searchOperation: { _, _ in [] }),
             menuSearch: MenuSearchSession(), windowSwitch: WindowSwitchSession(),
             windowController: windowController)
-        let sound = PomodoroSoundRunner(play: {})
+        let sound = PomodoroSoundRunner(play: { [recorder] in recorder.soundPlays += 1 })
         return PomodoroCoordinator(
             session: session,
             settings: settings,
@@ -61,6 +89,21 @@ struct PomodoroCoordinatorTests {
             },
             showMessage: { [recorder] message, tone in
                 recorder.messages.append((message, tone))
+            },
+            confirmNextSession: { [recorder] transition in
+                recorder.confirmRequests.append(transition)
+                if usePendingConfirm {
+                    return await withCheckedContinuation { continuation in
+                        recorder.pendingConfirm = continuation
+                    }
+                }
+                return recorder.confirmResponses.isEmpty ? false : recorder.confirmResponses.removeFirst()
+            },
+            dismissAlert: { [recorder] in
+                recorder.dismissCount += 1
+            },
+            isDialogBusy: { [recorder] in
+                recorder.isDialogBusy
             })
     }
 
@@ -128,5 +171,160 @@ struct PomodoroCoordinatorTests {
         #expect(!appIndex.isCommandEnabled(.pomodoro))
         #expect(!session.state.isActive)
         #expect(recorder.menuBars[0].isRemoved)
+    }
+
+    @Test func soundRunnerCreatesFreshPlayerPerCompletionAndFallsBackOnFailure() {
+        @MainActor
+        final class SoundBox {
+            var createdPlayers: [StubPlayer] = []
+            var nextShouldPlay = true
+            var returnsNilPlayer = false
+            var fallbackCount = 0
+        }
+
+        let box = SoundBox()
+        let runner = PomodoroSoundRunner(
+            makePlayer: {
+                guard !box.returnsNilPlayer else { return nil }
+                let player = StubPlayer()
+                player.shouldPlay = box.nextShouldPlay
+                box.createdPlayers.append(player)
+                return player
+            },
+            fallbackPlay: { box.fallbackCount += 1 })
+
+        runner.playCompletion()
+        #expect(box.createdPlayers.count == 1)
+        #expect(box.createdPlayers[0].prepareCount == 1)
+        #expect(box.createdPlayers[0].playCount == 1)
+        #expect(box.createdPlayers[0].stopCount == 0)
+        #expect(box.fallbackCount == 0)
+
+        runner.playCompletion()
+        #expect(box.createdPlayers.count == 2)
+        #expect(box.createdPlayers[0].stopCount == 1)
+        #expect(box.createdPlayers[1].playCount == 1)
+        #expect(box.fallbackCount == 0)
+
+        box.nextShouldPlay = false
+        runner.playCompletion()
+        #expect(box.createdPlayers.count == 3)
+        #expect(box.createdPlayers[1].stopCount == 1)
+        #expect(box.fallbackCount == 1)
+
+        box.returnsNilPlayer = true
+        runner.playCompletion()
+        #expect(box.createdPlayers.count == 3)
+        #expect(box.fallbackCount == 2)
+    }
+
+    @Test func completionRespectsSoundToggle() {
+        settings.pomodoroWorkMinutes = 5
+        let coordinator = makeCoordinator()
+
+        settings.pomodoroPlaysSounds = true
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(5 * 60)
+        coordinator.handleTick()
+        #expect(recorder.soundPlays == 1)
+
+        settings.pomodoroPlaysSounds = false
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(5 * 60)
+        coordinator.handleTick()
+        #expect(recorder.soundPlays == 1)
+    }
+
+    @Test func persistentAlertResumesNextSessionWhenConfirmed() async {
+        settings.pomodoroWorkMinutes = 10
+        settings.pomodoroShortBreakMinutes = 5
+        settings.pomodoroAutoStartBreaks = false
+        settings.pomodoroPersistentAlert = true
+        recorder.confirmResponses = [true]
+
+        let coordinator = makeCoordinator()
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(10 * 60)
+        coordinator.handleTick()
+        #expect(session.state.phase == .shortBreak)
+        #expect(session.state.isPaused)
+
+        await Task.yield()
+        await Task.yield()
+
+        #expect(recorder.confirmRequests == [
+            .workCompleted(nextPhase: .shortBreak, autoStarted: false, nextMinutes: 5)
+        ])
+        #expect(recorder.messages.isEmpty)
+        #expect(session.state.phase == .shortBreak)
+        #expect(session.state.isRunning)
+    }
+
+    @Test func persistentAlertLeavesSessionPausedWhenDeferred() async {
+        settings.pomodoroWorkMinutes = 10
+        settings.pomodoroShortBreakMinutes = 5
+        settings.pomodoroAutoStartBreaks = false
+        settings.pomodoroPersistentAlert = true
+        recorder.confirmResponses = [false]
+
+        let coordinator = makeCoordinator()
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(10 * 60)
+        coordinator.handleTick()
+        await Task.yield()
+        await Task.yield()
+
+        #expect(recorder.confirmRequests.count == 1)
+        #expect(session.state.phase == .shortBreak)
+        #expect(session.state.isPaused)
+    }
+
+    @Test func persistentAlertUsesToastWhenAutoStartedOrDialogBusy() {
+        settings.pomodoroWorkMinutes = 10
+        settings.pomodoroShortBreakMinutes = 5
+        settings.pomodoroAutoStartBreaks = true
+        settings.pomodoroPersistentAlert = true
+
+        let coordinator = makeCoordinator()
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(10 * 60)
+        coordinator.handleTick()
+        #expect(recorder.confirmRequests.isEmpty)
+        #expect(recorder.messages.count == 1)
+
+        settings.pomodoroAutoStartBreaks = false
+        recorder.isDialogBusy = true
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(10 * 60)
+        coordinator.handleTick()
+        #expect(recorder.confirmRequests.isEmpty)
+        #expect(recorder.messages.count == 2)
+    }
+
+    @Test func manualActionDismissesPersistentAlertAndIgnoresStaleConfirmation() async {
+        settings.pomodoroWorkMinutes = 10
+        settings.pomodoroShortBreakMinutes = 5
+        settings.pomodoroAutoStartBreaks = false
+        settings.pomodoroPersistentAlert = true
+
+        let coordinator = makeCoordinator(usePendingConfirm: true)
+        coordinator.startWork()
+        clockBox.now = clockBox.now.addingTimeInterval(10 * 60)
+        coordinator.handleTick()
+
+        await Task.yield()
+        #expect(recorder.pendingConfirm != nil)
+
+        coordinator.reset(silent: true)
+        #expect(recorder.dismissCount == 1)
+        #expect(!session.state.isActive)
+
+        recorder.pendingConfirm?.resume(returning: true)
+        recorder.pendingConfirm = nil
+        await Task.yield()
+        await Task.yield()
+
+        #expect(!session.state.isActive)
+        #expect(session.state.phase == .idle)
     }
 }

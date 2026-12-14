@@ -164,6 +164,7 @@ enum SettingsFileSchema {
         case .pomodoroAutoStartBreaks: return bind(settings, \.pomodoroAutoStartBreaks)
         case .pomodoroAutoStartWork: return bind(settings, \.pomodoroAutoStartWork)
         case .pomodoroPlaysSounds: return bind(settings, \.pomodoroPlaysSounds)
+        case .pomodoroPersistentAlert: return bind(settings, \.pomodoroPersistentAlert)
         case .pomodoroCommands: return launcher.commandsBinding(for: key, owner: .pomodoro)
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:

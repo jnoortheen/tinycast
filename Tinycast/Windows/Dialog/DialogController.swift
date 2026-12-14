@@ -9,6 +9,8 @@ final class DialogController: NSObject, NSWindowDelegate {
     private var panel: DialogPanel?
     private var accessory: DialogAccessory?
     private var continuation: CheckedContinuation<Int, Never>?
+    private var dismissesOnResignKey = true
+    private var cancelIndex = 0
 
     init(settings: AppSettings, onPresentationChanged: @escaping (Bool) -> Void) {
         self.settings = settings
@@ -17,7 +19,8 @@ final class DialogController: NSObject, NSWindowDelegate {
 
     func confirm(
         title: String, message: String?, symbol: String?, tone: DialogTone, confirmTitle: String,
-        confirmRole: DialogAction.Role, dismissTitle: String = String(localized: "Cancel")
+        confirmRole: DialogAction.Role, dismissTitle: String = String(localized: "Cancel"),
+        dismissesOnResignKey: Bool = true
     ) async -> Bool {
         let request = DialogRequest(
             title: title, message: message, symbol: symbol, tone: tone,
@@ -25,8 +28,13 @@ final class DialogController: NSObject, NSWindowDelegate {
                 DialogAction(title: confirmTitle, role: confirmRole),
                 DialogAction(title: dismissTitle, role: .cancel)
             ],
-            defaultIndex: 0, cancelIndex: 1)
+            defaultIndex: 0, cancelIndex: 1, dismissesOnResignKey: dismissesOnResignKey)
         return await present(request) == 0
+    }
+
+    func dismissCurrent() {
+        guard continuation != nil else { return }
+        finish(cancelIndex)
     }
 
     /// More than two ways forward; `options` is in dispatch order and the last one is the cancel.
@@ -149,6 +157,8 @@ final class DialogController: NSObject, NSWindowDelegate {
             }
             self.panel = panel
             accessory = request.accessory
+            dismissesOnResignKey = request.dismissesOnResignKey
+            cancelIndex = request.cancelIndex
             place(panel)
             // Non-activating like the palette: key focus without pulling the user out.
             panel.makeKeyAndOrderFront(nil)
@@ -163,6 +173,8 @@ final class DialogController: NSObject, NSWindowDelegate {
         let closing = panel
         panel = nil
         accessory = nil
+        dismissesOnResignKey = true
+        cancelIndex = 0
         closing?.delegate = nil
         closing?.onKey = nil
         continuation.resume(returning: index)
@@ -207,9 +219,11 @@ final class DialogController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Click-away resolves as a dismissal rather than leaving an orphaned dialog behind.
+    /// Click-away resolves as a dismissal unless the request stays up until answered.
     func windowDidResignKey(_ notification: Notification) {
-        guard let panel, notification.object as? NSWindow === panel else { return }
+        guard dismissesOnResignKey, let panel, notification.object as? NSWindow === panel else {
+            return
+        }
         panel.onKey?(.cancel)
     }
 }
