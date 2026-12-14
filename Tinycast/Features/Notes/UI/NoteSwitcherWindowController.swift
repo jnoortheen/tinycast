@@ -31,10 +31,12 @@ final class NoteSwitcherWindowController: NSObject, NSWindowDelegate {
 
     // MARK: - NSWindowDelegate
 
-    /// Closes like a popover; focus stays where the click landed.
+    /// Closes like a popover; if focus left Notes altogether, the host window closes too.
     func windowDidResignKey(_ notification: Notification) {
-        guard coordinator.isSwitcherPresented else { return }
-        coordinator.closeSwitcher(focusEditor: false)
+        if coordinator.isSwitcherPresented {
+            coordinator.closeSwitcher(focusEditor: false)
+        }
+        coordinator.scheduleDismissIfUnfocused()
     }
 
     // MARK: - Private

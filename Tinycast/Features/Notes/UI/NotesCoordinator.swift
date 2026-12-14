@@ -77,6 +77,10 @@ final class NotesCoordinator {
     }
 
     var hasActiveNote: Bool { store.activeID != nil }
+    var isWindowVisible: Bool { windowController.isVisible }
+    var shouldStayOpenOnResignKey: Bool {
+        isSwitcherPresented || core.isShowingDialog || NSApp.modalWindow != nil
+    }
     /// UTF-16 units, straight off the text storage: the only length TextKit hands back in O(1).
     var characterCountLabel: String {
         String(localized: "\(characterCount) characters")
@@ -192,13 +196,24 @@ final class NotesCoordinator {
         if focusEditor { windowController.focusEditor() }
     }
 
-    func hide() {
+    func hide(restoreFocus: Bool = true) {
         closeHeadingMenu()
         presentationGeneration &+= 1
         pendingPresentation = nil
         closeSwitcher(focusEditor: false)
-        windowController.hide(restoreFocus: true)
+        windowController.hide(restoreFocus: restoreFocus)
         Task { await store.flush() }
+    }
+
+    /// Waits one turn so clicking back onto the host note panel finishes taking key first.
+    func scheduleDismissIfUnfocused() {
+        Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self, windowController.isVisible, !windowController.isKey,
+                !shouldStayOpenOnResignKey
+            else { return }
+            hide(restoreFocus: false)
+        }
     }
 
     func handleEscape() {

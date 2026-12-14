@@ -127,10 +127,11 @@ status item rather than hiding it.
 
 Command-N creates, Command-P opens or refocuses the switcher, Command-O opens the Notes folder, and
 Command-F opens AppKit's find bar in the active note. Escape closes the find bar or switcher before
-hiding; Command-W and the red traffic light both hide directly. Hiding
-restores the prior external application or Tinycast window and flushes without delaying the order-out,
-but only while that app is still the frontmost one, so closing a window the user has already left behind
-leaves them in whatever app they moved to.
+hiding; Command-W, the red traffic light, and losing focus all hide the window. Explicit closes
+restore the prior external application or Tinycast window while that app is still the frontmost one,
+and losing focus leaves the user in whatever window or app they moved to (staying open while its
+own switcher, a dialog, or a modal panel holds focus). Hiding always flushes without delaying the
+order-out.
 Command-Q is bound to nothing app-wide, so no chord over Notes can quit Tinycast.
 
 Both windows are one `NotesPanel`, a non-activating floating panel that owns the Escape rule and reads

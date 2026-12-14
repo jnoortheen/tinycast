@@ -19,6 +19,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
     }
 
     var isVisible: Bool { panel?.isVisible ?? false }
+    var isKey: Bool { panel?.isKeyWindow ?? false }
 
     func show(focusEditor: Bool) {
         let panel = ensurePanel()
@@ -95,7 +96,11 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
+        guard let panel, notification.object as? NSWindow === panel else { return }
         coordinator.closeHeadingMenu()
+        guard panel.isVisible, !coordinator.shouldStayOpenOnResignKey else { return }
+        if panel.childWindows?.contains(where: \.isKeyWindow) == true { return }
+        coordinator.hide(restoreFocus: false)
     }
 
     /// `contentMinSize` alone leaks frames below it; AppKit takes whatever this returns verbatim.
