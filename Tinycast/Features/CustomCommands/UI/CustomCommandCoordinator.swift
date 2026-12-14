@@ -278,6 +278,22 @@ final class CustomCommandCoordinator: CustomCommandHandling {
         perform(command, arguments: arguments)
     }
 
+    func showShellCommand(query: String = "") {
+        paletteCoordinator.togglePalette(mode: .runShellCommand, seeding: query.isEmpty ? nil : query)
+    }
+
+    func popOutShellCommand() {
+        guard let run = core.shellCommandSession.run else { return }
+        if run.isRunning {
+            core.shellCommandSession.stop()
+            runShellCommand(run.commandText)
+            return
+        }
+        lastShellCommand = (run.commandID, run.commandText)
+        if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
+        outputPresenter.present(run)
+    }
+
     /// The launcher fallback: a one-off shell line, streamed into the window every run uses.
     func runShellCommand(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -349,7 +365,7 @@ final class CustomCommandCoordinator: CustomCommandHandling {
             case .finished(let result):
                 outputPresenter.finish(
                     CommandOutcome(
-                        summary: summary(of: result),
+                        summary: CommandOutcome.summary(of: result),
                         hint: shellEnvironmentHint(command: command, result: result),
                         succeeded: result.succeeded, finishedAt: Date()),
                     for: runID)
@@ -397,19 +413,8 @@ final class CustomCommandCoordinator: CustomCommandHandling {
         settingsCoordinator.showSettings(tab: .commands)
     }
 
-    private func summary(of result: ShellCommandResult) -> String {
-        switch result.termination {
-        case .launchFailed: return String(localized: "The shell could not be started.")
-        case .stopped: return String(localized: "Stopped")
-        case .exited(let status):
-            return status == 0
-                ? String(localized: "Finished successfully.")
-                : String(localized: "The command exited with status \(status).")
-        }
-    }
-
     private func failureMessage(command: CustomCommand, result: ShellCommandResult) -> String {
-        var parts = [summary(of: result)]
+        var parts = [CommandOutcome.summary(of: result)]
         if case .launchFailed(let detail) = result.termination { parts.append(detail) }
         if let standardError = result.standardError { parts.append(standardError) }
         if let hint = shellEnvironmentHint(command: command, result: result) { parts.append(hint) }

@@ -6,6 +6,17 @@ struct CommandOutcome: Sendable {
     let hint: String?
     let succeeded: Bool
     let finishedAt: Date
+
+    static func summary(of result: ShellCommandResult) -> String {
+        switch result.termination {
+        case .launchFailed: return String(localized: "The shell could not be started.")
+        case .stopped: return String(localized: "Stopped")
+        case .exited(let status):
+            return status == 0
+                ? String(localized: "Finished successfully.")
+                : String(localized: "The command exited with status \(status).")
+        }
+    }
 }
 
 struct CommandRun: Identifiable, Sendable {
@@ -28,6 +39,17 @@ struct CommandRun: Identifiable, Sendable {
     var outcome: CommandOutcome?
 
     var isRunning: Bool { outcome == nil }
+
+    mutating func append(_ text: String, limit: Int) {
+        log += text
+        delta = text
+        revision += 1
+        if log.utf8.count > limit {
+            log = String(log.suffix(limit / 2))
+            // The delta no longer describes the change, so the view is told to redraw instead.
+            generation += 1
+        }
+    }
 }
 
 /// One window, reused: a second run replaces what it shows and never cancels the first.
@@ -35,7 +57,7 @@ struct CommandRun: Identifiable, Sendable {
 @Observable
 final class CommandOutputPresenter {
     /// Past this the head is dropped: the tail is where a command says how it went.
-    private static let logLimit = 256 * 1024
+    static let logLimit = 256 * 1024
 
     private(set) var run: CommandRun?
 
@@ -69,16 +91,14 @@ final class CommandOutputPresenter {
         return run.id
     }
 
+    func present(_ run: CommandRun) {
+        self.run = run
+        window.show { CommandOutputView(presenter: self) }
+    }
+
     func append(_ text: String, to id: UUID) {
         guard var run, run.id == id else { return }
-        run.log += text
-        run.delta = text
-        run.revision += 1
-        if run.log.utf8.count > Self.logLimit {
-            run.log = String(run.log.suffix(Self.logLimit / 2))
-            // The delta no longer describes the change, so the view is told to redraw instead.
-            run.generation += 1
-        }
+        run.append(text, limit: Self.logLimit)
         self.run = run
     }
 

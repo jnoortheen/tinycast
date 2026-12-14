@@ -315,7 +315,7 @@ struct HotKeyTests {
 
     // MARK: Built-in commands
 
-    nonisolated private static let unbindable: Set<CommandID> = [.openInBrowser, .runShellCommand, .quit]
+    nonisolated private static let unbindable: Set<CommandID> = [.openInBrowser, .quit]
 
     @Test func launcherSearchKeepsTheExplicitEnglishName() {
         #expect(CommandID.createCustomCommand.englishName == "Create Custom Command")
@@ -327,7 +327,7 @@ struct HotKeyTests {
         #expect(microphone != HotKeyAction.systemAction(id: .toggleMute).defaultsKey)
     }
 
-    @Test func onlyTheQueryDrivenPairAndQuitAreUnbindable() {
+    @Test func onlyOpenInBrowserAndQuitAreUnbindable() {
         #expect(Set(CommandID.allCases.filter { $0.hotKeyAction == nil }) == Self.unbindable)
     }
 

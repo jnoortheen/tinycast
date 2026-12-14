@@ -16,6 +16,7 @@ struct RootPaletteView: View {
     @Environment(DictionarySession.self) private var dictionary
     @Environment(BrewSession.self) private var brewSession
     @Environment(ProcessMonitorSession.self) private var processMonitorSession
+    @Environment(ShellCommandRunnerSession.self) private var shellCommandSession
     @Environment(PomodoroSession.self) private var pomodoroSession
     @Environment(MenuSearchSession.self) private var menuSearch
     @Environment(WindowSwitchSession.self) private var windowSwitch
@@ -115,6 +116,10 @@ struct RootPaletteView: View {
             return CustomCommandListScreen(
                 store: core.customCommands, coordinator: core.customCommandCoordinator,
                 vm: vm, metrics: metrics, openActions: openActions)
+        case .runShellCommand:
+            return ShellCommandScreen(
+                session: shellCommandSession, coordinator: core.customCommandCoordinator,
+                core: core, vm: vm, openActions: openActions)
         case .meetingDetails:
             return MeetingDetailsScreen(store: calendarStore, core: core)
         case .clipboard:
@@ -592,6 +597,7 @@ struct RootPaletteView: View {
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
                 if vm.mode != .processMonitor { processMonitorSession.stop() }
+                if vm.mode != .runShellCommand { shellCommandSession.leaveScreen() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }
                 if vm.mode != .rooms, vm.mode != .roomWindows { core.roomCoordinator.screensDidClose() }
                 // Leaving the screen any other way than Escape still ends the command's session.

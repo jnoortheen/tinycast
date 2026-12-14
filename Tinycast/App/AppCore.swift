@@ -65,6 +65,7 @@ final class AppCore {
         catalogStore: brewCatalogStore,
         customPath: { [unowned self] in self.settings.brewCustomPath })
     let processMonitorSession = ProcessMonitorSession()
+    let shellCommandSession = ShellCommandRunnerSession()
     let pomodoroSession = PomodoroSession()
     let menuSearch = MenuSearchSession()
     let windowSwitch = WindowSwitchSession()
@@ -761,6 +762,7 @@ final class AppCore {
         mcp.stop()
         installedAI.stop()
         brewCoordinator.prepareForTermination()
+        shellCommandSession.stop()
         pomodoroCoordinator.prepareForTermination()
         updateCoordinator.installStagedUpdate()
         if relaunchRequested { RelaunchRunner.relaunchAfterExit(Bundle.main.bundleURL) }

@@ -281,6 +281,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
             ["pomodoro", "timer", "next", "break", "work"]
         case .resetPomodoro:
             ["pomodoro", "timer", "stop", "clear"]
+        case .runShellCommand:
+            ["terminal", "shell", "bash", "zsh", "cli", "script", "exec"]
         default: []
         }
     }
@@ -306,9 +308,9 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// Query-driven: the typed text is their input, so they are built where offered, never listed.
+    /// Query-driven: the typed text is its input, so it is built where offered, never listed.
     var isQueryDriven: Bool {
-        self == .openInBrowser || self == .runShellCommand
+        self == .openInBrowser
     }
 
     /// A chord carries no query, and none should be able to terminate the app outright.

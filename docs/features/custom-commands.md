@@ -247,12 +247,14 @@ the success pill is skipped for the same reason.
 
 #### The ad-hoc run
 
-The launcher's **Run Shell Command** fallback (see [launcher.md](launcher.md#fallbacks)) is a
-`CustomCommand` that is built, run and thrown away: same `streamOutput`, same window, same Stop
-button. It is not gated on `customCommandsEnabled`: that switch governs a library of saved commands,
-not a line someone types on purpose, and the fallback's own checkbox is its switch. Because it has no
-library entry, `rerunOutput` checks `lastShellCommand` before falling through to `runCustomCommand`,
-or the window's Rerun would look up an id the store has never held and do nothing.
+**Run Shell Command** is available both as a searchable, hotkey-bindable command (`PaletteMode.runShellCommand`,
+streaming live output in the palette with session command history, Copy Output, Stop, Run Again, and
+Open in Output Window) and as the launcher's fallback (see [launcher.md](launcher.md#fallbacks)) — a
+`CustomCommand` built, run and thrown away through `streamOutput` and `CommandOutputPresenter`. Neither
+is gated on `customCommandsEnabled`: that switch governs a library of saved commands, not a line someone
+types on purpose. Because the fallback has no library entry, `rerunOutput` checks `lastShellCommand` before
+falling through to `runCustomCommand`, or the window's Rerun would look up an id the store has never held
+and do nothing.
 
 ### Run In
 
