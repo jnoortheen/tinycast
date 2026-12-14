@@ -65,6 +65,7 @@ final class AppCore {
         catalogStore: brewCatalogStore,
         customPath: { [unowned self] in self.settings.brewCustomPath })
     let processMonitorSession = ProcessMonitorSession()
+    let pomodoroSession = PomodoroSession()
     let menuSearch = MenuSearchSession()
     let windowSwitch = WindowSwitchSession()
     let altTab = AltTabSession()
@@ -280,6 +281,9 @@ final class AppCore {
         settingsCoordinator: settingsCoordinator, activationPolicy: activationPolicy, core: self)
     @ObservationIgnored private(set) lazy var processMonitorCoordinator = ProcessMonitorCoordinator(
         session: processMonitorSession, paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var pomodoroCoordinator = PomodoroCoordinator(
+        session: pomodoroSession, settings: settings, appIndex: appIndex,
+        paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
         store: updateChecker, core: self)
     @ObservationIgnored private(set) lazy var supportCoordinator = SupportCoordinator(
@@ -370,6 +374,7 @@ final class AppCore {
             extensionCoordinator.applyEnabled()
             fileSearchCoordinator.applyEnabled()
             brewCoordinator.applyEnabled()
+            pomodoroCoordinator.applyEnabled()
             windowSwitchCoordinator.applyEnabled()
             altTabCoordinator.applyEnabled()
             menuSearchCoordinator.applyEnabled()
@@ -756,6 +761,7 @@ final class AppCore {
         mcp.stop()
         installedAI.stop()
         brewCoordinator.prepareForTermination()
+        pomodoroCoordinator.prepareForTermination()
         updateCoordinator.installStagedUpdate()
         if relaunchRequested { RelaunchRunner.relaunchAfterExit(Bundle.main.bundleURL) }
     }
@@ -966,6 +972,7 @@ final class AppCore {
             reproject: { $0.extensionCoordinator.applyExtensionsLauncherPresence() })
         track({ _ = $0.notesFolder }, reproject: { $0.applyNotesFolder() })
         track({ _ = $0.brewEnabled }, reproject: { $0.brewCoordinator.applyEnabled() })
+        track({ _ = $0.pomodoroEnabled }, reproject: { $0.pomodoroCoordinator.applyEnabled() })
         track({ _ = $0.brewCustomPath }, reproject: { $0.brewCoordinator.customPathChanged() })
         trackChatRoute()
     }

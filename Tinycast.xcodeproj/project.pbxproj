@@ -1209,6 +1209,21 @@
 		B10C00000000000000000008 /* ProcessMonitorDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000108 /* ProcessMonitorDetail.swift */; };
 		B10C00000000000000000009 /* ProcessMonitorScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000109 /* ProcessMonitorScreen.swift */; };
 		B10C0000000000000000000A /* ProcessMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0000000000000000010A /* ProcessMonitorTests.swift */; };
+		D20D00000000000000000001 /* PomodoroPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000101 /* PomodoroPhase.swift */; };
+		D20D00000000000000000002 /* PomodoroConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000102 /* PomodoroConfiguration.swift */; };
+		D20D00000000000000000003 /* PomodoroTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000103 /* PomodoroTransition.swift */; };
+		D20D00000000000000000004 /* PomodoroFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000104 /* PomodoroFormat.swift */; };
+		D20D00000000000000000005 /* PomodoroTimerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000105 /* PomodoroTimerState.swift */; };
+		D20D00000000000000000006 /* PomodoroSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000106 /* PomodoroSession.swift */; };
+		D20D00000000000000000007 /* PomodoroSoundRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000107 /* PomodoroSoundRunner.swift */; };
+		D20D00000000000000000008 /* PomodoroCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000108 /* PomodoroCoordinator.swift */; };
+		D20D00000000000000000009 /* PomodoroMenuBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D00000000000000000109 /* PomodoroMenuBarController.swift */; };
+		D20D0000000000000000000A /* PomodoroMenuHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D0000000000000000010A /* PomodoroMenuHeaderView.swift */; };
+		D20D0000000000000000000B /* PomodoroScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D0000000000000000010B /* PomodoroScreen.swift */; };
+		D20D0000000000000000000C /* PomodoroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D0000000000000000010C /* PomodoroView.swift */; };
+		D20D0000000000000000000D /* PomodoroSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D0000000000000000010D /* PomodoroSettingsView.swift */; };
+		D20D0000000000000000000E /* PomodoroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D0000000000000000010E /* PomodoroTests.swift */; };
+		D20D0000000000000000000F /* PomodoroCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20D0000000000000000010F /* PomodoroCoordinatorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2453,6 +2468,21 @@
 		B10C00000000000000000108 /* ProcessMonitorDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorDetail.swift; sourceTree = "<group>"; };
 		B10C00000000000000000109 /* ProcessMonitorScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorScreen.swift; sourceTree = "<group>"; };
 		B10C0000000000000000010A /* ProcessMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorTests.swift; sourceTree = "<group>"; };
+		D20D00000000000000000101 /* PomodoroPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroPhase.swift; sourceTree = "<group>"; };
+		D20D00000000000000000102 /* PomodoroConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroConfiguration.swift; sourceTree = "<group>"; };
+		D20D00000000000000000103 /* PomodoroTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroTransition.swift; sourceTree = "<group>"; };
+		D20D00000000000000000104 /* PomodoroFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroFormat.swift; sourceTree = "<group>"; };
+		D20D00000000000000000105 /* PomodoroTimerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroTimerState.swift; sourceTree = "<group>"; };
+		D20D00000000000000000106 /* PomodoroSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroSession.swift; sourceTree = "<group>"; };
+		D20D00000000000000000107 /* PomodoroSoundRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroSoundRunner.swift; sourceTree = "<group>"; };
+		D20D00000000000000000108 /* PomodoroCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroCoordinator.swift; sourceTree = "<group>"; };
+		D20D00000000000000000109 /* PomodoroMenuBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroMenuBarController.swift; sourceTree = "<group>"; };
+		D20D0000000000000000010A /* PomodoroMenuHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroMenuHeaderView.swift; sourceTree = "<group>"; };
+		D20D0000000000000000010B /* PomodoroScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroScreen.swift; sourceTree = "<group>"; };
+		D20D0000000000000000010C /* PomodoroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroView.swift; sourceTree = "<group>"; };
+		D20D0000000000000000010D /* PomodoroSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroSettingsView.swift; sourceTree = "<group>"; };
+		D20D0000000000000000010E /* PomodoroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroTests.swift; sourceTree = "<group>"; };
+		D20D0000000000000000010F /* PomodoroCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroCoordinatorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -4036,6 +4066,7 @@
 				7FBB9936A38A366FCAA3F2A8 /* MenuSearch */,
 				E094AB1B105801085EE1946F /* Notes */,
 				0ED457107377ECF8147C6B9D /* Onboarding */,
+				D20D00000000000000000200 /* Pomodoro */,
 				B10C00000000000000000200 /* ProcessMonitor */,
 				159D0342A9846C10226BF6F7 /* QuickActions */,
 				60DCE6A46E636364E5C3B5B4 /* Quicklinks */,
@@ -4347,6 +4378,7 @@
 				C18D51B618CA66619781C50B /* Notes */,
 				81F9CD093FCFCFDDC6DFE535 /* Palette */,
 				2E3AF562BF3453984C9F751B /* Platform */,
+				D20D00000000000000000210 /* Pomodoro */,
 				B10C00000000000000000210 /* ProcessMonitor */,
 				A9BCEEAE7110481307B9788C /* QuickActions */,
 				9BAFA2CA752EF6AD0108B21C /* Quicklinks */,
@@ -5352,6 +5384,67 @@
 			path = ProcessMonitor;
 			sourceTree = "<group>";
 		};
+		D20D00000000000000000200 /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+				D20D00000000000000000201 /* Model */,
+				D20D00000000000000000202 /* Service */,
+				D20D00000000000000000203 /* UI */,
+				D20D00000000000000000204 /* Settings */,
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		D20D00000000000000000201 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				D20D00000000000000000101 /* PomodoroPhase.swift */,
+				D20D00000000000000000102 /* PomodoroConfiguration.swift */,
+				D20D00000000000000000103 /* PomodoroTransition.swift */,
+				D20D00000000000000000104 /* PomodoroFormat.swift */,
+				D20D00000000000000000105 /* PomodoroTimerState.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		D20D00000000000000000202 /* Service */ = {
+			isa = PBXGroup;
+			children = (
+				D20D00000000000000000106 /* PomodoroSession.swift */,
+				D20D00000000000000000107 /* PomodoroSoundRunner.swift */,
+			);
+			path = Service;
+			sourceTree = "<group>";
+		};
+		D20D00000000000000000203 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				D20D00000000000000000108 /* PomodoroCoordinator.swift */,
+				D20D00000000000000000109 /* PomodoroMenuBarController.swift */,
+				D20D0000000000000000010A /* PomodoroMenuHeaderView.swift */,
+				D20D0000000000000000010B /* PomodoroScreen.swift */,
+				D20D0000000000000000010C /* PomodoroView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		D20D00000000000000000204 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				D20D0000000000000000010D /* PomodoroSettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		D20D00000000000000000210 /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+				D20D0000000000000000010E /* PomodoroTests.swift */,
+				D20D0000000000000000010F /* PomodoroCoordinatorTests.swift */,
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -5591,6 +5684,19 @@
 				B10C00000000000000000007 /* ProcessMonitorList.swift in Sources */,
 				B10C00000000000000000008 /* ProcessMonitorDetail.swift in Sources */,
 				B10C00000000000000000009 /* ProcessMonitorScreen.swift in Sources */,
+				D20D00000000000000000001 /* PomodoroPhase.swift in Sources */,
+				D20D00000000000000000002 /* PomodoroConfiguration.swift in Sources */,
+				D20D00000000000000000003 /* PomodoroTransition.swift in Sources */,
+				D20D00000000000000000004 /* PomodoroFormat.swift in Sources */,
+				D20D00000000000000000005 /* PomodoroTimerState.swift in Sources */,
+				D20D00000000000000000006 /* PomodoroSession.swift in Sources */,
+				D20D00000000000000000007 /* PomodoroSoundRunner.swift in Sources */,
+				D20D00000000000000000008 /* PomodoroCoordinator.swift in Sources */,
+				D20D00000000000000000009 /* PomodoroMenuBarController.swift in Sources */,
+				D20D0000000000000000000A /* PomodoroMenuHeaderView.swift in Sources */,
+				D20D0000000000000000000B /* PomodoroScreen.swift in Sources */,
+				D20D0000000000000000000C /* PomodoroView.swift in Sources */,
+				D20D0000000000000000000D /* PomodoroSettingsView.swift in Sources */,
 				56EB00CB2815CC268829C97B /* AIAttachmentPolicy.swift in Sources */,
 				7F22BD030E1D2A5DC43BABE9 /* AIBrand.swift in Sources */,
 				128AE908878AA0F96C928C9D /* AIChatCoordinator.swift in Sources */,
@@ -6569,6 +6675,8 @@
 				4E9420C9ED00EAFC79783098 /* BrewCommandLineTests.swift in Sources */,
 				916EEE595FB0880886FBF281 /* BrewSessionTests.swift in Sources */,
 				B10C0000000000000000000A /* ProcessMonitorTests.swift in Sources */,
+				D20D0000000000000000000E /* PomodoroTests.swift in Sources */,
+				D20D0000000000000000000F /* PomodoroCoordinatorTests.swift in Sources */,
 				3E4CC4B05332CA260813C962 /* AIChatTests+Attachments.swift in Sources */,
 				B8757963A93228E7CBDCEE1F /* AIChatTests+History.swift in Sources */,
 				772B4D2ED78D9D5A6B8BA669 /* AIChatTests+Markdown.swift in Sources */,

@@ -41,6 +41,7 @@ open with an `## Invariants` section; read it before changing anything in that a
 [hotkeys](features/hotkeys.md) ·
 [deeplinks](features/deeplinks.md) ·
 [navigation](features/navigation.md) ·
+[pomodoro](features/pomodoro.md) ·
 [window management](features/window-management.md) ·
 [window layouts](features/window-layouts.md) ·
 [rooms](features/window-rooms.md) ·

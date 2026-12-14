@@ -21,8 +21,8 @@ enum SyncSettingScope {
             .systemActionsEnabled, .builtInCommandsEnabled, .customCommandsEnabled,
             .quicklinksEnabled, .appleShortcutsEnabled, .brewEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
-            .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
-            .clipboardEnabled:
+            .notesFolder, .snippetsFolder, .navigationEnabled, .pomodoroEnabled,
+            .windowManagementEnabled, .clipboardEnabled:
             nil
         case .showInMenuBar: .showInMenuBar
         case .appearance, .animationsEnabled, .iconStyle: .appearance
@@ -39,8 +39,9 @@ enum SyncSettingScope {
             .hyperKeySecureInputCompatibility, .applications, .systemSettings, .systemActions,
             .builtInCommands, .quicklinkCommands, .aiCommands, .quickActionCommands,
             .dictationShortcut, .fileSearchCommands, .notesCommands, .snippetsCommands,
-            .navigationCommands, .windowShortcuts, .windowAliases, .windowManagementCommands,
-            .clipboardCommands, .emojiCommands, .calendarCommands, .brewCommands:
+            .navigationCommands, .pomodoroCommands, .windowShortcuts, .windowAliases,
+            .windowManagementCommands, .clipboardCommands, .emojiCommands, .calendarCommands,
+            .brewCommands:
             .hotkeysAndAliases
         case .automaticallyCheckForUpdates, .popToRootTimeout, .escapeKeyBehavior,
             .autoSwitchInputSource, .supportReminders, .openOnCursorScreen, .paletteDraggable,
@@ -56,6 +57,9 @@ enum SyncSettingScope {
             .altTabOptionTabEnabled, .altTabActiveAppShortcutEnabled, .altTabAppearanceStyle,
             .altTabScreenTarget, .altTabSpacesScope, .altTabDisplaysScope, .altTabShowsMinimized,
             .altTabShowsHidden, .altTabShowsFullscreen, .altTabShowDelayMs, .altTabExcludedApps,
+            .pomodoroWorkMinutes, .pomodoroShortBreakMinutes, .pomodoroLongBreakMinutes,
+            .pomodoroSessionsBeforeLongBreak, .pomodoroAutoStartBreaks, .pomodoroAutoStartWork,
+            .pomodoroPlaysSounds,
             .windowManagementShowInLauncher, .windowGap, .windowCycle, .windowWrapsDisplays,
             .windowKeepsProportions, .windowLayoutsShowInLauncher, .windowRoomsShowInLauncher,
             .clipboardRetention, .clipboardDefaultAction, .clipboardDisabledApps, .emojiSkinTone,

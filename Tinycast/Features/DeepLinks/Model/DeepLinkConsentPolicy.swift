@@ -55,8 +55,8 @@ enum DeepLinkConsentPolicy {
             .searchNotes, .createWindowLayout, .switchRoom, .createRoom, .createQuicklink,
             .searchQuicklinks, .importQuicklinks, .exportQuicklinks, .searchSnippets, .createSnippet,
             .exportSettings, .importSettings, .importFromRaycast, .checkForUpdates, .brewSearch,
-            .brewInstalled, .brewOutdated, .processMonitor, .settings, .about,
-            .support:
+            .brewInstalled, .brewOutdated, .processMonitor, .pomodoro, .togglePomodoro,
+            .skipPomodoroPhase, .resetPomodoro, .settings, .about, .support:
             false
         }
     }

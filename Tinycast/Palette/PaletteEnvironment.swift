@@ -31,6 +31,7 @@ extension View {
             .environment(core.dictionary)
             .environment(core.brewSession)
             .environment(core.processMonitorSession)
+            .environment(core.pomodoroSession)
             .environment(core.menuSearch)
             .environment(core.windowSwitch)
             .environment(core.runningApps)

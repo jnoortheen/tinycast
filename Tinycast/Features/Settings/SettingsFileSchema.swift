@@ -144,6 +144,27 @@ enum SettingsFileSchema {
             }
         case .altTabExcludedApps: return bind(settings, \.altTabExcludedApps)
         case .navigationCommands: return launcher.commandsBinding(for: key, owner: .navigation)
+        case .pomodoroEnabled: return bind(settings, \.pomodoroEnabled)
+        case .pomodoroWorkMinutes:
+            return bind(settings, \.pomodoroWorkMinutes) {
+                PomodoroConfiguration.workMinutesRange.contains($0) ? $0 : nil
+            }
+        case .pomodoroShortBreakMinutes:
+            return bind(settings, \.pomodoroShortBreakMinutes) {
+                PomodoroConfiguration.shortBreakMinutesRange.contains($0) ? $0 : nil
+            }
+        case .pomodoroLongBreakMinutes:
+            return bind(settings, \.pomodoroLongBreakMinutes) {
+                PomodoroConfiguration.longBreakMinutesRange.contains($0) ? $0 : nil
+            }
+        case .pomodoroSessionsBeforeLongBreak:
+            return bind(settings, \.pomodoroSessionsBeforeLongBreak) {
+                PomodoroConfiguration.sessionsBeforeLongBreakRange.contains($0) ? $0 : nil
+            }
+        case .pomodoroAutoStartBreaks: return bind(settings, \.pomodoroAutoStartBreaks)
+        case .pomodoroAutoStartWork: return bind(settings, \.pomodoroAutoStartWork)
+        case .pomodoroPlaysSounds: return bind(settings, \.pomodoroPlaysSounds)
+        case .pomodoroCommands: return launcher.commandsBinding(for: key, owner: .pomodoro)
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
             return bind(settings, \.windowManagementShowInLauncher)

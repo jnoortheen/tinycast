@@ -79,6 +79,14 @@ struct SettingsBackup: Codable {
         var altTabShowsFullscreen: Bool?
         var altTabShowDelayMs: Int?
         var altTabExcludedApps: [String]?
+        var pomodoroEnabled: Bool?
+        var pomodoroWorkMinutes: Int?
+        var pomodoroShortBreakMinutes: Int?
+        var pomodoroLongBreakMinutes: Int?
+        var pomodoroSessionsBeforeLongBreak: Int?
+        var pomodoroAutoStartBreaks: Bool?
+        var pomodoroAutoStartWork: Bool?
+        var pomodoroPlaysSounds: Bool?
         var windowManagementEnabled: Bool?
         var windowManagementShowInLauncher: Bool?
         var windowGap: Int?

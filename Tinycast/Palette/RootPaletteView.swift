@@ -16,6 +16,7 @@ struct RootPaletteView: View {
     @Environment(DictionarySession.self) private var dictionary
     @Environment(BrewSession.self) private var brewSession
     @Environment(ProcessMonitorSession.self) private var processMonitorSession
+    @Environment(PomodoroSession.self) private var pomodoroSession
     @Environment(MenuSearchSession.self) private var menuSearch
     @Environment(WindowSwitchSession.self) private var windowSwitch
     @Environment(CalendarStore.self) private var calendarStore
@@ -143,6 +144,10 @@ struct RootPaletteView: View {
         case .processMonitor:
             return ProcessMonitorScreen(
                 session: processMonitorSession, core: core, vm: vm, openActions: openActions)
+        case .pomodoro:
+            return PomodoroScreen(
+                session: pomodoroSession, coordinator: core.pomodoroCoordinator,
+                settings: settings, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,

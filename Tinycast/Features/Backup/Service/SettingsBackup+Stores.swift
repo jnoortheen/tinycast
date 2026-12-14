@@ -62,6 +62,14 @@ extension SettingsBackup {
             altTabShowsFullscreen: s.altTabShowsFullscreen,
             altTabShowDelayMs: s.altTabShowDelayMs,
             altTabExcludedApps: s.altTabExcludedApps,
+            pomodoroEnabled: s.pomodoroEnabled,
+            pomodoroWorkMinutes: s.pomodoroWorkMinutes,
+            pomodoroShortBreakMinutes: s.pomodoroShortBreakMinutes,
+            pomodoroLongBreakMinutes: s.pomodoroLongBreakMinutes,
+            pomodoroSessionsBeforeLongBreak: s.pomodoroSessionsBeforeLongBreak,
+            pomodoroAutoStartBreaks: s.pomodoroAutoStartBreaks,
+            pomodoroAutoStartWork: s.pomodoroAutoStartWork,
+            pomodoroPlaysSounds: s.pomodoroPlaysSounds,
             windowManagementEnabled: s.windowManagementEnabled,
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
             windowGap: s.windowGap,
@@ -416,6 +424,46 @@ extension SettingsBackup {
         }
         if let delay = s.altTabShowDelayMs, (0...1000).contains(delay) {
             settings.altTabShowDelayMs = delay
+            count += 1
+        }
+        if let flag = s.pomodoroEnabled {
+            settings.pomodoroEnabled = flag
+            count += 1
+        }
+        if let minutes = s.pomodoroWorkMinutes,
+            PomodoroConfiguration.workMinutesRange.contains(minutes)
+        {
+            settings.pomodoroWorkMinutes = minutes
+            count += 1
+        }
+        if let minutes = s.pomodoroShortBreakMinutes,
+            PomodoroConfiguration.shortBreakMinutesRange.contains(minutes)
+        {
+            settings.pomodoroShortBreakMinutes = minutes
+            count += 1
+        }
+        if let minutes = s.pomodoroLongBreakMinutes,
+            PomodoroConfiguration.longBreakMinutesRange.contains(minutes)
+        {
+            settings.pomodoroLongBreakMinutes = minutes
+            count += 1
+        }
+        if let sessions = s.pomodoroSessionsBeforeLongBreak,
+            PomodoroConfiguration.sessionsBeforeLongBreakRange.contains(sessions)
+        {
+            settings.pomodoroSessionsBeforeLongBreak = sessions
+            count += 1
+        }
+        if let flag = s.pomodoroAutoStartBreaks {
+            settings.pomodoroAutoStartBreaks = flag
+            count += 1
+        }
+        if let flag = s.pomodoroAutoStartWork {
+            settings.pomodoroAutoStartWork = flag
+            count += 1
+        }
+        if let flag = s.pomodoroPlaysSounds {
+            settings.pomodoroPlaysSounds = flag
             count += 1
         }
         if let apps = s.altTabExcludedApps {

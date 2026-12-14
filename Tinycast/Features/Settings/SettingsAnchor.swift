@@ -92,6 +92,11 @@ extension SettingsAnchor {
     static let navigationAltTab = Self(tab: .navigation, title: "AltTab Switcher")
     static let navigationMenuSearch = Self(tab: .navigation, title: "Search Menu Bar Items")
 
+    static let pomodoroPomodoro = Self(tab: .pomodoro, title: "Pomodoro")
+    static let pomodoroTimer = Self(tab: .pomodoro, title: "Timer")
+    static let pomodoroBehavior = Self(tab: .pomodoro, title: "Behaviour")
+    static let pomodoroCommands = Self(tab: .pomodoro, title: "Commands")
+
     static let windowManagementWindowManagement = Self(
         tab: .windowManagement, title: "Window Management")
     static let windowManagementLayouts = Self(tab: .windowManagement, title: "Window Layouts")

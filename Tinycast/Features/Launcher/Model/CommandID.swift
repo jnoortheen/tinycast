@@ -53,6 +53,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case brewUpgradeAll = "command:brew-upgrade-all"
     case brewCleanup = "command:brew-cleanup"
     case processMonitor = "command:process-monitor"
+    case pomodoro = "command:pomodoro"
+    case togglePomodoro = "command:toggle-pomodoro"
+    case skipPomodoroPhase = "command:skip-pomodoro-phase"
+    case resetPomodoro = "command:reset-pomodoro"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -137,6 +141,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpgradeAll: return "Brew Upgrade All"
         case .brewCleanup: return "Brew Cleanup"
         case .processMonitor: return "Process Monitor"
+        case .pomodoro: return "Pomodoro Timer"
+        case .togglePomodoro: return "Start / Pause Pomodoro"
+        case .skipPomodoroPhase: return "Skip Pomodoro Phase"
+        case .resetPomodoro: return "Reset Pomodoro"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -194,6 +202,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpgradeAll: return "arrow.up.circle.fill"
         case .brewCleanup: return "paintbrush.fill"
         case .processMonitor: return "waveform.path.ecg"
+        case .pomodoro: return "timer"
+        case .togglePomodoro: return "playpause.fill"
+        case .skipPomodoroPhase: return "forward.end.fill"
+        case .resetPomodoro: return "arrow.counterclockwise"
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -218,7 +230,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
             return .graphite
         case .openCamera, .settings, .about: return .gray
         case .define, .searchSnippets, .createSnippet: return .brown
-        case .joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar, .quit:
+        case .joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar, .quit,
+            .pomodoro, .togglePomodoro, .skipPomodoroPhase, .resetPomodoro:
             return .red
         case .showNotes, .createNote, .searchNotes: return .yellow
         case .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,
@@ -260,6 +273,14 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewCleanup: ["homebrew", "cache", "prune"]
         case .processMonitor:
             ["activity", "monitor", "ps", "top", "cpu", "memory", "ram", "kill", "pid", "command"]
+        case .pomodoro:
+            ["timer", "focus", "work", "break", "rest", "countdown"]
+        case .togglePomodoro:
+            ["pomodoro", "timer", "focus", "start", "pause", "resume"]
+        case .skipPomodoroPhase:
+            ["pomodoro", "timer", "next", "break", "work"]
+        case .resetPomodoro:
+            ["pomodoro", "timer", "stop", "clear"]
         default: []
         }
     }

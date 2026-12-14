@@ -29,6 +29,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case brewInstalled
     case brewOutdated
     case processMonitor
+    case pomodoro
     case extensionCommand
 
     var id: String { rawValue }
@@ -63,6 +64,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .brewInstalled: return "shippingbox"
         case .brewOutdated: return "arrow.down.circle"
         case .processMonitor: return "waveform.path.ecg"
+        case .pomodoro: return "timer"
         case .extensionCommand: return "puzzlepiece.extension"
         }
     }
@@ -95,6 +97,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .brewInstalled: return String(localized: "Filter installed packages…")
         case .brewOutdated: return String(localized: "Filter outdated packages…")
         case .processMonitor: return String(localized: "Filter processes, commands, apps, PIDs, or :port…")
+        case .pomodoro: return String(localized: "Search Pomodoro actions…")
         // Replaced by the command's own `searchBarPlaceholder` whenever it declares one.
         case .extensionCommand: return String(localized: "Search…")
         }

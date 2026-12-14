@@ -108,7 +108,7 @@ enum SettingsSearchCatalog {
     static let entries: [SettingsSearchEntry] =
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + clipboard + snippets + fileSearch + windowManagement
-        + navigation + notes + calendar + emoji + ai + quickActions + brew + dictation + extensions
+        + navigation + pomodoro + notes + calendar + emoji + ai + quickActions + brew + dictation + extensions
         + permissions + backup + about
 
     private static let general: [SettingsSearchEntry] = [
@@ -501,6 +501,39 @@ enum SettingsSearchCatalog {
         .init(
             .navigationMenuSearch, "Excluded Applications",
             keywords: ["exclude", "password manager", "ignore", "privacy", "menu bar"])
+    ]
+
+    private static let pomodoro: [SettingsSearchEntry] = [
+        .init(
+            pane: .pomodoro,
+            keywords: ["timer", "focus", "work", "break", "rest", "long break", "sessions", "menubar"]),
+        .init(
+            .pomodoroPomodoro, "Enable Pomodoro",
+            keywords: ["timer", "focus", "work", "break"]),
+        .init(
+            .pomodoroTimer, "Focus duration",
+            keywords: ["work time", "minutes", "session"]),
+        .init(
+            .pomodoroTimer, "Short break",
+            keywords: ["rest time", "break duration", "minutes"]),
+        .init(
+            .pomodoroTimer, "Long break",
+            keywords: ["rest time", "minutes"]),
+        .init(
+            .pomodoroTimer, "Long break after",
+            keywords: ["sessions", "cycles", "interval", "custom"]),
+        .init(
+            .pomodoroBehavior, "Auto-start breaks",
+            keywords: ["automatic", "rest"]),
+        .init(
+            .pomodoroBehavior, "Auto-start focus sessions",
+            keywords: ["automatic", "work"]),
+        .init(
+            .pomodoroBehavior, "Play sound when timer ends",
+            keywords: ["audio", "alert", "chime", "notification"]),
+        .init(
+            group: .pomodoroCommands, "Pomodoro commands",
+            keywords: ["shortcut", "hotkey", "alias", "launcher"])
     ]
 
     private static let windowManagement: [SettingsSearchEntry] = [

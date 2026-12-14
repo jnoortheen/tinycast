@@ -478,6 +478,58 @@ final class AppSettings {
         }
     }
 
+    var pomodoroEnabled: Bool {
+        didSet { defaults.set(pomodoroEnabled, forKey: Key.pomodoroEnabled.rawValue) }
+    }
+
+    var pomodoroWorkMinutes: Int {
+        didSet { defaults.set(pomodoroWorkMinutes, forKey: Key.pomodoroWorkMinutes.rawValue) }
+    }
+
+    var pomodoroShortBreakMinutes: Int {
+        didSet {
+            defaults.set(pomodoroShortBreakMinutes, forKey: Key.pomodoroShortBreakMinutes.rawValue)
+        }
+    }
+
+    var pomodoroLongBreakMinutes: Int {
+        didSet {
+            defaults.set(pomodoroLongBreakMinutes, forKey: Key.pomodoroLongBreakMinutes.rawValue)
+        }
+    }
+
+    var pomodoroSessionsBeforeLongBreak: Int {
+        didSet {
+            defaults.set(
+                pomodoroSessionsBeforeLongBreak,
+                forKey: Key.pomodoroSessionsBeforeLongBreak.rawValue)
+        }
+    }
+
+    var pomodoroAutoStartBreaks: Bool {
+        didSet {
+            defaults.set(pomodoroAutoStartBreaks, forKey: Key.pomodoroAutoStartBreaks.rawValue)
+        }
+    }
+
+    var pomodoroAutoStartWork: Bool {
+        didSet { defaults.set(pomodoroAutoStartWork, forKey: Key.pomodoroAutoStartWork.rawValue) }
+    }
+
+    var pomodoroPlaysSounds: Bool {
+        didSet { defaults.set(pomodoroPlaysSounds, forKey: Key.pomodoroPlaysSounds.rawValue) }
+    }
+
+    var pomodoroConfiguration: PomodoroConfiguration {
+        PomodoroConfiguration(
+            workMinutes: pomodoroWorkMinutes,
+            shortBreakMinutes: pomodoroShortBreakMinutes,
+            longBreakMinutes: pomodoroLongBreakMinutes,
+            sessionsBeforeLongBreak: pomodoroSessionsBeforeLongBreak,
+            autoStartBreaks: pomodoroAutoStartBreaks,
+            autoStartWork: pomodoroAutoStartWork)
+    }
+
     var altTabEnabled: Bool {
         didSet { defaults.set(altTabEnabled, forKey: Key.altTabEnabled.rawValue) }
     }
@@ -895,6 +947,15 @@ final class AppSettings {
         case .altTabShowsFullscreen: adopt(\.altTabShowsFullscreen, from: stored)
         case .altTabShowDelayMs: adopt(\.altTabShowDelayMs, from: stored)
         case .altTabExcludedApps: adopt(\.altTabExcludedApps, from: stored)
+        case .pomodoroEnabled: adopt(\.pomodoroEnabled, from: stored)
+        case .pomodoroWorkMinutes: adopt(\.pomodoroWorkMinutes, from: stored)
+        case .pomodoroShortBreakMinutes: adopt(\.pomodoroShortBreakMinutes, from: stored)
+        case .pomodoroLongBreakMinutes: adopt(\.pomodoroLongBreakMinutes, from: stored)
+        case .pomodoroSessionsBeforeLongBreak:
+            adopt(\.pomodoroSessionsBeforeLongBreak, from: stored)
+        case .pomodoroAutoStartBreaks: adopt(\.pomodoroAutoStartBreaks, from: stored)
+        case .pomodoroAutoStartWork: adopt(\.pomodoroAutoStartWork, from: stored)
+        case .pomodoroPlaysSounds: adopt(\.pomodoroPlaysSounds, from: stored)
         case .windowManagementEnabled: adopt(\.windowManagementEnabled, from: stored)
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
@@ -1218,6 +1279,32 @@ final class AppSettings {
             defaults.object(forKey: Key.altTabShowDelayMs.rawValue) as? Int ?? 100
         altTabExcludedApps =
             defaults.stringArray(forKey: Key.altTabExcludedApps.rawValue) ?? []
+        pomodoroEnabled =
+            defaults.object(forKey: Key.pomodoroEnabled.rawValue) == nil
+            || defaults.bool(forKey: Key.pomodoroEnabled.rawValue)
+        pomodoroWorkMinutes = PomodoroConfiguration.clamp(
+            defaults.object(forKey: Key.pomodoroWorkMinutes.rawValue) as? Int
+                ?? PomodoroConfiguration.defaultWorkMinutes,
+            to: PomodoroConfiguration.workMinutesRange)
+        pomodoroShortBreakMinutes = PomodoroConfiguration.clamp(
+            defaults.object(forKey: Key.pomodoroShortBreakMinutes.rawValue) as? Int
+                ?? PomodoroConfiguration.defaultShortBreakMinutes,
+            to: PomodoroConfiguration.shortBreakMinutesRange)
+        pomodoroLongBreakMinutes = PomodoroConfiguration.clamp(
+            defaults.object(forKey: Key.pomodoroLongBreakMinutes.rawValue) as? Int
+                ?? PomodoroConfiguration.defaultLongBreakMinutes,
+            to: PomodoroConfiguration.longBreakMinutesRange)
+        pomodoroSessionsBeforeLongBreak = PomodoroConfiguration.clamp(
+            defaults.object(forKey: Key.pomodoroSessionsBeforeLongBreak.rawValue) as? Int
+                ?? PomodoroConfiguration.defaultSessionsBeforeLongBreak,
+            to: PomodoroConfiguration.sessionsBeforeLongBreakRange)
+        pomodoroAutoStartBreaks =
+            defaults.object(forKey: Key.pomodoroAutoStartBreaks.rawValue) == nil
+            || defaults.bool(forKey: Key.pomodoroAutoStartBreaks.rawValue)
+        pomodoroAutoStartWork = defaults.bool(forKey: Key.pomodoroAutoStartWork.rawValue)
+        pomodoroPlaysSounds =
+            defaults.object(forKey: Key.pomodoroPlaysSounds.rawValue) == nil
+            || defaults.bool(forKey: Key.pomodoroPlaysSounds.rawValue)
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =
             defaults.object(forKey: Key.windowManagementShowInLauncher.rawValue) == nil

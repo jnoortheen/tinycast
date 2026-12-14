@@ -278,6 +278,17 @@ final class LauncherCoordinator {
             core.brewCoordinator.runCleanup()
         case .processMonitor:
             core.processMonitorCoordinator.show()
+        case .pomodoro:
+            core.pomodoroCoordinator.show()
+        case .togglePomodoro:
+            dismissPalette()
+            core.pomodoroCoordinator.toggleStartPause()
+        case .skipPomodoroPhase:
+            dismissPalette()
+            core.pomodoroCoordinator.skip()
+        case .resetPomodoro:
+            dismissPalette()
+            core.pomodoroCoordinator.reset()
         case .settings:
             dismissPalette()
             settingsCoordinator.showSettings()
