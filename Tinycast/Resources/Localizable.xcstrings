@@ -17059,6 +17059,30 @@
         }
       }
     },
+    "100 ms" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "100 ms" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "100 ms" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "100 ms" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "100 ms" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "100ms" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "100 ms" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "100 мс" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "100 毫秒" } }
+      }
+    },
+    "200 ms" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "200 ms" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "200 ms" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "200 ms" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "200 ms" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "200ms" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "200 ms" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "200 мс" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "200 毫秒" } }
+      }
+    },
     "25 languages" : {
       "localizations" : {
         "de" : {
@@ -17265,6 +17289,18 @@
             "value" : "30 种语言和 22 种中文方言"
           }
         }
+      }
+    },
+    "400 ms" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "400 ms" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "400 ms" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "400 ms" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "400 ms" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "400ms" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "400 ms" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "400 мс" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "400 毫秒" } }
       }
     },
     "6 Months" : {
@@ -20182,6 +20218,18 @@
         }
       }
     },
+    "Active Display" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktiver Bildschirm" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla activa" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran actif" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクティブなディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "활성 디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Tela ativa" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Активный дисплей" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前显示器" } }
+      }
+    },
     "Active Key" : {
       "localizations" : {
         "de" : {
@@ -20232,6 +20280,30 @@
             "value" : "生效按键"
           }
         }
+      }
+    },
+    "Active Space" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktiver Space" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Espacio activo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Space actif" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクティブな操作スペース" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "활성 스페이스" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Espaço ativo" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Активный рабочий стол" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前调度中心空间" } }
+      }
+    },
+    "Active Window Display" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirm des aktiven Fensters" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla de la ventana activa" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran de la fenêtre active" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクティブウインドウのディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "활성 윈도우 디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Tela da janela ativa" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Дисплей активного окна" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前窗口所在显示器" } }
       }
     },
     "Activity" : {
@@ -23030,6 +23102,30 @@
         }
       }
     },
+    "All Displays" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle Bildschirme" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Todas las pantallas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tous les écrans" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべてのディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "모든 디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Todas as telas" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все дисплеи" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所有显示器" } }
+      }
+    },
+    "All Spaces" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle Spaces" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Todos los espacios" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tous les Spaces" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべての操作スペース" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "모든 스페이스" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Todos os espaços" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все рабочие столы" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所有调度中心空间" } }
+      }
+    },
     "All Symbols" : {
       "localizations" : {
         "de" : {
@@ -23810,6 +23906,18 @@
         }
       }
     },
+    "Allows live window previews in the AltTab switcher." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ermöglicht Live-Fenstervorschauen im AltTab-Umschalter." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Permite vistas previas en vivo de ventanas en el selector AltTab." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Permet les aperçus de fenêtres en direct dans le sélecteur AltTab." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "AltTab スイッチャーでウインドウのライブプレビューを表示できるようにします。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "AltTab 전환기에서 실시간 윈도우 미리보기를 표시할 수 있습니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Permite pré-visualizações ao vivo de janelas no alternador AltTab." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Разрешает показ живых миниатюр окон в переключателе AltTab." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "允许在 AltTab 切换器中显示实时窗口预览。" } }
+      }
+    },
     "Allows pasting and window management." : {
       "localizations" : {
         "de" : {
@@ -24016,6 +24124,18 @@
             "value" : "已在刷新。"
           }
         }
+      }
+    },
+    "AltTab Switcher" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "AltTab-Umschalter" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Selector AltTab" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Sélecteur AltTab" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "AltTab スイッチャー" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "AltTab 전환기" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Alternador AltTab" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Переключатель AltTab" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "AltTab 切换器" } }
       }
     },
     "Always Allow" : {
@@ -24852,6 +24972,18 @@
             "value" : "正在回答"
           }
         }
+      }
+    },
+    "App Icons" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "App-Symbole" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Iconos de apps" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Icônes d’apps" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリアイコン" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 아이콘" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Ícones de apps" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Значки приложений" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用图标" } }
       }
     },
     "App Launcher" : {
@@ -47118,6 +47250,18 @@
         }
       }
     },
+    "Cursor Display" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirm mit Mauszeiger" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla del cursor" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran du curseur" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カーソルがあるディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "커서 디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Tela do cursor" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Дисплей с курсором" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "光标所在显示器" } }
+      }
+    },
     "Cursor could not finish the response." : {
       "localizations" : {
         "de" : {
@@ -51355,6 +51499,18 @@
         }
       }
     },
+    "Displays" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirme" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantallas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écrans" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Telas" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Дисплеи" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示器" } }
+      }
+    },
     "Division of temperature values is not supported." : {
       "localizations" : {
         "de" : {
@@ -53907,6 +54063,18 @@
             "value" : "启用 AI"
           }
         }
+      }
+    },
+    "Enable AltTab switcher" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "AltTab-Umschalter aktivieren" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Activar selector AltTab" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Activer le sélecteur AltTab" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "AltTab スイッチャーを有効にする" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "AltTab 전환기 활성화" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Ativar alternador AltTab" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Включить переключатель AltTab" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "启用 AltTab 切换器" } }
       }
     },
     "Enable Apple Shortcuts" : {
@@ -66289,6 +66457,18 @@
             "value" : "图像会占用你的 iCloud 储存空间。"
           }
         }
+      }
+    },
+    "Immediate" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sofort" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Inmediato" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Immédiat" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "即時" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "즉시" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Imediato" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сразу" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "立即" } }
       }
     },
     "Immediately" : {
@@ -78967,6 +79147,58 @@
         }
       }
     },
+    "Minimize" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최소화"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свернуть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小化"
+          }
+        }
+      }
+    },
     "Minimize Window" : {
       "localizations" : {
         "de" : {
@@ -79015,6 +79247,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最小化窗口"
+          }
+        }
+      }
+    },
+    "Minimized" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최소화됨"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свёрнуто"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已最小化"
           }
         }
       }
@@ -94819,6 +95103,18 @@
         }
       }
     },
+    "Opens Privacy & Security › Screen & System Audio Recording." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Öffnet „Datenschutz & Sicherheit › Bildschirm- & Systemaudioaufnahme“." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abre Privacidad y seguridad › Grabación de pantalla y audio del sistema." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvre Confidentialité et sécurité › Enregistrement de l’écran et de l’audio système." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "「プライバシーとセキュリティ」›「画面収録とシステムオーディオ録音」を開きます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "개인정보 보호 및 보안 › 화면 및 시스템 오디오 녹음을 엽니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Abre Privacidade e Segurança › Gravação de Tela e Áudio do Sistema." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открывает «Конфиденциальность и безопасность» › «Запись экрана и системного звука»." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开“隐私与安全性”›“录屏与系统录音”。" } }
+      }
+    },
     "Opens a list of choices" : {
       "localizations" : {
         "de" : {
@@ -99795,6 +100091,18 @@
         }
       }
     },
+    "Primary Display" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hauptbildschirm" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla principal" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran principal" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プライマリディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "주 디스플레이" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Tela principal" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Основной дисплей" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主显示器" } }
+      }
+    },
     "Primary window" : {
       "localizations" : {
         "de" : {
@@ -101094,6 +101402,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已导入快速链接"
+          }
+        }
+      }
+    },
+    "Quit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
           }
         }
       }
@@ -106504,6 +106864,18 @@
         }
       }
     },
+    "Replace ⌘Tab" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "⌘Tab ersetzen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reemplazar ⌘Tab" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Remplacer ⌘Tab" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌘Tab を置き換える" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "⌘Tab 대체" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Substituir ⌘Tab" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Заменить ⌘Tab" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "替换 ⌘Tab" } }
+      }
+    },
     "Reply “%@”" : {
       "localizations" : {
         "de" : {
@@ -106762,6 +107134,18 @@
             "value" : "请求标头"
           }
         }
+      }
+    },
+    "Requests Screen Recording access for live window thumbnails." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fordert Zugriff auf die Bildschirmaufnahme für Live-Fenstervorschauen an." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Solicita acceso a la grabación de pantalla para las miniaturas de ventanas en vivo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Demande l’accès à l’enregistrement d’écran pour les aperçus de fenêtres en direct." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライブウインドウサムネイル用の画面収録アクセスを要求します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "실시간 윈도우 썸네일을 위해 화면 기록 권한을 요청합니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Solicita acesso à gravação de tela para miniaturas de janelas ao vivo." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Запрашивает доступ к записи экрана для живых миниатюр окон." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请求屏幕录制权限以显示实时窗口缩略图。" } }
       }
     },
     "Required" : {
@@ -110780,6 +111164,30 @@
             "value" : "科学计数法"
           }
         }
+      }
+    },
+    "Screen Recording" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirmaufnahme" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Grabación de pantalla" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Enregistrement de l’écran" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面収録" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 기록" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Gravação de Tela" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Запись экрана" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "屏幕录制" } }
+      }
+    },
+    "Screen Recording permission is required for live window previews." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Für Live-Fenstervorschauen ist die Berechtigung zur Bildschirmaufnahme erforderlich." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se requiere permiso de grabación de pantalla para las vistas previas en vivo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’autorisation d’enregistrement de l’écran est requise pour les aperçus en direct." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライブウインドウプレビューには画面収録の権限が必要です。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "실시간 윈도우 미리보기를 사용하려면 화면 기록 권한이 필요합니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "A permissão de gravação de tela é necessária para pré-visualizações ao vivo." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Для живых миниатюр окон требуется разрешение на запись экрана." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "实时窗口预览需要屏幕录制权限。" } }
       }
     },
     "Screen locking is unavailable on this Mac." : {
@@ -116766,6 +117174,42 @@
         }
       }
     },
+    "Show delay" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Anzeigeverzögerung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Retardo de visualización" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Délai d’affichage" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "表示遅延" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "표시 지연" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Atraso de exibição" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Задержка показа" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示延迟" } }
+      }
+    },
+    "Show fullscreen windows" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vollbildfenster anzeigen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar ventanas a pantalla completa" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les fenêtres en plein écran" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "フルスクリーンウインドウを表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "전체 화면 윈도우 표시" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar janelas em tela cheia" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать полноэкранные окна" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示全屏窗口" } }
+      }
+    },
+    "Show hidden apps" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ausgeblendete Apps anzeigen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar apps ocultas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les apps masquées" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "非表示の App を表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "가려진 앱 표시" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar apps ocultos" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать скрытые приложения" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示已隐藏的 App" } }
+      }
+    },
     "Show in Finder" : {
       "localizations" : {
         "de" : {
@@ -117128,6 +117572,30 @@
             "value" : "在启动器中显示布局"
           }
         }
+      }
+    },
+    "Show minimized windows" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Minimierte Fenster anzeigen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar ventanas minimizadas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les fenêtres réduites" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "最小化されたウインドウを表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최소화된 윈도우 표시" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar janelas minimizadas" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать свёрнутые окна" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示最小化窗口" } }
+      }
+    },
+    "Show on screen" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auf Bildschirm anzeigen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar en pantalla" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher sur l’écran" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "表示するディスプレイ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "표시할 화면" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar na tela" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать на дисплее" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示在显示器上" } }
       }
     },
     "Show or Hide Sidebar  ⌘B" : {
@@ -117598,6 +118066,18 @@
         }
       }
     },
+    "Show window previews" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fenstervorschauen anzeigen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar vistas previas de ventanas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les aperçus de fenêtres" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ウインドウプレビューを表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "윈도우 미리보기 표시" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar pré-visualizações de janelas" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать миниатюры окон" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示窗口预览" } }
+      }
+    },
     "Showing choices" : {
       "localizations" : {
         "de" : {
@@ -117752,6 +118232,18 @@
             "value" : "显示在每次搜索下方，作为“使用…搜索”。包含带有 {argument} 的快速链接。"
           }
         }
+      }
+    },
+    "Shows a visual window switcher overlay on ⌘Tab or ⌥Tab." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt beim Drücken von ⌘Tab oder ⌥Tab eine visuelle Fensterübersicht." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Muestra un selector visual de ventanas al pulsar ⌘Tab o ⌥Tab." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche un sélecteur visuel de fenêtres avec ⌘Tab ou ⌥Tab." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌘Tab または ⌥Tab でビジュアルなウインドウスイッチャーを表示します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "⌘Tab 또는 ⌥Tab을 누를 때 시각적 윈도우 전환기 오버레이를 표시합니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Mostra uma sobreposição visual do alternador de janelas ao pressionar ⌘Tab ou ⌥Tab." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывает визуальный переключатель окон по ⌘Tab или ⌥Tab." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按下 ⌘Tab 或 ⌥Tab 时显示可视化窗口切换浮层。" } }
       }
     },
     "Shows your most-used items when the search field is empty." : {
@@ -122635,6 +123127,18 @@
             "value" : "反向切换窗口"
           }
         }
+      }
+    },
+    "Switch active app windows with ⌥`" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fenster der aktiven App mit ⌥` wechseln" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cambiar ventanas de la app activa con ⌥`" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Changer de fenêtre de l’app active avec ⌥`" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌥` でアクティブな App のウインドウを切り替え" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "⌥`로 활성 앱 윈도우 전환" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Alternar janelas do app ativo com ⌥`" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Переключать окна активного приложения по ⌥`" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用 ⌥` 切换当前应用的窗口" } }
       }
     },
     "Switch this chat's model" : {
@@ -130939,6 +131443,18 @@
         }
       }
     },
+    "Their windows never appear in AltTab." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ihre Fenster erscheinen nie in AltTab." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sus ventanas nunca aparecen en AltTab." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Leurs fenêtres n’apparaissent jamais dans AltTab." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "これらのウインドウは AltTab に表示されません。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 앱의 윈도우는 AltTab에 표시되지 않습니다." } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Suas janelas nunca aparecem no AltTab." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Их окна никогда не отображаются в AltTab." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这些应用的窗口不会出现在 AltTab 中。" } }
+      }
+    },
     "There is no user message to send." : {
       "localizations" : {
         "de" : {
@@ -134006,6 +134522,18 @@
         }
       }
     },
+    "Thumbnails" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Miniaturansichten" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Miniaturas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vignettes" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サムネイル" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "썸네일" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Miniaturas" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Миниатюры" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "缩略图" } }
+      }
+    },
     "Ticked models appear in the model picker. The default model always does; choose it on the AI pane." : {
       "localizations" : {
         "de" : {
@@ -136459,6 +136987,18 @@
             "value" : "标题"
           }
         }
+      }
+    },
+    "Titles" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Titel" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Títulos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Titres" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タイトル" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "제목" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Títulos" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Заголовки" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "标题" } }
       }
     },
     "To a JSON file." : {
@@ -142959,6 +143499,18 @@
             "value" : "用以下方式使用“%@”…"
           }
         }
+      }
+    },
+    "Use ⌥Tab" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "⌥Tab verwenden" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Usar ⌥Tab" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Utiliser ⌥Tab" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌥Tab を使用" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "⌥Tab 사용" } },
+        "pt" : { "stringUnit" : { "state" : "translated", "value" : "Usar ⌥Tab" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Использовать ⌥Tab" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用 ⌥Tab" } }
       }
     },
     "Uses one of your %lld free resets. Your 5-hour and weekly limits start over." : {

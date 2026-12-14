@@ -126,6 +126,21 @@ enum SettingsFileSchema {
         case .navigationEnabled: return bind(settings, \.navigationEnabled)
         case .menuSearchShowsAppleMenu: return bind(settings, \.menuSearchShowsAppleMenu)
         case .menuSearchDisabledApps: return bind(settings, \.menuSearchDisabledApps)
+        case .altTabOptionTabEnabled: return bind(settings, \.altTabOptionTabEnabled)
+        case .altTabActiveAppShortcutEnabled:
+            return bind(settings, \.altTabActiveAppShortcutEnabled)
+        case .altTabAppearanceStyle: return bind(settings, \.altTabAppearanceStyle)
+        case .altTabScreenTarget: return bind(settings, \.altTabScreenTarget)
+        case .altTabSpacesScope: return bind(settings, \.altTabSpacesScope)
+        case .altTabDisplaysScope: return bind(settings, \.altTabDisplaysScope)
+        case .altTabShowsMinimized: return bind(settings, \.altTabShowsMinimized)
+        case .altTabShowsHidden: return bind(settings, \.altTabShowsHidden)
+        case .altTabShowsFullscreen: return bind(settings, \.altTabShowsFullscreen)
+        case .altTabShowDelayMs:
+            return bind(settings, \.altTabShowDelayMs) {
+                (0...1000).contains($0) ? $0 : nil
+            }
+        case .altTabExcludedApps: return bind(settings, \.altTabExcludedApps)
         case .navigationCommands: return launcher.commandsBinding(for: key, owner: .navigation)
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
@@ -190,6 +205,10 @@ extension HyperKeyQuickPress: SettingsFileRawValue {}
 extension CalcNumberStyle: SettingsFileRawValue {}
 extension SearchSensitivity: SettingsFileRawValue {}
 extension WindowCycle: SettingsFileRawValue {}
+extension AltTabAppearanceStyle: SettingsFileRawValue {}
+extension AltTabScreenTarget: SettingsFileRawValue {}
+extension AltTabSpacesScope: SettingsFileRawValue {}
+extension AltTabDisplaysScope: SettingsFileRawValue {}
 extension ClipboardDefaultAction: SettingsFileRawValue {}
 extension SnippetDefaultAction: SettingsFileRawValue {}
 extension EmojiSkinTone: SettingsFileRawValue {}

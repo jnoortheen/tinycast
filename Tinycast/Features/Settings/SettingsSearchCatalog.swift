@@ -446,13 +446,55 @@ enum SettingsSearchCatalog {
     private static let navigation: [SettingsSearchEntry] = [
         .init(
             pane: .navigation,
-            keywords: ["window", "switch", "menu bar", "focus", "raise"]),
+            keywords: ["window", "switch", "menu bar", "focus", "raise", "alttab", "cmd+tab"]),
         .init(
             .navigationNavigation, "Enable navigation",
             keywords: ["window switcher", "menu bar", "accessibility"]),
         .init(
             group: .navigationCommands, "Navigation commands",
             keywords: ["shortcut", "hotkey", "alias", "launcher"]),
+        .init(
+            .navigationAltTab, "Enable AltTab switcher",
+            keywords: ["alttab", "cmd+tab", "opt+tab", "window switcher", "overlay"]),
+        .init(
+            .navigationAltTab, "Replace ⌘Tab",
+            keywords: ["alttab", "command tab", "cmd+tab", "shortcut"]),
+        .init(
+            .navigationAltTab, "Use ⌥Tab",
+            keywords: ["alttab", "option tab", "opt+tab", "shortcut"]),
+        .init(
+            .navigationAltTab, "Switch active app windows with ⌥`",
+            keywords: ["alttab", "option grave", "active app", "shortcut"]),
+        .init(
+            .navigationAltTab, "Appearance",
+            keywords: ["alttab", "thumbnails", "titles", "icons", "style"]),
+        .init(
+            .navigationAltTab, "Show window previews",
+            keywords: ["alttab", "thumbnails", "screenshots", "screen recording"]),
+        .init(
+            .navigationAltTab, "Show on screen",
+            keywords: ["alttab", "display", "monitor", "cursor"]),
+        .init(
+            .navigationAltTab, "Spaces",
+            keywords: ["alttab", "active space", "all spaces"]),
+        .init(
+            .navigationAltTab, "Displays",
+            keywords: ["alttab", "monitor", "screen", "filter"]),
+        .init(
+            .navigationAltTab, "Show delay",
+            keywords: ["alttab", "delay", "quick switch", "flash"]),
+        .init(
+            .navigationAltTab, "Show minimized windows",
+            keywords: ["alttab", "minimized", "dock"]),
+        .init(
+            .navigationAltTab, "Show hidden apps",
+            keywords: ["alttab", "hidden"]),
+        .init(
+            .navigationAltTab, "Show fullscreen windows",
+            keywords: ["alttab", "fullscreen"]),
+        .init(
+            .navigationAltTab, "Excluded Applications",
+            keywords: ["alttab", "exclude", "ignore"]),
         .init(
             .navigationMenuSearch, "Show Apple menu items",
             keywords: ["apple menu", "about this mac", "recent items", "sleep", "logo"]),
@@ -669,7 +711,10 @@ enum SettingsSearchCatalog {
             keywords: ["events", "privacy", "grant", "eventkit"]),
         .init(
             .permissionsMicrophone, "Microphone",
-            keywords: ["dictation", "recording", "privacy", "grant"])
+            keywords: ["dictation", "recording", "privacy", "grant"]),
+        .init(
+            .permissionsScreenRecording, "Screen Recording",
+            keywords: ["alttab", "thumbnails", "screenshots", "window previews", "privacy", "grant"])
     ]
 
     private static let iCloudSync: [SettingsSearchEntry] = [

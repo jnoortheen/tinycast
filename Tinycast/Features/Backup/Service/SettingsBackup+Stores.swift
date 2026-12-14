@@ -51,6 +51,17 @@ extension SettingsBackup {
             navigationEnabled: s.navigationEnabled,
             menuSearchDisabledApps: s.menuSearchDisabledApps,
             menuSearchShowsAppleMenu: s.menuSearchShowsAppleMenu,
+            altTabOptionTabEnabled: s.altTabOptionTabEnabled,
+            altTabActiveAppShortcutEnabled: s.altTabActiveAppShortcutEnabled,
+            altTabAppearanceStyle: s.altTabAppearanceStyle.rawValue,
+            altTabScreenTarget: s.altTabScreenTarget.rawValue,
+            altTabSpacesScope: s.altTabSpacesScope.rawValue,
+            altTabDisplaysScope: s.altTabDisplaysScope.rawValue,
+            altTabShowsMinimized: s.altTabShowsMinimized,
+            altTabShowsHidden: s.altTabShowsHidden,
+            altTabShowsFullscreen: s.altTabShowsFullscreen,
+            altTabShowDelayMs: s.altTabShowDelayMs,
+            altTabExcludedApps: s.altTabExcludedApps,
             windowManagementEnabled: s.windowManagementEnabled,
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
             windowGap: s.windowGap,
@@ -364,6 +375,50 @@ extension SettingsBackup {
         }
         if let flag = s.menuSearchShowsAppleMenu {
             settings.menuSearchShowsAppleMenu = flag
+            count += 1
+        }
+        if let flag = s.altTabOptionTabEnabled {
+            settings.altTabOptionTabEnabled = flag
+            count += 1
+        }
+        if let flag = s.altTabActiveAppShortcutEnabled {
+            settings.altTabActiveAppShortcutEnabled = flag
+            count += 1
+        }
+        if let raw = s.altTabAppearanceStyle, let style = AltTabAppearanceStyle(rawValue: raw) {
+            settings.altTabAppearanceStyle = style
+            count += 1
+        }
+        if let raw = s.altTabScreenTarget, let target = AltTabScreenTarget(rawValue: raw) {
+            settings.altTabScreenTarget = target
+            count += 1
+        }
+        if let raw = s.altTabSpacesScope, let scope = AltTabSpacesScope(rawValue: raw) {
+            settings.altTabSpacesScope = scope
+            count += 1
+        }
+        if let raw = s.altTabDisplaysScope, let scope = AltTabDisplaysScope(rawValue: raw) {
+            settings.altTabDisplaysScope = scope
+            count += 1
+        }
+        if let flag = s.altTabShowsMinimized {
+            settings.altTabShowsMinimized = flag
+            count += 1
+        }
+        if let flag = s.altTabShowsHidden {
+            settings.altTabShowsHidden = flag
+            count += 1
+        }
+        if let flag = s.altTabShowsFullscreen {
+            settings.altTabShowsFullscreen = flag
+            count += 1
+        }
+        if let delay = s.altTabShowDelayMs, (0...1000).contains(delay) {
+            settings.altTabShowDelayMs = delay
+            count += 1
+        }
+        if let apps = s.altTabExcludedApps {
+            settings.altTabExcludedApps = apps
             count += 1
         }
         if let flag = s.windowManagementEnabled {

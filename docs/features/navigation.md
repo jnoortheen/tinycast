@@ -164,6 +164,27 @@ window's app quit between the sweep and the ↵.
 - **There is deliberately no "Show in launcher" switch.** The per-command checkboxes in
   `FeatureCommandsSection` already are one, and a second would be a switch over rows the pane lists.
 
+## AltTab overlay switcher
+
+Alongside the palette-based `Switch Windows`, `AltTabCoordinator` provides an opt-in (`altTabEnabled`,
+off by default) visual overlay switcher gated by `navigationEnabled`.
+
+- **Dedicated `CGEventTap` (`AltTabEventTap`)**: Intercepts `⌘Tab` (default when enabled), optional
+  `⌥Tab`, and `⌥\`` (active app windows) on a `.userInteractive` background thread, pauses during
+  hotkey recording and Secure Input, and recovers via `HealthTicker`.
+- **Per-window MRU (`WindowMRUTracker`)**: Seeds from `CGWindowListCopyWindowInfo` and tracks focus
+  changes via `NSWorkspace` activation notifications and a single `AXObserver` on the active app.
+- **Deferred & dirty-tracked thumbnails (`WindowThumbnailService`)**: Quick switches committed
+  before the show delay (`100 ms` default) never touch ScreenCaptureKit. When the overlay presents,
+  untouched background windows reuse cached downscaled `CGImage` previews (bounded LRU, capacity 24)
+  whenever their title and size are unchanged; only dirty, newly opened, or resized windows are
+  captured via `SCScreenshotManager.captureImage` (requiring opt-in Screen Recording permission, with
+  app-icon fallback when ungranted).
+- **Backup & `settings.json` exclusions**: `altTabEnabled`, `altTabReplaceCommandTab`, and
+  `altTabShowThumbnails` stay out of backups and `settings.json` so an import cannot hijack `⌘Tab`
+  or enable ScreenCaptureKit capture unattended; non-capability layout/scope preferences sync and
+  back up normally.
+
 ## Testing
 
 `WindowSwitchTests` covers the handle-derived id, the untitled-window

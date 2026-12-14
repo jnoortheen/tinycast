@@ -62,6 +62,9 @@ final class AppCore {
     let dictionary = DictionarySession()
     let menuSearch = MenuSearchSession()
     let windowSwitch = WindowSwitchSession()
+    let altTab = AltTabSession()
+    @ObservationIgnored private(set) lazy var windowMRUTracker = WindowMRUTracker()
+    @ObservationIgnored private(set) lazy var windowThumbnailService = WindowThumbnailService()
     let activationPolicy = ActivationPolicy()
     let uninstall = UninstallSession()
     let notesStore: NotesStore
@@ -260,6 +263,9 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var windowSwitchCoordinator = WindowSwitchCoordinator(
         settings: settings, appIndex: appIndex, session: windowSwitch, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var altTabCoordinator = AltTabCoordinator(
+        settings: settings, session: altTab, mruTracker: windowMRUTracker,
+        thumbnailService: windowThumbnailService, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var cameraCoordinator = CameraCoordinator(core: self)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
@@ -353,6 +359,7 @@ final class AppCore {
             extensionCoordinator.applyEnabled()
             fileSearchCoordinator.applyEnabled()
             windowSwitchCoordinator.applyEnabled()
+            altTabCoordinator.applyEnabled()
             menuSearchCoordinator.applyEnabled()
             fileSearchCoordinator.applyPolicy()
             notesCoordinator.applyEnabled()
@@ -408,6 +415,7 @@ final class AppCore {
             hyperKey.healthTicker = healthTicker
             hotKeys.modifierTapMonitor.healthTicker = healthTicker
             snippetListener.healthTicker = healthTicker
+            altTabCoordinator.healthTicker = healthTicker
 
             hotKeys.onTogglePalette = { [weak self] in self?.paletteCoordinator.togglePalette() }
             hotKeys.onDictationPressed = { [weak self] in self?.dictationCoordinator.pressed() }
@@ -854,8 +862,18 @@ final class AppCore {
             { _ = $0.navigationEnabled },
             reproject: {
                 $0.windowSwitchCoordinator.applyEnabled()
+                $0.altTabCoordinator.applyEnabled()
                 $0.menuSearchCoordinator.applyEnabled()
             })
+        track(
+            {
+                _ = $0.altTabEnabled
+                _ = $0.altTabConfiguration
+            },
+            reproject: { $0.altTabCoordinator.applyEnabled() })
+        track(
+            hotKeys, { _ = $0.isRecording },
+            reproject: { $0.altTabCoordinator.setPaused($0.hotKeys.isRecording) })
         track({ _ = $0.notesEnabled }, reproject: { $0.notesCoordinator.applyEnabled() })
         track(
             { _ = $0.notesShowsInMenuBar }, reproject: { $0.notesCoordinator.applyMenuBarItem() })

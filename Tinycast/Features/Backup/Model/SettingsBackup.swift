@@ -68,6 +68,17 @@ struct SettingsBackup: Codable {
         var navigationEnabled: Bool?
         var menuSearchDisabledApps: [String]?
         var menuSearchShowsAppleMenu: Bool?
+        var altTabOptionTabEnabled: Bool?
+        var altTabActiveAppShortcutEnabled: Bool?
+        var altTabAppearanceStyle: String?
+        var altTabScreenTarget: String?
+        var altTabSpacesScope: String?
+        var altTabDisplaysScope: String?
+        var altTabShowsMinimized: Bool?
+        var altTabShowsHidden: Bool?
+        var altTabShowsFullscreen: Bool?
+        var altTabShowDelayMs: Int?
+        var altTabExcludedApps: [String]?
         var windowManagementEnabled: Bool?
         var windowManagementShowInLauncher: Bool?
         var windowGap: Int?

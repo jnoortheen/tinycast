@@ -59,7 +59,7 @@ enum AXScreens {
         return string.lowercased()
     }
 
-    private static func displayID(_ screen: NSScreen) -> CGDirectDisplayID? {
+    static func displayID(_ screen: NSScreen) -> CGDirectDisplayID? {
         (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?
             .uint32Value
     }

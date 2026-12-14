@@ -85,6 +85,7 @@ extension SettingsAnchor {
 
     static let navigationNavigation = Self(tab: .navigation, title: "Navigation")
     static let navigationCommands = Self(tab: .navigation, title: "Commands")
+    static let navigationAltTab = Self(tab: .navigation, title: "AltTab Switcher")
     static let navigationMenuSearch = Self(tab: .navigation, title: "Search Menu Bar Items")
 
     static let windowManagementWindowManagement = Self(
@@ -125,6 +126,7 @@ extension SettingsAnchor {
     static let permissionsFullDiskAccess = Self(tab: .permissions, title: "Full Disk Access")
     static let permissionsCalendars = Self(tab: .permissions, title: "Calendars")
     static let permissionsMicrophone = Self(tab: .permissions, title: "Microphone")
+    static let permissionsScreenRecording = Self(tab: .permissions, title: "Screen Recording")
 
     static let iCloudSyncSwitch = Self(tab: .iCloudSync, title: "iCloud Sync")
     static let iCloudSyncContent = Self(tab: .iCloudSync, title: "Content")

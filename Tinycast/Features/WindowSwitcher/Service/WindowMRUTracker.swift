@@ -1,0 +1,223 @@
+import AppKit
+@preconcurrency import ApplicationServices
+
+@MainActor
+private func windowMRUObserverCallback(
+    _: AXObserver, element: AXUIElement, _: CFString, refcon: UnsafeMutableRawPointer?
+) {
+    guard let refcon else { return }
+    let tracker = Unmanaged<WindowMRUTracker>.fromOpaque(refcon).takeUnretainedValue()
+    tracker.handleFocusedElement(element)
+}
+
+/// Tracks per-window MRU order from activation, AX focus changes, and initial window z-order.
+@MainActor
+final class WindowMRUTracker {
+    private static let maxWindowEntries = 256
+    private static let maxAppEntries = 64
+
+    private var windowOrder: [UInt32] = []
+    private var appOrder: [pid_t] = []
+    private var dirtyWindows: Set<UInt32> = []
+    private var workspaceObservers: [NotificationToken] = []
+    private var activeObserver: AXObserver?
+    private var observedPID: pid_t?
+    private var isRunning = false
+
+    isolated deinit {
+        stop()
+    }
+
+    func start() {
+        guard !isRunning else { return }
+        isRunning = true
+        seedFromWindowServer()
+
+        let center = NSWorkspace.shared.notificationCenter
+        let activateToken = center.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            Task { @MainActor [weak self, app] in
+                guard let self, let app else { return }
+                self.handleActivatedApp(app)
+            }
+        }
+        let terminateToken = center.addObserver(
+            forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let pid = app?.processIdentifier
+            Task { @MainActor [weak self] in
+                guard let self, let pid else { return }
+                self.removeApp(pid: pid)
+            }
+        }
+        workspaceObservers = [
+            NotificationToken(activateToken, center: center),
+            NotificationToken(terminateToken, center: center)
+        ]
+
+        if let front = NSWorkspace.shared.frontmostApplication {
+            handleActivatedApp(front)
+        }
+    }
+
+    func stop() {
+        isRunning = false
+        workspaceObservers.removeAll()
+        detachActiveObserver()
+        dirtyWindows.removeAll()
+    }
+
+    func recordFocus(windowID: UInt32?, pid: pid_t) {
+        promoteApp(pid)
+        if let windowID, windowID != 0 {
+            promoteWindow(windowID)
+        }
+    }
+
+    func removeWindow(windowID: UInt32) {
+        windowOrder.removeAll { $0 == windowID }
+        dirtyWindows.remove(windowID)
+    }
+
+    func consumeDirtyWindows() -> Set<UInt32> {
+        var result = dirtyWindows
+        if let frontmost = windowOrder.first { result.insert(frontmost) }
+        dirtyWindows.removeAll()
+        return result
+    }
+
+    func rank(
+        windowID: UInt32?, pid: pid_t, fallbackWindowRanks: [UInt32: Int],
+        fallbackAppRanks: [pid_t: Int]
+    ) -> Int {
+        if let windowID, let index = windowOrder.firstIndex(of: windowID) {
+            return index
+        }
+        if let windowID, let fallback = fallbackWindowRanks[windowID] {
+            return 10_000 + fallback
+        }
+        if let appIndex = appOrder.firstIndex(of: pid) {
+            return 20_000 + appIndex
+        }
+        if let appFallback = fallbackAppRanks[pid] {
+            return 30_000 + appFallback
+        }
+        return .max
+    }
+
+    // MARK: - Observation
+
+    fileprivate func handleFocusedElement(_ element: AXUIElement) {
+        guard isRunning else { return }
+        var pid: pid_t = 0
+        AXUIElementGetPid(element, &pid)
+        let windowID = AXWindowAccess.windowID(of: element)
+        recordFocus(windowID: windowID, pid: pid)
+    }
+
+    private func handleActivatedApp(_ app: NSRunningApplication) {
+        guard isRunning, app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
+        let pid = app.processIdentifier
+        promoteApp(pid)
+        recordCurrentFocusedWindow(for: pid)
+        attachObserver(to: pid)
+    }
+
+    private func removeApp(pid: pid_t) {
+        appOrder.removeAll { $0 == pid }
+        if observedPID == pid { detachActiveObserver() }
+    }
+
+    private func recordCurrentFocusedWindow(for pid: pid_t) {
+        guard Permissions.isAccessibilityTrusted() else { return }
+        let application = AXWindowAccess.application(for: pid, timeout: 0.2)
+        for attribute in [kAXFocusedWindowAttribute, kAXMainWindowAttribute] {
+            if let window = AXWindowAccess.element(application, attribute),
+                let windowID = AXWindowAccess.windowID(of: window)
+            {
+                promoteWindow(windowID)
+                return
+            }
+        }
+    }
+
+    private func attachObserver(to pid: pid_t) {
+        guard observedPID != pid else { return }
+        detachActiveObserver()
+        guard Permissions.isAccessibilityTrusted() else { return }
+
+        var observer: AXObserver?
+        guard
+            AXObserverCreate(
+                pid,
+                { @MainActor observer, element, notification, refcon in
+                    windowMRUObserverCallback(
+                        observer, element: element, notification, refcon: refcon)
+                },
+                &observer) == .success, let observer
+        else { return }
+
+        let application = AXUIElementCreateApplication(pid)
+        let refcon = Unmanaged.passUnretained(self).toOpaque()
+        AXObserverAddNotification(
+            observer, application, kAXFocusedWindowChangedNotification as CFString, refcon)
+        AXObserverAddNotification(
+            observer, application, kAXMainWindowChangedNotification as CFString, refcon)
+        CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .defaultMode)
+        activeObserver = observer
+        observedPID = pid
+    }
+
+    private func detachActiveObserver() {
+        if let activeObserver {
+            CFRunLoopRemoveSource(
+                CFRunLoopGetMain(), AXObserverGetRunLoopSource(activeObserver), .defaultMode)
+        }
+        activeObserver = nil
+        observedPID = nil
+    }
+
+    private func seedFromWindowServer() {
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        guard let listing = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]]
+        else { return }
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        for entry in listing {
+            guard entry[kCGWindowLayer as String] as? Int == 0,
+                let pid = entry[kCGWindowOwnerPID as String] as? pid_t,
+                pid != ownPID,
+                let number = entry[kCGWindowNumber as String] as? UInt32,
+                number != 0
+            else { continue }
+            if !windowOrder.contains(number), windowOrder.count < Self.maxWindowEntries {
+                windowOrder.append(number)
+            }
+            if !appOrder.contains(pid), appOrder.count < Self.maxAppEntries {
+                appOrder.append(pid)
+            }
+        }
+    }
+
+    private func promoteWindow(_ windowID: UInt32) {
+        if let previous = windowOrder.first, previous != windowID {
+            dirtyWindows.insert(previous)
+        }
+        dirtyWindows.insert(windowID)
+        windowOrder.removeAll { $0 == windowID }
+        windowOrder.insert(windowID, at: 0)
+        if windowOrder.count > Self.maxWindowEntries {
+            windowOrder.removeLast(windowOrder.count - Self.maxWindowEntries)
+        }
+    }
+
+    private func promoteApp(_ pid: pid_t) {
+        appOrder.removeAll { $0 == pid }
+        appOrder.insert(pid, at: 0)
+        if appOrder.count > Self.maxAppEntries {
+            appOrder.removeLast(appOrder.count - Self.maxAppEntries)
+        }
+    }
+}

@@ -47,6 +47,17 @@ enum SettingsBackupCoverage {
         "navigationEnabled": .navigationEnabled,
         "menuSearchDisabledApps": .menuSearchDisabledApps,
         "menuSearchShowsAppleMenu": .menuSearchShowsAppleMenu,
+        "altTabOptionTabEnabled": .altTabOptionTabEnabled,
+        "altTabActiveAppShortcutEnabled": .altTabActiveAppShortcutEnabled,
+        "altTabAppearanceStyle": .altTabAppearanceStyle,
+        "altTabScreenTarget": .altTabScreenTarget,
+        "altTabSpacesScope": .altTabSpacesScope,
+        "altTabDisplaysScope": .altTabDisplaysScope,
+        "altTabShowsMinimized": .altTabShowsMinimized,
+        "altTabShowsHidden": .altTabShowsHidden,
+        "altTabShowsFullscreen": .altTabShowsFullscreen,
+        "altTabShowDelayMs": .altTabShowDelayMs,
+        "altTabExcludedApps": .altTabExcludedApps,
         "windowManagementEnabled": .windowManagementEnabled,
         "windowManagementShowInLauncher": .windowManagementShowInLauncher,
         "windowGap": .windowGap,
@@ -207,6 +218,12 @@ enum SettingsBackupCoverage {
         AppSettingsKey.iCloudSyncDisabledCategories.rawValue:
             "Which categories sync is each Mac's own choice, made in its iCloud Sync pane.",
         AppSettingsKey.iCloudSyncOptedInCategories.rawValue:
-            "Which categories sync is each Mac's own choice, made in its iCloud Sync pane."
+            "Which categories sync is each Mac's own choice, made in its iCloud Sync pane.",
+        AppSettingsKey.altTabEnabled.rawValue:
+            "Installs a global event tap to intercept window switching; an import must not turn it on.",
+        AppSettingsKey.altTabReplaceCommandTab.rawValue:
+            "Replaces the system Command+Tab shortcut; an import must not take it over unasked.",
+        AppSettingsKey.altTabShowThumbnails.rawValue:
+            "Uses Screen Recording to capture window previews; an import must not arm capture."
     ]
 }

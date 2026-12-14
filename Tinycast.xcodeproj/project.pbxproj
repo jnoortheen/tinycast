@@ -1162,6 +1162,23 @@
 		FF42AF572BA0BFEFCFCE5901 /* WindowLayoutGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFF7FC0E52E9082006614E0D /* WindowLayoutGeometry.swift */; };
 		FF8EC161CF36E5F11605A464 /* PaletteShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67AEA9D6B192AF70CB342B70 /* PaletteShortcutTests.swift */; };
 		FF934DD9FBD8F26BAB72ACD1 /* SymbolImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64EC07E163CE4F3D11FE7225 /* SymbolImage.swift */; };
+		A17A17000000000000000001 /* AltTabConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000101 /* AltTabConfiguration.swift */; };
+		A17A17000000000000000002 /* AltTabWindowItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000102 /* AltTabWindowItem.swift */; };
+		A17A17000000000000000003 /* AltTabFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000103 /* AltTabFilter.swift */; };
+		A17A17000000000000000004 /* AltTabGridGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000104 /* AltTabGridGeometry.swift */; };
+		A17A17000000000000000005 /* AltTabStateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000105 /* AltTabStateMachine.swift */; };
+		A17A17000000000000000006 /* WindowMRUTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000106 /* WindowMRUTracker.swift */; };
+		A17A17000000000000000007 /* AltTabWindowSweep.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000107 /* AltTabWindowSweep.swift */; };
+		A17A17000000000000000008 /* WindowThumbnailService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000108 /* WindowThumbnailService.swift */; };
+		A17A17000000000000000009 /* AltTabEventTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000109 /* AltTabEventTap.swift */; };
+		A17A1700000000000000000A /* AltTabSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A1700000000000000010A /* AltTabSession.swift */; };
+		A17A1700000000000000000B /* AltTabPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A1700000000000000010B /* AltTabPanel.swift */; };
+		A17A1700000000000000000C /* AltTabOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A1700000000000000010C /* AltTabOverlayView.swift */; };
+		A17A1700000000000000000D /* AltTabCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A1700000000000000010D /* AltTabCoordinator.swift */; };
+		A17A1700000000000000000E /* AltTabFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A1700000000000000010E /* AltTabFilterTests.swift */; };
+		A17A1700000000000000000F /* AltTabGridGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A1700000000000000010F /* AltTabGridGeometryTests.swift */; };
+		A17A17000000000000000010 /* AltTabStateMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000110 /* AltTabStateMachineTests.swift */; };
+		A17A17000000000000000011 /* AltTabServicesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A17000000000000000111 /* AltTabServicesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2359,6 +2376,23 @@
 		FE41DC04958D7C2FF8C47F62 /* CustomCommandCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCommandCoordinator.swift; sourceTree = "<group>"; };
 		FE72CE02F853ACE956627347 /* SystemAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAction.swift; sourceTree = "<group>"; };
 		FF447647B325A119F2B3BCD1 /* UnitCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitCategory.swift; sourceTree = "<group>"; };
+		A17A17000000000000000101 /* AltTabConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabConfiguration.swift; sourceTree = "<group>"; };
+		A17A17000000000000000102 /* AltTabWindowItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabWindowItem.swift; sourceTree = "<group>"; };
+		A17A17000000000000000103 /* AltTabFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabFilter.swift; sourceTree = "<group>"; };
+		A17A17000000000000000104 /* AltTabGridGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabGridGeometry.swift; sourceTree = "<group>"; };
+		A17A17000000000000000105 /* AltTabStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabStateMachine.swift; sourceTree = "<group>"; };
+		A17A17000000000000000106 /* WindowMRUTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowMRUTracker.swift; sourceTree = "<group>"; };
+		A17A17000000000000000107 /* AltTabWindowSweep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabWindowSweep.swift; sourceTree = "<group>"; };
+		A17A17000000000000000108 /* WindowThumbnailService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowThumbnailService.swift; sourceTree = "<group>"; };
+		A17A17000000000000000109 /* AltTabEventTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabEventTap.swift; sourceTree = "<group>"; };
+		A17A1700000000000000010A /* AltTabSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabSession.swift; sourceTree = "<group>"; };
+		A17A1700000000000000010B /* AltTabPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabPanel.swift; sourceTree = "<group>"; };
+		A17A1700000000000000010C /* AltTabOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabOverlayView.swift; sourceTree = "<group>"; };
+		A17A1700000000000000010D /* AltTabCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabCoordinator.swift; sourceTree = "<group>"; };
+		A17A1700000000000000010E /* AltTabFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabFilterTests.swift; sourceTree = "<group>"; };
+		A17A1700000000000000010F /* AltTabGridGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabGridGeometryTests.swift; sourceTree = "<group>"; };
+		A17A17000000000000000110 /* AltTabStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabStateMachineTests.swift; sourceTree = "<group>"; };
+		A17A17000000000000000111 /* AltTabServicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltTabServicesTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -3091,6 +3125,10 @@
 		5069EB6A65E429E07AC9B656 /* WindowSwitcher */ = {
 			isa = PBXGroup;
 			children = (
+				A17A1700000000000000010E /* AltTabFilterTests.swift */,
+				A17A1700000000000000010F /* AltTabGridGeometryTests.swift */,
+				A17A17000000000000000111 /* AltTabServicesTests.swift */,
+				A17A17000000000000000110 /* AltTabStateMachineTests.swift */,
 				C6B23C6B873167E457D16122 /* WindowSwitchTests.swift */,
 			);
 			path = WindowSwitcher;
@@ -3865,8 +3903,12 @@
 		8F3266436A6F4456C74811A4 /* Service */ = {
 			isa = PBXGroup;
 			children = (
+				A17A17000000000000000109 /* AltTabEventTap.swift */,
+				A17A17000000000000000107 /* AltTabWindowSweep.swift */,
+				A17A17000000000000000106 /* WindowMRUTracker.swift */,
 				491B8A6ED9732D9B0A33026C /* WindowSwitchSession.swift */,
 				0F1A3A9CEDBEBC132FC4A552 /* WindowSwitchSweep.swift */,
+				A17A17000000000000000108 /* WindowThumbnailService.swift */,
 				EBD2273796C5CEA4E63E9E5E /* WindowZOrder.swift */,
 			);
 			path = Service;
@@ -4468,6 +4510,10 @@
 		BDD9BFB0A000AF549ADE5345 /* UI */ = {
 			isa = PBXGroup;
 			children = (
+				A17A1700000000000000010D /* AltTabCoordinator.swift */,
+				A17A1700000000000000010C /* AltTabOverlayView.swift */,
+				A17A1700000000000000010B /* AltTabPanel.swift */,
+				A17A1700000000000000010A /* AltTabSession.swift */,
 				08BB552C55576C43EBC8177C /* WindowSwitchCoordinator.swift */,
 				6D469F0ACEE4F696616EA39B /* WindowSwitchList.swift */,
 				369115AB459927FE90BCBEB5 /* WindowSwitchScreen.swift */,
@@ -4957,6 +5003,11 @@
 		F0ACECD068364BB398C786A3 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				A17A17000000000000000101 /* AltTabConfiguration.swift */,
+				A17A17000000000000000103 /* AltTabFilter.swift */,
+				A17A17000000000000000104 /* AltTabGridGeometry.swift */,
+				A17A17000000000000000105 /* AltTabStateMachine.swift */,
+				A17A17000000000000000102 /* AltTabWindowItem.swift */,
 				479047BCB47CE279EB1D256D /* WindowSwitchEntry.swift */,
 				867B0475618A01A765AC0DC5 /* WindowSwitchOrder.swift */,
 				E250BCD1D425BC3C309FF397 /* WindowSwitchPolicy.swift */,
@@ -6242,6 +6293,19 @@
 				EBEE0D4CF84E9A9676002070 /* WindowTarget.swift in Sources */,
 				902E16DA6E408318597CD000 /* WindowZOrder.swift in Sources */,
 				6CDA82FD63F87D07E30E3F82 /* Zlib.swift in Sources */,
+				A17A17000000000000000001 /* AltTabConfiguration.swift in Sources */,
+				A17A1700000000000000000D /* AltTabCoordinator.swift in Sources */,
+				A17A17000000000000000009 /* AltTabEventTap.swift in Sources */,
+				A17A17000000000000000003 /* AltTabFilter.swift in Sources */,
+				A17A17000000000000000004 /* AltTabGridGeometry.swift in Sources */,
+				A17A1700000000000000000C /* AltTabOverlayView.swift in Sources */,
+				A17A1700000000000000000B /* AltTabPanel.swift in Sources */,
+				A17A1700000000000000000A /* AltTabSession.swift in Sources */,
+				A17A17000000000000000005 /* AltTabStateMachine.swift in Sources */,
+				A17A17000000000000000002 /* AltTabWindowItem.swift in Sources */,
+				A17A17000000000000000007 /* AltTabWindowSweep.swift in Sources */,
+				A17A17000000000000000006 /* WindowMRUTracker.swift in Sources */,
+				A17A17000000000000000008 /* WindowThumbnailService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -6419,6 +6483,10 @@
 				80291DB98AF16D610B5AE996 /* WindowRoomTests+Stores.swift in Sources */,
 				2334083EE02B8BE48D4A2EAC /* WindowRoomTests.swift in Sources */,
 				0C9D1638A6DDC0BA0F4DA203 /* WindowSwitchTests.swift in Sources */,
+				A17A1700000000000000000E /* AltTabFilterTests.swift in Sources */,
+				A17A1700000000000000000F /* AltTabGridGeometryTests.swift in Sources */,
+				A17A17000000000000000011 /* AltTabServicesTests.swift in Sources */,
+				A17A17000000000000000010 /* AltTabStateMachineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

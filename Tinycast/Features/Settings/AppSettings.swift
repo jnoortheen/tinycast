@@ -478,6 +478,95 @@ final class AppSettings {
         }
     }
 
+    var altTabEnabled: Bool {
+        didSet { defaults.set(altTabEnabled, forKey: Key.altTabEnabled.rawValue) }
+    }
+
+    var altTabShowThumbnails: Bool {
+        didSet { defaults.set(altTabShowThumbnails, forKey: Key.altTabShowThumbnails.rawValue) }
+    }
+
+    var altTabReplaceCommandTab: Bool {
+        didSet {
+            defaults.set(altTabReplaceCommandTab, forKey: Key.altTabReplaceCommandTab.rawValue)
+        }
+    }
+
+    var altTabOptionTabEnabled: Bool {
+        didSet {
+            defaults.set(altTabOptionTabEnabled, forKey: Key.altTabOptionTabEnabled.rawValue)
+        }
+    }
+
+    var altTabActiveAppShortcutEnabled: Bool {
+        didSet {
+            defaults.set(
+                altTabActiveAppShortcutEnabled,
+                forKey: Key.altTabActiveAppShortcutEnabled.rawValue)
+        }
+    }
+
+    var altTabAppearanceStyle: AltTabAppearanceStyle {
+        didSet {
+            defaults.set(altTabAppearanceStyle.rawValue, forKey: Key.altTabAppearanceStyle.rawValue)
+        }
+    }
+
+    var altTabScreenTarget: AltTabScreenTarget {
+        didSet {
+            defaults.set(altTabScreenTarget.rawValue, forKey: Key.altTabScreenTarget.rawValue)
+        }
+    }
+
+    var altTabSpacesScope: AltTabSpacesScope {
+        didSet {
+            defaults.set(altTabSpacesScope.rawValue, forKey: Key.altTabSpacesScope.rawValue)
+        }
+    }
+
+    var altTabDisplaysScope: AltTabDisplaysScope {
+        didSet {
+            defaults.set(altTabDisplaysScope.rawValue, forKey: Key.altTabDisplaysScope.rawValue)
+        }
+    }
+
+    var altTabShowsMinimized: Bool {
+        didSet { defaults.set(altTabShowsMinimized, forKey: Key.altTabShowsMinimized.rawValue) }
+    }
+
+    var altTabShowsHidden: Bool {
+        didSet { defaults.set(altTabShowsHidden, forKey: Key.altTabShowsHidden.rawValue) }
+    }
+
+    var altTabShowsFullscreen: Bool {
+        didSet { defaults.set(altTabShowsFullscreen, forKey: Key.altTabShowsFullscreen.rawValue) }
+    }
+
+    var altTabShowDelayMs: Int {
+        didSet { defaults.set(altTabShowDelayMs, forKey: Key.altTabShowDelayMs.rawValue) }
+    }
+
+    var altTabExcludedApps: [String] {
+        didSet { defaults.set(altTabExcludedApps, forKey: Key.altTabExcludedApps.rawValue) }
+    }
+
+    var altTabConfiguration: AltTabConfiguration {
+        AltTabConfiguration(
+            optionTabEnabled: altTabOptionTabEnabled,
+            replaceCommandTab: altTabReplaceCommandTab,
+            activeAppShortcutEnabled: altTabActiveAppShortcutEnabled,
+            showThumbnails: altTabShowThumbnails,
+            appearanceStyle: altTabAppearanceStyle,
+            screenTarget: altTabScreenTarget,
+            spacesScope: altTabSpacesScope,
+            displaysScope: altTabDisplaysScope,
+            showsMinimized: altTabShowsMinimized,
+            showsHidden: altTabShowsHidden,
+            showsFullscreen: altTabShowsFullscreen,
+            showDelayMs: altTabShowDelayMs,
+            excludedBundleIDs: Set(altTabExcludedApps))
+    }
+
     /// Consent to run third-party JavaScript: it confirms, defaults off, rides no backup.
     var extensionsEnabled: Bool {
         didSet { defaults.set(extensionsEnabled, forKey: Key.extensionsEnabled.rawValue) }
@@ -781,6 +870,21 @@ final class AppSettings {
         case .navigationEnabled: adopt(\.navigationEnabled, from: stored)
         case .menuSearchDisabledApps: adopt(\.menuSearchDisabledApps, from: stored)
         case .menuSearchShowsAppleMenu: adopt(\.menuSearchShowsAppleMenu, from: stored)
+        case .altTabEnabled: adopt(\.altTabEnabled, from: stored)
+        case .altTabShowThumbnails: adopt(\.altTabShowThumbnails, from: stored)
+        case .altTabReplaceCommandTab: adopt(\.altTabReplaceCommandTab, from: stored)
+        case .altTabOptionTabEnabled: adopt(\.altTabOptionTabEnabled, from: stored)
+        case .altTabActiveAppShortcutEnabled:
+            adopt(\.altTabActiveAppShortcutEnabled, from: stored)
+        case .altTabAppearanceStyle: adopt(\.altTabAppearanceStyle, from: stored)
+        case .altTabScreenTarget: adopt(\.altTabScreenTarget, from: stored)
+        case .altTabSpacesScope: adopt(\.altTabSpacesScope, from: stored)
+        case .altTabDisplaysScope: adopt(\.altTabDisplaysScope, from: stored)
+        case .altTabShowsMinimized: adopt(\.altTabShowsMinimized, from: stored)
+        case .altTabShowsHidden: adopt(\.altTabShowsHidden, from: stored)
+        case .altTabShowsFullscreen: adopt(\.altTabShowsFullscreen, from: stored)
+        case .altTabShowDelayMs: adopt(\.altTabShowDelayMs, from: stored)
+        case .altTabExcludedApps: adopt(\.altTabExcludedApps, from: stored)
         case .windowManagementEnabled: adopt(\.windowManagementEnabled, from: stored)
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
@@ -1066,6 +1170,42 @@ final class AppSettings {
         menuSearchDisabledApps =
             defaults.stringArray(forKey: Key.menuSearchDisabledApps.rawValue) ?? []
         menuSearchShowsAppleMenu = defaults.bool(forKey: Key.menuSearchShowsAppleMenu.rawValue)
+        altTabEnabled = defaults.bool(forKey: Key.altTabEnabled.rawValue)
+        altTabShowThumbnails =
+            defaults.object(forKey: Key.altTabShowThumbnails.rawValue) == nil
+            || defaults.bool(forKey: Key.altTabShowThumbnails.rawValue)
+        altTabReplaceCommandTab =
+            defaults.object(forKey: Key.altTabReplaceCommandTab.rawValue) == nil
+            || defaults.bool(forKey: Key.altTabReplaceCommandTab.rawValue)
+        altTabOptionTabEnabled = defaults.bool(forKey: Key.altTabOptionTabEnabled.rawValue)
+        altTabActiveAppShortcutEnabled =
+            defaults.object(forKey: Key.altTabActiveAppShortcutEnabled.rawValue) == nil
+            || defaults.bool(forKey: Key.altTabActiveAppShortcutEnabled.rawValue)
+        altTabAppearanceStyle =
+            defaults.string(forKey: Key.altTabAppearanceStyle.rawValue)
+            .flatMap(AltTabAppearanceStyle.init) ?? .thumbnails
+        altTabScreenTarget =
+            defaults.string(forKey: Key.altTabScreenTarget.rawValue)
+            .flatMap(AltTabScreenTarget.init) ?? .mouse
+        altTabSpacesScope =
+            defaults.string(forKey: Key.altTabSpacesScope.rawValue)
+            .flatMap(AltTabSpacesScope.init) ?? .all
+        altTabDisplaysScope =
+            defaults.string(forKey: Key.altTabDisplaysScope.rawValue)
+            .flatMap(AltTabDisplaysScope.init) ?? .all
+        altTabShowsMinimized =
+            defaults.object(forKey: Key.altTabShowsMinimized.rawValue) == nil
+            || defaults.bool(forKey: Key.altTabShowsMinimized.rawValue)
+        altTabShowsHidden =
+            defaults.object(forKey: Key.altTabShowsHidden.rawValue) == nil
+            || defaults.bool(forKey: Key.altTabShowsHidden.rawValue)
+        altTabShowsFullscreen =
+            defaults.object(forKey: Key.altTabShowsFullscreen.rawValue) == nil
+            || defaults.bool(forKey: Key.altTabShowsFullscreen.rawValue)
+        altTabShowDelayMs =
+            defaults.object(forKey: Key.altTabShowDelayMs.rawValue) as? Int ?? 100
+        altTabExcludedApps =
+            defaults.stringArray(forKey: Key.altTabExcludedApps.rawValue) ?? []
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =
             defaults.object(forKey: Key.windowManagementShowInLauncher.rawValue) == nil

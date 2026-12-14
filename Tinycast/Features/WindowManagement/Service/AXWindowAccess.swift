@@ -70,6 +70,11 @@ enum AXWindowAccess {
             == .success
     }
 
+    static func close(_ window: AXUIElement) -> Bool {
+        guard let button = element(window, kAXCloseButtonAttribute) else { return false }
+        return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
+    }
+
     static func focus(
         _ window: AXUIElement, in application: AXUIElement, of app: NSRunningApplication
     ) {
@@ -91,6 +96,10 @@ enum AXWindowAccess {
     static func setHidden(_ hidden: Bool, application: AXUIElement) {
         AXUIElementSetAttributeValue(
             application, kAXHiddenAttribute as CFString, hidden ? kCFBooleanTrue : kCFBooleanFalse)
+    }
+
+    static func unhide(application: AXUIElement, of app: NSRunningApplication) {
+        if !app.unhide() { setHidden(false, application: application) }
     }
 
     /// Web-based apps list no windows until this is on, and draw focus rings while it stays on.
