@@ -4,11 +4,12 @@ import Foundation
 enum NoteMarkdownEditing {
     /// Nil means "not mine": the caller falls through to AppKit's native behaviour.
     static func plan(
-        _ action: NoteEditAction, source: String, selection: NSRange, markdown: NoteMarkdown
+        _ action: NoteEditAction, source: String, selection: NSRange, markdown: NoteMarkdown,
+        now: Date = Date(), calendar: Calendar = .current
     ) -> NoteEditPlan? {
         let text = source as NSString
         guard selection.location != NSNotFound, NSMaxRange(selection) <= text.length else { return nil }
-        let document = Document(text: text, markdown: markdown)
+        let document = Document(text: text, markdown: markdown, now: now, calendar: calendar)
         switch action {
         case .newline: return document.newline(at: selection)
         case .deleteBackward: return document.deleteBackward(at: selection)
@@ -30,7 +31,8 @@ enum NoteMarkdownEditing {
     static func formatting(source: String, selection: NSRange, markdown: NoteMarkdown) -> NoteFormatting {
         let text = source as NSString
         guard selection.location != NSNotFound, NSMaxRange(selection) <= text.length else { return .plain }
-        return Document(text: text, markdown: markdown).formatting(of: selection)
+        return Document(text: text, markdown: markdown, now: Date(), calendar: .current)
+            .formatting(of: selection)
     }
 
     fileprivate typealias Line = NoteMarkdown.Line
@@ -44,6 +46,8 @@ enum NoteMarkdownEditing {
     fileprivate struct Document {
         let text: NSString
         let markdown: NoteMarkdown
+        let now: Date
+        let calendar: Calendar
 
         private static let maximumLevel = 6
         private static let indentUnit = "    "
@@ -61,13 +65,48 @@ enum NoteMarkdownEditing {
             case .bullet, .ordered, .task:
                 if isEmptyItem {
                     guard line.level == 0 else { return outdent(NSRange(location: caret, length: 0)) }
-                    return renumbered(removing: marker, caret: line.range.location)
+                    let removal = NSRange(marker.location..<lineTextEnd(of: line))
+                    return renumbered(removing: removal, caret: line.range.location)
                 }
                 let lineStart = line.range.location
-                let continuation =
+                let prefix =
                     "\n" + text.substring(with: NSRange(lineStart..<indentEnd(of: line)))
                     + nextMarker(after: line)
-                return renumbered(inserting: continuation, at: caret)
+                guard case .task = line.kind else {
+                    return renumbered(inserting: prefix, at: caret)
+                }
+                let created = createdMetadata
+                if caret >= NSMaxRange(line.contentRange) {
+                    let insertAt = lineTextEnd(of: line)
+                    return NoteEditPlan(
+                        range: NSRange(location: insertAt, length: 0), replacement: prefix + created,
+                        selection: NSRange(location: insertAt + prefix.utf16.count, length: 0))
+                }
+                if let dates = line.taskDates {
+                    let existing = text.substring(with: dates.range)
+                    let edits = [
+                        Edit(range: NSRange(location: caret, length: 0), replacement: existing + prefix),
+                        Edit(range: dates.range, replacement: created)
+                    ]
+                    let caretAfter = caret + existing.utf16.count + prefix.utf16.count
+                    guard var result = plan(edits, selection: NSRange(location: caret, length: 0))
+                    else { return nil }
+                    result = NoteEditPlan(
+                        range: result.range, replacement: result.replacement,
+                        selection: NSRange(location: caretAfter, length: 0))
+                    return result
+                }
+                let end = lineTextEnd(of: line)
+                let edits = [
+                    Edit(range: NSRange(location: caret, length: 0), replacement: prefix),
+                    Edit(range: NSRange(location: end, length: 0), replacement: created)
+                ]
+                guard let planned = plan(edits, selection: NSRange(location: caret, length: 0)) else {
+                    return nil
+                }
+                return NoteEditPlan(
+                    range: planned.range, replacement: planned.replacement,
+                    selection: NSRange(location: caret + prefix.utf16.count, length: 0))
             case .quote:
                 if isEmptyItem {
                     return NoteEditPlan(
@@ -90,7 +129,11 @@ enum NoteMarkdownEditing {
             switch line.kind {
             case .bullet, .ordered, .task:
                 guard line.level == 0 else { return outdent(selection) }
-                return renumbered(removing: marker, caret: line.range.location)
+                var edits = [Edit(range: marker, replacement: "")]
+                if let dates = line.taskDates {
+                    edits.append(Edit(range: dates.range, replacement: ""))
+                }
+                return renumbered(plan(edits, selection: NSRange(location: line.range.location, length: 0)))
             case .quote:
                 return NoteEditPlan(
                     range: marker, replacement: "",
@@ -135,6 +178,8 @@ enum NoteMarkdownEditing {
             let indexes = markdown.lineIndexes(intersecting: selection)
             var edits: [Edit] = []
             var handled = false
+            var emptyTaskCaret: Int?
+            var keepCaretBeforeDates = false
             for index in indexes {
                 let line = markdown.lines[index]
                 let start = indentEnd(of: line)
@@ -143,10 +188,29 @@ enum NoteMarkdownEditing {
                     continue
                 case .blank, .paragraph:
                     handled = true
-                    edits.append(
-                        Edit(
-                            range: NSRange(location: start, length: 0),
-                            replacement: Self.marker(for: style, bullet: "-")))
+                    let marker = Self.marker(for: style, bullet: "-")
+                    if style == .task {
+                        let isEmpty = line.contentRange.length == 0
+                        if isEmpty && indexes.count == 1 {
+                            emptyTaskCaret = start + marker.utf16.count
+                            edits.append(
+                                Edit(
+                                    range: NSRange(location: start, length: 0),
+                                    replacement: marker + createdMetadata))
+                        } else {
+                            let end = lineTextEnd(of: line)
+                            if indexes.count == 1 && selection.length == 0 && selection.location == end {
+                                keepCaretBeforeDates = true
+                            }
+                            edits.append(
+                                Edit(range: NSRange(location: start, length: 0), replacement: marker))
+                            edits.append(
+                                Edit(range: NSRange(location: end, length: 0), replacement: createdMetadata))
+                        }
+                    } else {
+                        edits.append(
+                            Edit(range: NSRange(location: start, length: 0), replacement: marker))
+                    }
                 case .bullet, .ordered, .task:
                     handled = true
                     let markerRange = NSRange(start..<line.contentRange.location)
@@ -156,37 +220,171 @@ enum NoteMarkdownEditing {
                     let replacement =
                         current == style ? "" : Self.marker(for: style, bullet: bullet)
                     edits.append(Edit(range: markerRange, replacement: replacement))
+                    if style == .task, current != .task {
+                        let end = lineTextEnd(of: line)
+                        if line.contentRange.length == 0 && indexes.count == 1 {
+                            emptyTaskCaret = start + replacement.utf16.count
+                        } else if indexes.count == 1 && selection.length == 0 && selection.location == end {
+                            keepCaretBeforeDates = true
+                        }
+                        edits.append(
+                            Edit(
+                                range: NSRange(location: end, length: 0),
+                                replacement: createdMetadata))
+                    } else if let dates = line.taskDates, current == .task {
+                        edits.append(Edit(range: dates.range, replacement: ""))
+                    }
                 default:
                     continue
                 }
             }
             guard handled else { return nil }
-            return renumbered(plan(edits, selection: selection))
+            guard var planned = renumbered(plan(edits, selection: selection)) else { return nil }
+            if let emptyTaskCaret {
+                planned = NoteEditPlan(
+                    range: planned.range, replacement: planned.replacement,
+                    selection: NSRange(location: emptyTaskCaret, length: 0))
+            } else if keepCaretBeforeDates {
+                let caret = max(planned.range.location, planned.selection.location - createdMetadata.utf16.count)
+                planned = NoteEditPlan(
+                    range: planned.range, replacement: planned.replacement,
+                    selection: NSRange(location: caret, length: 0))
+            }
+            return planned
         }
 
         func toggleTask(_ lineIndex: Int, keeping selection: NSRange) -> NoteEditPlan? {
             guard markdown.lines.indices.contains(lineIndex) else { return nil }
             let line = markdown.lines[lineIndex]
             guard case .task(let checked) = line.kind, let box = line.checkboxRange else { return nil }
-            return NoteEditPlan(
-                range: NSRange(location: box.location + 1, length: 1),
-                replacement: checked ? " " : "x", selection: selection)
+            let willCheck = !checked
+            let boxReplacement = willCheck ? "[x]" : "[ ]"
+            let targetDates = Self.taskMetadata(
+                created: line.taskDates?.created, closed: willCheck ? todayString : nil) ?? ""
+
+            var localEdits = [Edit(range: box, replacement: boxReplacement)]
+            if let dates = line.taskDates {
+                localEdits.append(Edit(range: dates.range, replacement: targetDates))
+            } else if !targetDates.isEmpty {
+                localEdits.append(
+                    Edit(
+                        range: NSRange(location: lineTextEnd(of: line), length: 0),
+                        replacement: targetDates))
+            }
+
+            let lines = markdown.lines
+            let targetLevel = line.level
+            let group = taskGroupBounds(around: lineIndex, level: targetLevel)
+            guard let newOrder = reorderedTaskLineOrder(
+                in: group, toggledLine: lineIndex, willCheck: willCheck, targetLevel: targetLevel)
+            else {
+                return plan(localEdits, selection: selection)
+            }
+
+            let updatedLineBody = updatedBody(of: line, with: localEdits)
+            let bodies = newOrder.map { idx in
+                if idx == lineIndex { return updatedLineBody }
+                let item = lines[idx]
+                return text.substring(with: NSRange(item.range.location..<lineTextEnd(of: item)))
+            }
+            let joined = bodies.joined(separator: "\n")
+            let groupEndLine = lines[group.upperBound - 1]
+            let groupRange = NSRange(lines[group.lowerBound].range.location..<lineTextEnd(of: groupEndLine))
+            let nextSelection = remapSelection(
+                selection, across: groupRange, lines: lines, newOrder: newOrder, bodies: bodies,
+                editedLineIndex: lineIndex, localEdits: localEdits, joinedLength: joined.utf16.count)
+            return NoteEditPlan(range: groupRange, replacement: joined, selection: nextSelection)
+        }
+
+        private func taskGroupBounds(around lineIndex: Int, level targetLevel: Int) -> Range<Int> {
+            let lines = markdown.lines
+            var groupStart = lineIndex
+            while groupStart > 0 {
+                var candidate = groupStart - 1
+                while candidate > 0, lines[candidate].level > targetLevel { candidate -= 1 }
+                guard lines[candidate].level == targetLevel, case .task = lines[candidate].kind else {
+                    break
+                }
+                groupStart = candidate
+            }
+            var groupEnd = lineIndex + 1
+            while groupEnd < lines.count, lines[groupEnd].level > targetLevel { groupEnd += 1 }
+            while groupEnd < lines.count, lines[groupEnd].level == targetLevel,
+                case .task = lines[groupEnd].kind
+            {
+                groupEnd += 1
+                while groupEnd < lines.count, lines[groupEnd].level > targetLevel { groupEnd += 1 }
+            }
+            return groupStart..<groupEnd
+        }
+
+        private func reorderedTaskLineOrder(
+            in group: Range<Int>, toggledLine lineIndex: Int, willCheck: Bool, targetLevel: Int
+        ) -> [Int]? {
+            let lines = markdown.lines
+            var siblings: [(lines: Range<Int>, checked: Bool)] = []
+            var cursor = group.lowerBound
+            var toggledSibling = 0
+            while cursor < group.upperBound {
+                var end = cursor + 1
+                while end < group.upperBound, lines[end].level > targetLevel { end += 1 }
+                let checked: Bool
+                if cursor == lineIndex {
+                    toggledSibling = siblings.count
+                    checked = willCheck
+                } else if case .task(let isDone) = lines[cursor].kind {
+                    checked = isDone
+                } else {
+                    checked = false
+                }
+                siblings.append((lines: cursor..<end, checked: checked))
+                cursor = end
+            }
+            let destination: Int =
+                if willCheck {
+                    siblings.count
+                } else if let firstClosed = siblings.enumerated().first(where: {
+                    $0.offset != toggledSibling && $0.element.checked
+                })?.offset, toggledSibling > firstClosed {
+                    firstClosed
+                } else {
+                    toggledSibling
+                }
+            guard destination != toggledSibling && destination != toggledSibling + 1 else { return nil }
+            let moved = siblings.remove(at: toggledSibling)
+            let insertAt = destination > toggledSibling ? destination - 1 : destination
+            siblings.insert(moved, at: insertAt)
+            return siblings.flatMap(\.lines)
         }
 
         func typedSpace(at selection: NSRange) -> NoteEditPlan? {
             guard selection.length == 0, let index = markdown.lineIndex(at: selection.location)
             else { return nil }
             let line = markdown.lines[index]
-            guard line.kind == .paragraph else { return nil }
+            let isCompactEmptyTask =
+                line.kind == .task(checked: false) && line.contentRange.length == 0
+                && line.taskDates == nil
+            guard line.kind == .paragraph || line.kind == .bullet || isCompactEmptyTask else {
+                return nil
+            }
             let start = indentEnd(of: line)
             let typed = selection.location - start
-            guard typed == 2 || typed == 3 else { return nil }
-            let prefix = NSRange(start..<selection.location)
-            guard ["[]", "[ ]"].contains(text.substring(with: prefix)) else { return nil }
-            let task = "- [ ] "
+            guard (2...4).contains(typed) else { return nil }
+            let prefix = text.substring(with: NSRange(start..<selection.location))
+            let bullet: String
+            switch prefix {
+            case "[]", "[ ]", "-[]", "-[ ]", "- []": bullet = "-"
+            case "*[]", "*[ ]", "* []": bullet = "*"
+            case "+[]", "+[ ]", "+ []": bullet = "+"
+            default: return nil
+            }
+            let marker = "\(bullet) [ ] "
+            let lineEnd = lineTextEnd(of: line)
+            let tail = text.substring(with: NSRange(selection.location..<lineEnd))
             return NoteEditPlan(
-                range: prefix, replacement: task,
-                selection: NSRange(location: start + task.utf16.count, length: 0))
+                range: NSRange(start..<lineEnd),
+                replacement: marker + tail + createdMetadata,
+                selection: NSRange(location: start + marker.utf16.count, length: 0))
         }
 
         // MARK: - Headings, inline styles, links
@@ -497,6 +695,73 @@ enum NoteMarkdownEditing {
             return index
         }
 
+        private func lineTextEnd(of line: Line) -> Int {
+            max(NSMaxRange(line.contentRange), NSMaxRange(line.taskDates?.range ?? line.contentRange))
+        }
+
+        private var todayString: String {
+            let parts = calendar.dateComponents([.year, .month, .day], from: now)
+            return String(
+                format: "%04d-%02d-%02d",
+                parts.year ?? 1970, parts.month ?? 1, parts.day ?? 1)
+        }
+
+        private var createdMetadata: String { " (created: \(todayString))" }
+
+        private static func taskMetadata(created: String?, closed: String?) -> String? {
+            switch (created, closed) {
+            case (let created?, let closed?): " (created: \(created), closed: \(closed))"
+            case (let created?, nil): " (created: \(created))"
+            case (nil, let closed?): " (closed: \(closed))"
+            case (nil, nil): nil
+            }
+        }
+
+        private func updatedBody(of line: Line, with edits: [Edit]) -> String {
+            let bodyEnd = lineTextEnd(of: line)
+            var result = ""
+            var cursor = line.range.location
+            for edit in edits {
+                result += text.substring(with: NSRange(cursor..<edit.range.location))
+                result += edit.replacement
+                cursor = NSMaxRange(edit.range)
+            }
+            if cursor < bodyEnd { result += text.substring(with: NSRange(cursor..<bodyEnd)) }
+            return result
+        }
+
+        private func remapSelection(
+            _ selection: NSRange, across groupRange: NSRange, lines: [Line], newOrder: [Int],
+            bodies: [String], editedLineIndex: Int, localEdits: [Edit], joinedLength: Int
+        ) -> NSRange {
+            if NSMaxRange(selection) <= groupRange.location { return selection }
+            if selection.location > NSMaxRange(groupRange) {
+                let delta = joinedLength - groupRange.length
+                return NSRange(location: selection.location + delta, length: selection.length)
+            }
+            guard let oldLine = markdown.lineIndex(at: selection.location),
+                let endLine = markdown.lineIndex(at: NSMaxRange(selection)),
+                oldLine == endLine,
+                let newSlot = newOrder.firstIndex(of: oldLine)
+            else {
+                return NSRange(location: groupRange.location + joinedLength, length: 0)
+            }
+            let mapped = oldLine == editedLineIndex ? mappedRange(selection, through: localEdits) : selection
+            let oldStart = lines[oldLine].range.location
+            var newLineOffset = 0
+            for slot in 0..<newSlot { newLineOffset += bodies[slot].utf16.count + 1 }
+            let bodyLength = bodies[newSlot].utf16.count
+            let startInLine = min(max(0, mapped.location - oldStart), bodyLength)
+            let length = min(mapped.length, bodyLength - startInLine)
+            return NSRange(location: groupRange.location + newLineOffset + startInLine, length: length)
+        }
+
+        private func mappedRange(_ selection: NSRange, through edits: [Edit]) -> NSRange {
+            let start = Self.map(selection.location, through: edits)
+            let end = Self.map(NSMaxRange(selection), through: edits)
+            return NSRange(location: start, length: max(0, end - start))
+        }
+
         private func allListLines(_ indexes: Range<Int>) -> Bool {
             indexes.allSatisfy { markdown.lines[$0].kind.isList }
         }
@@ -543,7 +808,9 @@ enum NoteMarkdownEditing {
             guard let plan else { return nil }
             let edited = text.replacingCharacters(in: plan.range, with: plan.replacement) as NSString
             let written = NSRange(location: plan.range.location, length: plan.replacement.utf16.count)
-            let after = Document(text: edited, markdown: NoteMarkdownParser.parse(edited as String))
+            let after = Document(
+                text: edited, markdown: NoteMarkdownParser.parse(edited as String),
+                now: now, calendar: calendar)
             guard let fixes = after.plan(after.renumbering(around: written), selection: plan.selection)
             else { return plan }
 

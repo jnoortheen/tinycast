@@ -168,14 +168,16 @@ Rendering is attributes and drawing over the source.
 
 `Model/NoteMarkdownParser` splits the source on the same boundaries as `NSString.lineRange(for:)`, so
 one line is one TextKit paragraph. `NoteMarkdown` gives each line its kind, UTF-16 ranges for its
-content, block marker and task checkbox, and a list level from an indent stack. A source ending in a
+content, block marker, task checkbox and trailing task dates, and a list level from an indent stack. A
+source ending in a
 terminator, and an empty source, get a final zero-length line, so a caret on the empty last row sits on
 a real line like any other. Inline spans are not stored: `NoteMarkdown.inlines(of:)` scans the one line
 asked for, which is all the styler, the editing rules and `NoteTitle` ever need.
 
 It covers headings 1 to 6 (4 to 6 look like 3), bold, italic, bold italic, strikethrough, inline code,
-links, bare `http` and `https` URLs, bullet, numbered and task lists with nesting, quotes, fenced code
-blocks and horizontal rules. Inline spans never cross a line. Images, underline, HTML, setext headings,
+links, bare `http` and `https` URLs, bullet, numbered and task lists (both `- [ ]` and compact `-[]`
+/ `- []`) with nesting and trailing `(created: YYYY-MM-DD, closed: YYYY-MM-DD)` metadata, quotes,
+fenced code blocks and horizontal rules. Inline spans never cross a line. Images, underline, HTML, setext headings,
 indented code, footnotes, reference links and blocks nested inside quotes stay plain text. A GFM table
 (a pipe row, a delimiter row with as many cells, then the pipe rows after it) also stays plain text, but
 is recognised so it gets no inline styling: it shows in the code font, with wrapped rows hanging under
@@ -247,13 +249,16 @@ reaches autosave.
 - Return continues a list or quote and leaves it on an empty item. Tab and Shift-Tab nest list items
   by four spaces. Backspace at an item's content start outdents it, then removes its marker. These
   edits renumber the ordered run they touch in the same undo step.
-- Typing `[] ` or `[ ] ` at the start of a paragraph makes `- [ ] `.
+- Typing `[] `, `[ ] `, `-[] `, `- [] ` or `-[ ] ` at the start of a line makes `- [ ] ` with
+  `(created: YYYY-MM-DD)`, and Return/toggle-task-list adds the same creation date on new tasks.
 - ⌥⌘C wraps the touched lines in a fenced block, or removes the fences of the block the selection is
   in. On an empty line it opens an empty block with the caret inside.
 - ⇧⌘B adds `> ` to each touched line, or removes one `>` from each when all of them are quotes. Blank
   lines inside a selection, code, tables and rules are left alone.
 - Pasting a single `http` or `https` URL over text selected on one line makes `[text](url)`.
-- Clicking a checkbox toggles `[ ]` and `[x]` without moving the caret. The hit test uses
+- Clicking a checkbox toggles `[ ]` and `[x]`, adds or clears `closed: YYYY-MM-DD` while keeping any
+  `created:` date, and pushes newly closed items (with their indented sub-items) below open siblings
+  in one undo step (reopening moves the item back above closed siblings). The hit test uses
   `NoteCheckboxGeometry`, the rect the fragment draws, grown by 3 points.
 - Clicking a rendered link opens it, unless the click lands in the outer 30% of the label's first or
   last glyph, which places the caret. Only `http`, `https` and `mailto` open. A revealed line carries

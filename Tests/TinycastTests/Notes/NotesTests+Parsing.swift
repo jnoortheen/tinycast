@@ -62,19 +62,54 @@ extension NotesTests {
         #expect((source as NSString).substring(with: heading.contentRange) == "Title ##")
     }
 
-    @Test func checkboxRangesCaptureTheBracketTriple() throws {
-        let source = "- [ ] a\n- [x] b\n- [X] c\n-[ ] d\n- [y] e\n  - [ ]"
+    @Test func checkboxRangesCaptureTheBracketBoxIncludingCompactTasks() throws {
+        let source = "- [ ] a\n- [x] b\n- [X] c\n-[ ] d\n-[] e\n- [] f\n-[x] g\n- [y] h\n-[]i\n  - [ ]"
         let lines = NoteMarkdownParser.parse(source).lines
-        try #require(lines.count == 6)
+        try #require(lines.count == 10)
         #expect(lines[0].checkboxRange == NSRange(location: 2, length: 3))
         #expect((source as NSString).substring(with: try #require(lines[1].checkboxRange)) == "[x]")
         #expect((source as NSString).substring(with: try #require(lines[2].checkboxRange)) == "[X]")
-        #expect(lines[5].checkboxRange == NSRange(location: 43, length: 3))
-        #expect(lines[3].kind == .paragraph)
-        #expect(lines[4].kind == .bullet)
-        #expect(lines[4].checkboxRange == nil)
+        #expect(lines[3].kind == .task(checked: false))
+        #expect((source as NSString).substring(with: try #require(lines[3].checkboxRange)) == "[ ]")
+        #expect(lines[4].kind == .task(checked: false))
+        #expect((source as NSString).substring(with: try #require(lines[4].checkboxRange)) == "[]")
+        #expect((source as NSString).substring(with: lines[4].contentRange) == "e")
+        #expect(lines[5].kind == .task(checked: false))
+        #expect((source as NSString).substring(with: try #require(lines[5].checkboxRange)) == "[]")
+        #expect(lines[6].kind == .task(checked: true))
+        #expect((source as NSString).substring(with: try #require(lines[6].checkboxRange)) == "[x]")
+        #expect(lines[7].kind == .bullet)
+        #expect(lines[7].checkboxRange == nil)
+        #expect(lines[8].kind == .paragraph)
+        #expect((source as NSString).substring(with: try #require(lines[9].checkboxRange)) == "[ ]")
         #expect((source as NSString).substring(with: try #require(lines[0].markerRange)) == "- [ ] ")
         #expect((source as NSString).substring(with: lines[0].contentRange) == "a")
+    }
+
+    @Test func taskDatesParseOutOfContentRangeAndStayOutOfTitles() throws {
+        let source =
+            "- [ ] Buy milk (created: 2026-12-10)\n- [x] Done (created: 2026-12-10, closed: 2026-12-14)\n- [ ]  (created: 2026-12-14)\n- [ ] Stay literal (other: 2026-12-14)"
+        let markdown = NoteMarkdownParser.parse(source)
+        let text = source as NSString
+        try #require(markdown.lines.count == 4)
+
+        #expect(text.substring(with: markdown.lines[0].contentRange) == "Buy milk")
+        #expect(markdown.lines[0].taskDates?.created == "2026-12-10")
+        #expect(markdown.lines[0].taskDates?.closed == nil)
+        #expect(
+            text.substring(with: try #require(markdown.lines[0].taskDates?.metadataRange))
+                == "(created: 2026-12-10)")
+
+        #expect(text.substring(with: markdown.lines[1].contentRange) == "Done")
+        #expect(markdown.lines[1].taskDates?.created == "2026-12-10")
+        #expect(markdown.lines[1].taskDates?.closed == "2026-12-14")
+
+        #expect(markdown.lines[2].contentRange.length == 0)
+        #expect(markdown.lines[2].taskDates?.created == "2026-12-14")
+
+        #expect(markdown.lines[3].taskDates == nil)
+        #expect(text.substring(with: markdown.lines[3].contentRange) == "Stay literal (other: 2026-12-14)")
+        #expect(NoteTitle.firstLine(of: source) == "Buy milk")
     }
 
     @Test(arguments: [

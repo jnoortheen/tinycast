@@ -6,7 +6,7 @@ extension NotesTests {
     @Test(
         arguments: [
             ("- item|", "- item\n- |"), ("1. one|", "1. one\n2. |"), ("3) c|", "3) c\n4) |"),
-            ("* [x] done|", "* [x] done\n* [ ] |"), ("- ab|cd", "- ab\n- |cd"),
+            ("* [x] done|", "* [x] done\n* [ ] | (created: 2026-12-14)"), ("- ab|cd", "- ab\n- |cd"),
             ("- a\n    - b|", "- a\n    - b\n    - |"), ("- a\n- |", "- a\n|"),
             ("- a\n    - |", "- a\n- |"), ("> quote|", "> quote\n> |"), ("> a\n> |", "> a\n|"),
             ("plain|", nil), ("```\n- a|\n```", nil), ("- «item»", nil), ("-| item", nil)
@@ -109,7 +109,7 @@ extension NotesTests {
     @Test(
         arguments: [
             (.bullet, "item|", "- item|"), (.bullet, "  - item|", "  item|"),
-            (.task, "* item|", "* [ ] item|"), (.bullet, "a\n|", "a\n- |"),
+            (.task, "* item|", "* [ ] item| (created: 2026-12-14)"), (.bullet, "a\n|", "a\n- |"),
             (.ordered, "«a\n\n- b\n> c»", "1. «a\n\n2. b\n> c»"), (.bullet, "> q|", nil)
         ] as [(NoteEditAction.ListStyle, String, String?)])
     func listToggleAddsRemovesOrChangesMarkers(
@@ -119,21 +119,80 @@ extension NotesTests {
     }
 
     @Test func checkboxToggleChangesOnlyTaskLines() throws {
-        let draft = try DraftSelection("- [ ] a\n- [x|] b")
-        let plan = try #require(draft.plan(.toggleTask(lineIndex: 0)))
-        #expect(plan.replacement == "x")
         #expect(
-            try DraftSelection("- [ ] a|\n- [x] b").applying(.toggleTask(lineIndex: 1)) == "- [ ] a|\n- [ ] b"
+            try DraftSelection("- [ ] a\n- [x|] b").applying(.toggleTask(lineIndex: 0))
+                == "- [x|] b\n- [x] a (closed: 2026-12-14)")
+        #expect(
+            try DraftSelection("- [ ] a|\n- [x] b").applying(.toggleTask(lineIndex: 1))
+                == "- [ ] a|\n- [ ] b"
         )
         #expect(try DraftSelection("|- a").plan(.toggleTask(lineIndex: 0)) == nil)
     }
 
     @Test(
         arguments: [
-            ("[]|", "- [ ] |"), ("  [ ]|", "  - [ ] |"), ("a []|", nil), ("- []|", nil), ("[x]|", nil)
+            ("[]|", "- [ ] | (created: 2026-12-14)"),
+            ("  [ ]|", "  - [ ] | (created: 2026-12-14)"),
+            ("-[]|", "- [ ] | (created: 2026-12-14)"),
+            ("- []|", "- [ ] | (created: 2026-12-14)"),
+            ("-[ ]|", "- [ ] | (created: 2026-12-14)"),
+            ("*[]|", "* [ ] | (created: 2026-12-14)"),
+            ("a []|", nil),
+            ("[x]|", nil)
         ] as [(String, String?)])
-    func spaceExpandsAnUncheckedBoxOnlyAtParagraphStart(before: String, after: String?) throws {
+    func spaceExpandsAnUncheckedBoxAtListOrParagraphStart(before: String, after: String?) throws {
         #expect(try DraftSelection(before).applying(.typedSpace) == after)
+    }
+
+    @Test func taskReturnAndBackspaceKeepDatesCleanAndSplitSafely() throws {
+        #expect(
+            try DraftSelection("- [ ] first| (created: 2026-12-10)").applying(.newline)
+                == "- [ ] first (created: 2026-12-10)\n- [ ] | (created: 2026-12-14)")
+        #expect(
+            try DraftSelection("- [ ] first (created: 2026-12-10)|").applying(.newline)
+                == "- [ ] first (created: 2026-12-10)\n- [ ] | (created: 2026-12-14)")
+        #expect(
+            try DraftSelection("- [ ] ab|cd (created: 2026-12-10)").applying(.newline)
+                == "- [ ] ab (created: 2026-12-10)\n- [ ] |cd (created: 2026-12-14)")
+        #expect(
+            try DraftSelection("- [ ] first (created: 2026-12-10)\n- [ ] | (created: 2026-12-14)")
+                .applying(.newline) == "- [ ] first (created: 2026-12-10)\n|")
+        #expect(
+            try DraftSelection("- [ ] |item (created: 2026-12-10)").applying(.deleteBackward)
+                == "|item")
+        #expect(
+            try DraftSelection("- [ ] it|em (created: 2026-12-10)").applying(.toggleList(.task))
+                == "it|em")
+        #expect(
+            try DraftSelection("- [ ] it|em (created: 2026-12-10)").applying(.toggleList(.bullet))
+                == "- it|em")
+    }
+
+    @Test func taskToggleMaintainsDatesAndReordersClosedItemsBelow() throws {
+        #expect(
+            try DraftSelection(
+                "- [ ] fir|st (created: 2026-12-10)\n- [ ] second (created: 2026-12-11)\n- [x] done (created: 2026-12-09, closed: 2026-12-12)"
+            ).applying(.toggleTask(lineIndex: 0))
+                == "- [ ] second (created: 2026-12-11)\n- [x] done (created: 2026-12-09, closed: 2026-12-12)\n- [x] fir|st (created: 2026-12-10, closed: 2026-12-14)"
+        )
+        #expect(
+            try DraftSelection(
+                "- [ ] open (created: 2026-12-11)\n- [x] old (created: 2026-12-09, closed: 2026-12-12)\n- [x] reopen| (created: 2026-12-10, closed: 2026-12-13)"
+            ).applying(.toggleTask(lineIndex: 2))
+                == "- [ ] open (created: 2026-12-11)\n- [ ] reopen| (created: 2026-12-10)\n- [x] old (created: 2026-12-09, closed: 2026-12-12)"
+        )
+        #expect(
+            try DraftSelection(
+                "- [ ] parent (created: 2026-12-10)\n    - [ ] child a\n    - [ ] child b\n- [ ] next|\n\n- [ ] separate"
+            ).applying(.toggleTask(lineIndex: 0))
+                == "- [ ] next|\n- [x] parent (created: 2026-12-10, closed: 2026-12-14)\n    - [ ] child a\n    - [ ] child b\n\n- [ ] separate"
+        )
+        #expect(
+            try DraftSelection(
+                "- [ ] parent|\n    - [ ] child a (created: 2026-12-10)\n    - [ ] child b\n- [ ] next"
+            ).applying(.toggleTask(lineIndex: 1))
+                == "- [ ] parent|\n    - [ ] child b\n    - [x] child a (created: 2026-12-10, closed: 2026-12-14)\n- [ ] next"
+        )
     }
 
     @Test(
@@ -266,9 +325,21 @@ private struct DraftSelection {
             source: source, selection: range, markdown: NoteMarkdownParser.parse(source))
     }
 
+    private static let fixedCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    private static let fixedNow: Date = {
+        let components = DateComponents(year: 2026, month: 12, day: 14, hour: 12)
+        return fixedCalendar.date(from: components)!
+    }()
+
     func plan(_ action: NoteEditAction) -> NoteEditPlan? {
         NoteMarkdownEditing.plan(
-            action, source: source, selection: range, markdown: NoteMarkdownParser.parse(source))
+            action, source: source, selection: range, markdown: NoteMarkdownParser.parse(source),
+            now: Self.fixedNow, calendar: Self.fixedCalendar)
     }
 
     func applying(_ action: NoteEditAction) throws -> String? {

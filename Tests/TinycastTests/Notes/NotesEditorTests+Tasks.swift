@@ -18,13 +18,20 @@ extension NotesEditorTests {
         #expect((source as NSString).substring(with: first.contentRange) == "🧑🏽‍💻 first")
     }
 
-    @Test func incompleteAndInlineBoxesStayLiteral() {
-        let markdown = NoteMarkdownParser.parse("inline - [ ] task\n- [] task\n- [q] task")
+    private static var todayISO: String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        return String(format: "%04d-%02d-%02d", parts.year ?? 1970, parts.month ?? 1, parts.day ?? 1)
+    }
+
+    @Test func incompleteAndInlineBoxesStayLiteralWhileCompactTasksParse() {
+        let literal = NoteMarkdownParser.parse("inline - [ ] task\n-[]noSpace\n- [q] task")
         #expect(
-            markdown.lines.allSatisfy {
+            literal.lines.allSatisfy {
                 if case .task = $0.kind { return false }
                 return true
             })
+        let compact = NoteMarkdownParser.parse("-[] task\n- [] task")
+        #expect(compact.lines.map(\.kind) == [.task(checked: false), .task(checked: false)])
     }
 
     @Test func indentedCRLFTaskKeepsItsCheckboxOffset() throws {
@@ -47,6 +54,7 @@ extension NotesEditorTests {
 
     @Test func clickingATaskCheckboxIsUndoableAndReturnContinuesItUnchecked() throws {
         let source = Self.fencedTasks
+        let today = Self.todayISO
         let editor = try EditorFixture(source: source, rendering: true, id: "Tasks.md")
         let caret = try editor.range(of: "* [X] done").upperBound
         editor.caret(at: caret)
@@ -55,22 +63,24 @@ extension NotesEditorTests {
         let box = editor.checkboxFrame(first)
 
         #expect(editor.text.toggleTask(atContainerPoint: CGPoint(x: box.midX, y: box.midY)))
-        #expect(editor.changes.sources.last?.hasPrefix("- [x] ") == true)
-        #expect(editor.text.selectedRange() == NSRange(location: caret, length: 0))
+        let expectedFirstChecked = "* [X] done\n- [x] 🧑🏽‍💻 first (closed: \(today))"
+        #expect(editor.changes.sources.last?.hasPrefix(expectedFirstChecked) == true)
+        #expect(editor.text.selectedRange() == NSRange(location: "* [X] done".utf16.count, length: 0))
         editor.undo.undo()
         #expect(editor.text.string == source)
         editor.undo.redo()
-        #expect(editor.text.string.hasPrefix("- [x] "))
+        #expect(editor.text.string.hasPrefix(expectedFirstChecked))
 
         editor.caret(at: try editor.range(of: "first").upperBound)
         editor.text.insertNewline(nil)
-        #expect(editor.text.string.contains("first\n- [ ] \n"))
+        #expect(editor.text.string.contains("first (closed: \(today))\n- [ ]  (created: \(today))\n"))
         editor.text.insertNewline(nil)
-        #expect(editor.text.string.contains("first\n\n"))
+        #expect(editor.text.string.contains("first (closed: \(today))\n\n"))
     }
 
     @Test func secondCheckboxChangesOnlyItsStateAndLeavesCaretAndRevealAlone() throws {
         let source = "- [ ] first\n- [ ] second\nend"
+        let today = Self.todayISO
         let editor = try EditorFixture(source: source, rendering: true, id: "Boxes.md", epoch: 2)
         let caret = NSRange(location: source.utf16.count, length: 0)
         editor.caret(at: caret.location)
@@ -80,9 +90,12 @@ extension NotesEditorTests {
         let frame = editor.checkboxFrame(second)
         let center = CGPoint(x: frame.midX, y: frame.midY)
 
+        let closedSuffix = " (closed: \(today))"
         #expect(editor.text.toggleTask(atContainerPoint: center))
-        #expect(editor.text.string == "- [ ] first\n- [x] second\nend")
-        #expect(editor.text.selectedRange() == caret)
+        #expect(editor.text.string == "- [ ] first\n- [x] second\(closedSuffix)\nend")
+        #expect(
+            editor.text.selectedRange()
+                == NSRange(location: caret.location + closedSuffix.utf16.count, length: 0))
         #expect(!editor.coordinator.renderer.revealed.contains(1))
         editor.undo.undo()
         #expect(editor.text.string == source)
@@ -90,24 +103,64 @@ extension NotesEditorTests {
     }
 
     @Test func spaceAfterPreloadedBracketsPublishesTaskMarkdown() throws {
+        let today = Self.todayISO
         let editor = try EditorFixture(source: "[]", rendering: true, id: "Tasks.md")
         editor.caret(at: 2)
 
         editor.type(" ")
 
-        #expect(editor.text.string == "- [ ] ")
-        #expect(editor.changes.sources.last == "- [ ] ")
+        let expected = "- [ ]  (created: \(today))"
+        #expect(editor.text.string == expected)
+        #expect(editor.changes.sources.last == expected)
     }
 
     @Test func spaceAfterBracketsPublishesTaskMarkdownAndKeepsFollowingTextVisible() throws {
+        let today = Self.todayISO
         let editor = try EditorFixture(rendering: true, id: "Tasks.md")
         editor.type("[]")
         editor.type(" ")
-        #expect(editor.text.string == "- [ ] ")
-        #expect(editor.changes.sources.last == "- [ ] ")
+        let emptyTask = "- [ ]  (created: \(today))"
+        #expect(editor.text.string == emptyTask)
+        #expect(editor.changes.sources.last == emptyTask)
 
         editor.type("new")
+        #expect(editor.text.string == "- [ ] new (created: \(today))")
         #expect(editor.color(at: 6) == NoteMarkdownStyler.literal[.foregroundColor] as? NSColor)
+    }
+
+    @Test func compactDashBracketsTodoWorkflowAndLiteralMode() throws {
+        let today = Self.todayISO
+        let editor = try EditorFixture(rendering: true, id: "Todo.md")
+        editor.type("-[]")
+        editor.type(" ")
+        editor.type("first")
+        editor.text.insertNewline(nil)
+        editor.type("second")
+
+        #expect(
+            editor.text.string
+                == "- [ ] first (created: \(today))\n- [ ] second (created: \(today))")
+
+        editor.undo.endUndoGrouping()
+        editor.undo.beginUndoGrouping()
+
+        let fragments = try editor.fragments()
+        let first = try #require(fragments[0] as? NoteBlockLayoutFragment)
+        let box = editor.checkboxFrame(first)
+        #expect(editor.text.toggleTask(atContainerPoint: CGPoint(x: box.midX, y: box.midY)))
+        #expect(
+            editor.text.string
+                == "- [ ] second (created: \(today))\n- [x] first (created: \(today), closed: \(today))"
+        )
+
+        editor.undo.undo()
+        #expect(
+            editor.text.string
+                == "- [ ] first (created: \(today))\n- [ ] second (created: \(today))")
+
+        let literalEditor = try EditorFixture(rendering: false, id: "Literal.md")
+        literalEditor.type("-[] raw")
+        #expect(literalEditor.text.string == "-[] raw")
     }
 
     @Test func bracketsInsideAnOpenFenceStayLiteralAndSwitchingNotesClearsUndo() throws {

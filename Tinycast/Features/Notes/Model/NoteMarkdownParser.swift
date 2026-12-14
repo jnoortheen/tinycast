@@ -12,8 +12,10 @@ enum NoteMarkdownParser {
         var fenceBlocks: [ClosedRange<Int>] = []
         var fence: Fence?
         var start = 0
+        var endedWithTerminator = true
         while start < units.count {
             let (contentEnd, end) = lineBounds(units, from: start)
+            endedWithTerminator = contentEnd < end
             let scan = LineScan(units: units, start: start, end: contentEnd)
             if let open = fence {
                 if scan.closes(open) {
@@ -38,7 +40,7 @@ enum NoteMarkdownParser {
             fenceBlocks.append(open.lineIndex...lines.count - 1)
         }
         // A caret after the final terminator has to land on a line, so the empty row is a real one.
-        if lines.last.map({ NSMaxRange($0.contentRange) < NSMaxRange($0.range) }) ?? true {
+        if endedWithTerminator {
             let end = NSRange(location: units.count, length: 0)
             lines.append(
                 NoteMarkdown.Line(
@@ -205,7 +207,8 @@ enum NoteMarkdownParser {
                 guard level != line.level else { return line }
                 return NoteMarkdown.Line(
                     kind: line.kind, range: line.range, contentRange: line.contentRange,
-                    markerRange: line.markerRange, checkboxRange: line.checkboxRange, level: level)
+                    markerRange: line.markerRange, checkboxRange: line.checkboxRange,
+                    taskDates: line.taskDates, level: level)
             default:
                 stack.removeAll()
                 return line
@@ -315,10 +318,10 @@ enum NoteMarkdownParser {
             guard first < end else { return nil }
             let unit = units[first]
             if unit == Unit.dash || unit == Unit.asterisk || unit == Unit.plus {
-                guard first + 1 < end, let markerEnd = separated(after: first + 1) else { return nil }
-                if let task = task(range: range, bulletEnd: first + 1, markerEnd: markerEnd) {
+                if let task = task(range: range, bulletEnd: first + 1) {
                     return task
                 }
+                guard first + 1 < end, let markerEnd = separated(after: first + 1) else { return nil }
                 return marked(.bullet, range: range, markerEnd: markerEnd)
             }
             let digitsEnd = units[first..<end].firstIndex { !Unit.isDigit($0) } ?? end
@@ -332,19 +335,90 @@ enum NoteMarkdownParser {
             return marked(.ordered(number: number), range: range, markerEnd: markerEnd)
         }
 
-        private func task(range: NSRange, bulletEnd: Int, markerEnd: Int) -> NoteMarkdown.Line? {
-            let open = bulletEnd + 1
-            guard markerEnd == open, open + 2 < end, units[open] == Unit.openBracket,
-                units[open + 2] == Unit.closeBracket
-            else { return nil }
-            let mark = units[open + 1]
-            guard mark == Unit.space || mark == Unit.lowerX || mark == Unit.upperX else { return nil }
-            guard let taskEnd = separated(after: open + 3) else { return nil }
-            let line = marked(.task(checked: mark != Unit.space), range: range, markerEnd: taskEnd)
+        private func task(range: NSRange, bulletEnd: Int) -> NoteMarkdown.Line? {
+            var open = bulletEnd
+            if open < end, Unit.isSpaceOrTab(units[open]) { open += 1 }
+            guard open + 1 < end, units[open] == Unit.openBracket else { return nil }
+            let close: Int
+            let checked: Bool
+            if units[open + 1] == Unit.closeBracket {
+                close = open + 1
+                checked = false
+            } else {
+                guard open + 2 < end, units[open + 2] == Unit.closeBracket else { return nil }
+                let mark = units[open + 1]
+                guard mark == Unit.space || mark == Unit.lowerX || mark == Unit.upperX else { return nil }
+                close = open + 2
+                checked = mark != Unit.space
+            }
+            guard let taskEnd = separated(after: close + 1) else { return nil }
+            let dates = parseTaskDates(from: taskEnd)
+            let contentEnd = dates?.range.location ?? end
             return NoteMarkdown.Line(
-                kind: line.kind, range: line.range, contentRange: line.contentRange,
-                markerRange: line.markerRange, checkboxRange: NSRange(location: open, length: 3),
-                level: 0)
+                kind: .task(checked: checked), range: range,
+                contentRange: NSRange(taskEnd..<contentEnd),
+                markerRange: NSRange(start..<taskEnd),
+                checkboxRange: NSRange(open..<(close + 1)),
+                taskDates: dates, level: 0)
+        }
+
+        private func parseTaskDates(from taskEnd: Int) -> NoteMarkdown.TaskDates? {
+            let maxMetadataLength = 42
+            guard end > taskEnd, units[end - 1] == Unit.closeParen else { return nil }
+            let searchFloor = max(taskEnd, end - maxMetadataLength)
+            guard let openParen = units[searchFloor..<(end - 1)].lastIndex(of: Unit.openParen) else {
+                return nil
+            }
+            var cursor = openParen + 1
+            let innerEnd = end - 1
+            var created: String?
+            var closed: String?
+            if consume("created: ", at: &cursor, limit: innerEnd),
+                let date = consumeISODate(at: &cursor, limit: innerEnd)
+            {
+                created = date
+                if cursor < innerEnd {
+                    guard consume(", closed: ", at: &cursor, limit: innerEnd),
+                        let doneDate = consumeISODate(at: &cursor, limit: innerEnd)
+                    else { return nil }
+                    closed = doneDate
+                }
+            } else if consume("closed: ", at: &cursor, limit: innerEnd),
+                let doneDate = consumeISODate(at: &cursor, limit: innerEnd)
+            {
+                closed = doneDate
+            } else {
+                return nil
+            }
+            guard cursor == innerEnd else { return nil }
+            var wsStart = openParen
+            while wsStart > taskEnd, Unit.isSpaceOrTab(units[wsStart - 1]) { wsStart -= 1 }
+            guard wsStart == taskEnd || wsStart < openParen else { return nil }
+            return NoteMarkdown.TaskDates(
+                range: NSRange(wsStart..<end),
+                metadataRange: NSRange(openParen..<end),
+                created: created, closed: closed)
+        }
+
+        private func consume(_ literal: StaticString, at cursor: inout Int, limit: Int) -> Bool {
+            let count = literal.utf8CodeUnitCount
+            guard cursor + count <= limit else { return false }
+            let matched = literal.withUTF8Buffer { bytes in
+                (0..<count).allSatisfy { units[cursor + $0] == UInt16(bytes[$0]) }
+            }
+            if matched { cursor += count }
+            return matched
+        }
+
+        private func consumeISODate(at cursor: inout Int, limit: Int) -> String? {
+            guard cursor + 10 <= limit else { return nil }
+            let digitOffsets = [0, 1, 2, 3, 5, 6, 8, 9]
+            guard digitOffsets.allSatisfy({ Unit.isDigit(units[cursor + $0]) }),
+                units[cursor + 4] == Unit.dash, units[cursor + 7] == Unit.dash
+            else { return nil }
+            let date = String(decoding: units[cursor..<(cursor + 10)], as: UTF16.self)
+            cursor += 10
+            return date
         }
 
         /// The marker end when `index` is followed by one space or tab, or by the end of the line.

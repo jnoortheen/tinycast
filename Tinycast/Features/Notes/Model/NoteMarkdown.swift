@@ -2,6 +2,15 @@ import Foundation
 
 /// A note's Markdown as ranged lines; one line is one TextKit paragraph and one restyle unit.
 struct NoteMarkdown: Sendable, Equatable {
+    struct TaskDates: Sendable, Equatable {
+        /// Leading separator before the date metadata through its closing parenthesis.
+        let range: NSRange
+        /// The parenthesized metadata token itself, excluding leading whitespace.
+        let metadataRange: NSRange
+        let created: String?
+        let closed: String?
+    }
+
     struct Line: Sendable, Equatable {
         enum Kind: Sendable, Equatable {
             case blank
@@ -40,10 +49,25 @@ struct NoteMarkdown: Sendable, Equatable {
         let contentRange: NSRange
         /// Leading indentation plus block marker plus the space after it; nil when there is none.
         let markerRange: NSRange?
-        /// The three characters `[ ]` or `[x]` of a task; nil otherwise.
+        /// The brackets (`[]`, `[ ]`, or `[x]`) of a task; nil otherwise.
         let checkboxRange: NSRange?
+        /// Trailing created/closed date metadata of a task; nil otherwise.
+        let taskDates: TaskDates?
         /// List nesting depth from the indent stack, 0 for top level and for non-list lines.
         let level: Int
+
+        init(
+            kind: Kind, range: NSRange, contentRange: NSRange, markerRange: NSRange?,
+            checkboxRange: NSRange?, taskDates: TaskDates? = nil, level: Int
+        ) {
+            self.kind = kind
+            self.range = range
+            self.contentRange = contentRange
+            self.markerRange = markerRange
+            self.checkboxRange = checkboxRange
+            self.taskDates = taskDates
+            self.level = level
+        }
     }
 
     struct Inline: Sendable, Equatable {

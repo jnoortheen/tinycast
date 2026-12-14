@@ -70,6 +70,15 @@ enum NoteMarkdownStyler {
             if case .task(checked: true) = line.kind {
                 runs.append((line.contentRange, checkedTask))
             }
+            if let dates = line.taskDates {
+                runs.append((
+                    dates.metadataRange,
+                    [
+                        .font: NoteMarkdownTypography.taskDates,
+                        .foregroundColor: color(Theme.Colors.textTertiary)
+                    ]
+                ))
+            }
             let contentIndent = CGFloat(line.level + 1) * listSlot
             base[.paragraphStyle] =
                 revealsMarker || isEmpty
