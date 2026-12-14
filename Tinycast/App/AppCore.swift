@@ -65,6 +65,7 @@ final class AppCore {
         catalogStore: brewCatalogStore,
         customPath: { [unowned self] in self.settings.brewCustomPath })
     let processMonitorSession = ProcessMonitorSession()
+    let cleanKeyboardSession = CleanKeyboardSession()
     let shellCommandSession = ShellCommandRunnerSession()
     let pomodoroSession = PomodoroSession()
     let menuSearch = MenuSearchSession()
@@ -282,6 +283,9 @@ final class AppCore {
         settingsCoordinator: settingsCoordinator, activationPolicy: activationPolicy, core: self)
     @ObservationIgnored private(set) lazy var processMonitorCoordinator = ProcessMonitorCoordinator(
         session: processMonitorSession, paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var cleanKeyboardCoordinator = CleanKeyboardCoordinator(
+        session: cleanKeyboardSession, settings: settings, paletteCoordinator: paletteCoordinator,
+        core: self)
     @ObservationIgnored private(set) lazy var pomodoroCoordinator = PomodoroCoordinator(
         session: pomodoroSession, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, core: self)
@@ -763,6 +767,7 @@ final class AppCore {
         installedAI.stop()
         brewCoordinator.prepareForTermination()
         shellCommandSession.stop()
+        cleanKeyboardCoordinator.prepareForTermination()
         pomodoroCoordinator.prepareForTermination()
         updateCoordinator.installStagedUpdate()
         if relaunchRequested { RelaunchRunner.relaunchAfterExit(Bundle.main.bundleURL) }

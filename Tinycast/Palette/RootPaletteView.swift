@@ -16,6 +16,7 @@ struct RootPaletteView: View {
     @Environment(DictionarySession.self) private var dictionary
     @Environment(BrewSession.self) private var brewSession
     @Environment(ProcessMonitorSession.self) private var processMonitorSession
+    @Environment(CleanKeyboardSession.self) private var cleanKeyboardSession
     @Environment(ShellCommandRunnerSession.self) private var shellCommandSession
     @Environment(PomodoroSession.self) private var pomodoroSession
     @Environment(MenuSearchSession.self) private var menuSearch
@@ -149,6 +150,10 @@ struct RootPaletteView: View {
         case .processMonitor:
             return ProcessMonitorScreen(
                 session: processMonitorSession, core: core, vm: vm, openActions: openActions)
+        case .cleanKeyboard:
+            return CleanKeyboardScreen(
+                session: cleanKeyboardSession, coordinator: core.cleanKeyboardCoordinator,
+                vm: vm, openActions: openActions)
         case .pomodoro:
             return PomodoroScreen(
                 session: pomodoroSession, coordinator: core.pomodoroCoordinator,

@@ -53,6 +53,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case brewUpgradeAll = "command:brew-upgrade-all"
     case brewCleanup = "command:brew-cleanup"
     case processMonitor = "command:process-monitor"
+    case cleanKeyboard = "command:clean-keyboard"
     case pomodoro = "command:pomodoro"
     case togglePomodoro = "command:toggle-pomodoro"
     case skipPomodoroPhase = "command:skip-pomodoro-phase"
@@ -141,6 +142,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpgradeAll: return "Brew Upgrade All"
         case .brewCleanup: return "Brew Cleanup"
         case .processMonitor: return "Process Monitor"
+        case .cleanKeyboard: return "Clean Keyboard"
         case .pomodoro: return "Pomodoro Timer"
         case .togglePomodoro: return "Start / Pause Pomodoro"
         case .skipPomodoroPhase: return "Skip Pomodoro Phase"
@@ -202,6 +204,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpgradeAll: return "arrow.up.circle.fill"
         case .brewCleanup: return "paintbrush.fill"
         case .processMonitor: return "waveform.path.ecg"
+        case .cleanKeyboard: return "keyboard.fill"
         case .pomodoro: return "timer"
         case .togglePomodoro: return "playpause.fill"
         case .skipPomodoroPhase: return "forward.end.fill"
@@ -237,7 +240,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,
             .switchToPreviousRoom, .tidyCurrentRoom:
             return .mint
-        case .exportSettings, .importSettings, .importFromRaycast, .processMonitor: return .cyan
+        case .exportSettings, .importSettings, .importFromRaycast, .processMonitor, .cleanKeyboard:
+            return .cyan
         case .support: return .pink
         }
     }
@@ -273,6 +277,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewCleanup: ["homebrew", "cache", "prune"]
         case .processMonitor:
             ["activity", "monitor", "ps", "top", "cpu", "memory", "ram", "kill", "pid", "command"]
+        case .cleanKeyboard:
+            ["keyboard", "lock", "wipe", "disable", "typing", "keys"]
         case .pomodoro:
             ["timer", "focus", "work", "break", "rest", "countdown"]
         case .togglePomodoro:

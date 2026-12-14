@@ -280,6 +280,8 @@ final class LauncherCoordinator {
             core.brewCoordinator.runCleanup()
         case .processMonitor:
             core.processMonitorCoordinator.show()
+        case .cleanKeyboard:
+            core.cleanKeyboardCoordinator.show()
         case .pomodoro:
             core.pomodoroCoordinator.show()
         case .togglePomodoro:
