@@ -14,6 +14,7 @@ struct RootPaletteView: View {
     @Environment(FrequentEmojiStore.self) private var frequentEmoji
     @Environment(FileSearchSession.self) private var fileSearch
     @Environment(DictionarySession.self) private var dictionary
+    @Environment(BrewSession.self) private var brewSession
     @Environment(MenuSearchSession.self) private var menuSearch
     @Environment(WindowSwitchSession.self) private var windowSwitch
     @Environment(CalendarStore.self) private var calendarStore
@@ -127,6 +128,15 @@ struct RootPaletteView: View {
                 vm: vm, openActions: openActions, metrics: metrics)
         case .dictionary:
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
+        case .brewSearch:
+            return BrewScreen(
+                kind: .search, session: brewSession, core: core, vm: vm, openActions: openActions)
+        case .brewInstalled:
+            return BrewScreen(
+                kind: .installed, session: brewSession, core: core, vm: vm, openActions: openActions)
+        case .brewOutdated:
+            return BrewScreen(
+                kind: .outdated, session: brewSession, core: core, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -214,6 +224,24 @@ struct RootPaletteView: View {
             })
     }
 
+    private var brewSearchFilterContent: PopoverMenuContent {
+        PopoverMenuContent(
+            items: BrewSearchFilter.allCases.map { filter in
+                PopoverMenuItem(title: filter.title, systemImage: filter.systemImage) {
+                    vm.brewSearchFilter = filter
+                }
+            })
+    }
+
+    private var brewInstalledFilterContent: PopoverMenuContent {
+        PopoverMenuContent(
+            items: BrewInstalledFilter.allCases.map { filter in
+                PopoverMenuItem(title: filter.title, systemImage: filter.systemImage) {
+                    vm.brewInstalledFilter = filter
+                }
+            })
+    }
+
     private var appMenuContent: PopoverMenuContent {
         let appName = Bundle.main.appDisplayName
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -283,6 +311,10 @@ struct RootPaletteView: View {
             return headerMenu(emojiCategoryContent, width: metrics.size.emojiCategoryMenuWidth)
         case .dictionaryScope:
             return headerMenu(dictionaryScopeContent, width: metrics.size.fileSearchFilterMenuWidth)
+        case .brewSearchFilter:
+            return headerMenu(brewSearchFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
+        case .brewInstalledFilter:
+            return headerMenu(brewInstalledFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .aiModel:
             return headerMenu(
                 AIModelMenu.models(coordinator: core.aiChatCoordinator, chat: quickAI),
@@ -439,6 +471,9 @@ struct RootPaletteView: View {
                 if vm.mode == .fileSearch { fileSearch.search(vm.query, filter: vm.fileSearchFilter) }
                 if vm.mode == .launcher { core.fileSearchCoordinator.searchFromLauncher(vm.query) }
                 if vm.mode == .dictionary { dictionary.lookUp(vm.query) }
+                if vm.mode == .brewSearch {
+                    brewSession.updateSearch(query: vm.query, filter: vm.brewSearchFilter)
+                }
                 if vm.mode == .menuSearch { menuSearch.filter(vm.query) }
                 if vm.mode == .switchWindows { windowSwitch.filter(vm.query) }
                 // A command that took over the search text filters its own list.
@@ -459,10 +494,17 @@ struct RootPaletteView: View {
                 land()
                 fileSearch.search(vm.query, filter: vm.fileSearchFilter)
             }
+            .onChange(of: vm.brewSearchFilter) {
+                land()
+                brewSession.updateSearch(query: vm.query, filter: vm.brewSearchFilter)
+            }
+            .onChange(of: vm.brewInstalledFilter) { land() }
             .onChange(of: vm.mode) {
                 vm.clipboardFilter = .all
                 vm.fileSearchFilter = .all
                 vm.emojiCategoryFilter = .all
+                vm.brewSearchFilter = .all
+                vm.brewInstalledFilter = .all
                 vm.emojiGridColumnsOverride = nil
                 if menuOpen { closeMenus() }
                 land(restoringSelection: true)
@@ -481,6 +523,15 @@ struct RootPaletteView: View {
                     dictionary.lookUp(vm.query)
                 } else {
                     dictionary.reset()
+                }
+                if vm.mode == .brewSearch {
+                    core.brewCoordinator.prepareSearch()
+                } else if vm.mode == .brewInstalled {
+                    core.brewCoordinator.prepareInstalled()
+                } else if vm.mode == .brewOutdated {
+                    core.brewCoordinator.prepareOutdated()
+                } else {
+                    brewSession.cancelDetailLookup()
                 }
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
@@ -849,6 +900,23 @@ struct RootPaletteView: View {
                     help: String(localized: "Dictionary or thesaurus  ⌘P"),
                     action: toggleDictionaryScope)
             }
+            if !isCollapsed, vm.mode == .brewSearch {
+                headerGutter(width: metrics.spacing.md)
+                HeaderMenuButton(
+                    title: vm.brewSearchFilter.title, systemImage: vm.brewSearchFilter.systemImage,
+                    isOpen: openMenu == .brewSearchFilter,
+                    help: String(localized: "Filter by type  ⌘P"),
+                    action: toggleBrewSearchFilter)
+            }
+            if !isCollapsed, vm.mode == .brewInstalled {
+                headerGutter(width: metrics.spacing.md)
+                HeaderMenuButton(
+                    title: vm.brewInstalledFilter.title,
+                    systemImage: vm.brewInstalledFilter.systemImage,
+                    isOpen: openMenu == .brewInstalledFilter,
+                    help: String(localized: "Filter packages  ⌘P"),
+                    action: toggleBrewInstalledFilter)
+            }
             if !isCollapsed, vm.mode == .ai {
                 headerGutter(width: metrics.spacing.md)
                 AIModelButton(
@@ -1127,6 +1195,8 @@ struct RootPaletteView: View {
         case .fileSearchFilter: toggleFileSearchFilter()
         case .emojiCategory: toggleEmojiCategory()
         case .dictionaryScope: toggleDictionaryScope()
+        case .brewSearchFilter: toggleBrewSearchFilter()
+        case .brewInstalledFilter: toggleBrewInstalledFilter()
         case .aiModel: toggleAIModel()
         case .ignored: return false
         }
@@ -1150,6 +1220,24 @@ struct RootPaletteView: View {
         guard dictionary.hasThesaurus else { return }
         let active = DictionaryScope.allCases.firstIndex(of: dictionary.scope) ?? 0
         open(.dictionaryScope, highlighting: active)
+    }
+
+    private func toggleBrewSearchFilter() {
+        if openMenu == .brewSearchFilter {
+            closeMenus()
+            return
+        }
+        let active = BrewSearchFilter.allCases.firstIndex(of: vm.brewSearchFilter) ?? 0
+        open(.brewSearchFilter, highlighting: active)
+    }
+
+    private func toggleBrewInstalledFilter() {
+        if openMenu == .brewInstalledFilter {
+            closeMenus()
+            return
+        }
+        let active = BrewInstalledFilter.allCases.firstIndex(of: vm.brewInstalledFilter) ?? 0
+        open(.brewInstalledFilter, highlighting: active)
     }
 
     private func toggleExtensionSearchAccessory() {
@@ -1377,7 +1465,8 @@ struct RootPaletteView: View {
         case .actions: .bottomTrailing
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
-        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .aiModel,
+        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope,
+            .brewSearchFilter, .brewInstalledFilter, .aiModel,
             .aiReasoning,
             .aiAttachments, .extensionAccessory:
             .belowHeaderTrailing
@@ -1613,6 +1702,8 @@ private enum OpenMenu: Equatable {
     case fileSearchFilter
     case emojiCategory
     case dictionaryScope
+    case brewSearchFilter
+    case brewInstalledFilter
     case aiModel
     case aiReasoning
     case aiAttachments

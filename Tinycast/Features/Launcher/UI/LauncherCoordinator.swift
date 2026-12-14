@@ -264,6 +264,18 @@ final class LauncherCoordinator {
         case .checkForUpdates:
             dismissPalette()
             core.updateCoordinator.checkForUpdates()
+        case .brewSearch:
+            core.brewCoordinator.showSearch()
+        case .brewInstalled:
+            core.brewCoordinator.showInstalled()
+        case .brewOutdated:
+            core.brewCoordinator.showOutdated()
+        case .brewUpdate:
+            core.brewCoordinator.runUpdate()
+        case .brewUpgradeAll:
+            core.brewCoordinator.runUpgradeAll()
+        case .brewCleanup:
+            core.brewCoordinator.runCleanup()
         case .settings:
             dismissPalette()
             settingsCoordinator.showSettings()

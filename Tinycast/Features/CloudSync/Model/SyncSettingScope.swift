@@ -19,7 +19,7 @@ enum SyncSettingScope {
         // A feature's switch is enabled per Mac, and a folder, scope or device names this Mac.
         case .language, .applicationsEnabled, .searchScopes, .systemSettingsEnabled,
             .systemActionsEnabled, .builtInCommandsEnabled, .customCommandsEnabled,
-            .quicklinksEnabled, .appleShortcutsEnabled, .aiEnabled, .dictationModel,
+            .quicklinksEnabled, .appleShortcutsEnabled, .brewEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
             .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
             .clipboardEnabled:
@@ -40,7 +40,7 @@ enum SyncSettingScope {
             .builtInCommands, .quicklinkCommands, .aiCommands, .quickActionCommands,
             .dictationShortcut, .fileSearchCommands, .notesCommands, .snippetsCommands,
             .navigationCommands, .windowShortcuts, .windowAliases, .windowManagementCommands,
-            .clipboardCommands, .emojiCommands, .calendarCommands:
+            .clipboardCommands, .emojiCommands, .calendarCommands, .brewCommands:
             .hotkeysAndAliases
         case .automaticallyCheckForUpdates, .popToRootTimeout, .escapeKeyBehavior,
             .autoSwitchInputSource, .supportReminders, .openOnCursorScreen, .paletteDraggable,

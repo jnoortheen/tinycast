@@ -197,6 +197,10 @@ final class SettingsProcessController {
             core.fileIndexer.refreshAccess()
         case .reloadCalendar:
             core.calendarCoordinator.applyEnabled()
+        case .checkBrewStatus:
+            core.brewCoordinator.checkStatus()
+        case .refreshBrewCatalog:
+            core.brewCoordinator.refreshCatalog()
         case .downloadDictationModel(let model):
             Task { await core.dictationCoordinator.downloadModel(model) }
         case .removeDictationModel(let model):
@@ -405,6 +409,9 @@ final class SettingsProcessController {
         let progress = models.downloadProgress
         let cloud = core.cloudSyncCoordinator
         let updates = core.updateCoordinator
+        let brew = core.brewSession
+        let brewBinaryPath: String? =
+            if case .available(let path) = brew.availability { path } else { nil }
         return MainAppStatus(
             hiddenCommands: core.appIndex.hiddenCommands,
             unlistedCommands: core.appIndex.unlistedCommands,
@@ -430,6 +437,10 @@ final class SettingsProcessController {
             updates: MainAppStatus.Updates(
                 updatesItself: updates.updatesItself, isChecking: updates.isChecking,
                 lastCheckedAt: updates.lastCheckedAt, availableVersion: updates.availableVersion?.description),
+            brew: MainAppStatus.Brew(
+                binaryPath: brewBinaryPath, catalogCount: brew.catalogCount,
+                catalogFetchedAt: brew.catalogFetchedAt,
+                isRefreshingCatalog: core.brewCatalogStore.isRefreshing),
             extensions: extensionsStatus())
     }
 

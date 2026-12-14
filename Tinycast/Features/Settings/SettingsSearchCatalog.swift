@@ -108,8 +108,8 @@ enum SettingsSearchCatalog {
     static let entries: [SettingsSearchEntry] =
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + clipboard + snippets + fileSearch + windowManagement
-        + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions + permissions
-        + backup + about
+        + navigation + notes + calendar + emoji + ai + quickActions + brew + dictation + extensions
+        + permissions + backup + about
 
     private static let general: [SettingsSearchEntry] = [
         .init(pane: .general, keywords: ["preferences", "settings"]),
@@ -694,6 +694,24 @@ enum SettingsSearchCatalog {
         .init(
             .extensionsStorage, "Leftover files",
             keywords: ["clean up", "disk", "reclaim", "cache"])
+    ]
+
+    private static let brew: [SettingsSearchEntry] = [
+        .init(
+            pane: .brew,
+            keywords: ["homebrew", "formula", "formulae", "cask", "casks", "packages", "upgrade"]),
+        .init(
+            .brewBrew, "Enable Brew",
+            keywords: ["homebrew", "turn on", "enable", "packages"]),
+        .init(
+            .brewHomebrew, "Homebrew CLI",
+            keywords: ["brew", "path", "executable", "binary"]),
+        .init(
+            .brewHomebrew, "Package Catalog",
+            keywords: ["refresh", "cache", "formulae", "casks", "search"]),
+        .init(
+            group: .brewCommands, "Brew commands",
+            keywords: ["search", "installed", "outdated", "update", "upgrade", "cleanup", "shortcut"])
     ]
 
     private static let permissions: [SettingsSearchEntry] = [

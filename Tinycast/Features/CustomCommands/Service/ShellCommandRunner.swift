@@ -150,20 +150,42 @@ enum ShellCommandRunner {
         // A terminal makes tools colour output, so ask for colour the window can draw.
         environment["TERM"] = "xterm-256color"
 
+        return streamTerminal(
+            executable: shell, arguments: launch.arguments, environment: environment,
+            workingDirectory: launch.directory, onExit: { launch.removeScript() })
+    }
+
+    /// Streams an executable directly under a pty without invoking a shell.
+    nonisolated static func streamExecutable(
+        _ executable: URL, arguments: [String], environment: [String: String],
+        workingDirectory: String? = nil
+    ) -> ShellCommandSession {
+        let directory =
+            resolvedWorkingDirectory(workingDirectory)
+            ?? FileManager.default.homeDirectoryForCurrentUser.path
+        return streamTerminal(
+            executable: executable.path, arguments: arguments, environment: environment,
+            workingDirectory: directory, onExit: {})
+    }
+
+    nonisolated private static func streamTerminal(
+        executable: String, arguments: [String], environment: [String: String],
+        workingDirectory: String, onExit: @escaping @Sendable () -> Void
+    ) -> ShellCommandSession {
         guard
             let terminal = PseudoTerminal.spawn(
-                executable: shell, arguments: launch.arguments, environment: environment,
-                workingDirectory: launch.directory)
+                executable: executable, arguments: arguments, environment: environment,
+                workingDirectory: workingDirectory)
         else {
-            launch.removeScript()
-            return failedSession(String(localized: "The shell could not be started."))
+            onExit()
+            return failedSession(String(localized: "The command could not be started."))
         }
 
         let stopped = StopFlag()
         let events = AsyncStream<ShellCommandEvent> { continuation in
             queue.async {
                 drain(terminal, stopped: stopped, into: continuation)
-                launch.removeScript()
+                onExit()
             }
         }
         return ShellCommandSession(

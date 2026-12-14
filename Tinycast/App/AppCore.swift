@@ -60,6 +60,10 @@ final class AppCore {
     let fileIndexer = FileIndexer()
     @ObservationIgnored private(set) lazy var fileSearch = FileSearchSession(index: fileIndexer.index)
     let dictionary = DictionarySession()
+    let brewCatalogStore = BrewCatalogStore()
+    @ObservationIgnored private(set) lazy var brewSession = BrewSession(
+        catalogStore: brewCatalogStore,
+        customPath: { [unowned self] in self.settings.brewCustomPath })
     let menuSearch = MenuSearchSession()
     let windowSwitch = WindowSwitchSession()
     let altTab = AltTabSession()
@@ -269,6 +273,10 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var cameraCoordinator = CameraCoordinator(core: self)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
+    @ObservationIgnored private(set) lazy var brewCoordinator = BrewCoordinator(
+        session: brewSession, catalogStore: brewCatalogStore, settings: settings, appIndex: appIndex,
+        palette: palette, paletteCoordinator: paletteCoordinator,
+        settingsCoordinator: settingsCoordinator, activationPolicy: activationPolicy, core: self)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
         store: updateChecker, core: self)
     @ObservationIgnored private(set) lazy var supportCoordinator = SupportCoordinator(
@@ -358,6 +366,7 @@ final class AppCore {
             extensions.start(appIndex: appIndex, coordinator: extensionCoordinator)
             extensionCoordinator.applyEnabled()
             fileSearchCoordinator.applyEnabled()
+            brewCoordinator.applyEnabled()
             windowSwitchCoordinator.applyEnabled()
             altTabCoordinator.applyEnabled()
             menuSearchCoordinator.applyEnabled()
@@ -400,6 +409,9 @@ final class AppCore {
                 case .menuSearch: self?.menuSearchCoordinator.load()
                 case .switchWindows: self?.windowSwitchCoordinator.load()
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
+                case .brewSearch: self?.brewCoordinator.prepareSearch()
+                case .brewInstalled: self?.brewCoordinator.prepareInstalled()
+                case .brewOutdated: self?.brewCoordinator.prepareOutdated()
                 default: break
                 }
             }
@@ -590,6 +602,7 @@ final class AppCore {
         if onboardingCoordinator.focusExisting() { return }
         if supportCoordinator.focusExisting() { return }
         if customCommandCoordinator.focusOutputWindow() { return }
+        if brewCoordinator.focusOutputWindow() { return }
         paletteCoordinator.showPalette(mode: .launcher, restoreAnyMode: true)
     }
 
@@ -738,6 +751,7 @@ final class AppCore {
         mcpOAuth.stop()
         mcp.stop()
         installedAI.stop()
+        brewCoordinator.prepareForTermination()
         updateCoordinator.installStagedUpdate()
         if relaunchRequested { RelaunchRunner.relaunchAfterExit(Bundle.main.bundleURL) }
     }
@@ -947,6 +961,8 @@ final class AppCore {
             { _ = $0.extensionsShowInLauncher },
             reproject: { $0.extensionCoordinator.applyExtensionsLauncherPresence() })
         track({ _ = $0.notesFolder }, reproject: { $0.applyNotesFolder() })
+        track({ _ = $0.brewEnabled }, reproject: { $0.brewCoordinator.applyEnabled() })
+        track({ _ = $0.brewCustomPath }, reproject: { $0.brewCoordinator.customPathChanged() })
         trackChatRoute()
     }
 

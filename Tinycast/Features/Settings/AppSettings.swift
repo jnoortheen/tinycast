@@ -594,6 +594,16 @@ final class AppSettings {
         }
     }
 
+    /// Ships on: invokes `brew` only when the user opens a Brew command.
+    var brewEnabled: Bool {
+        didSet { defaults.set(brewEnabled, forKey: Key.brewEnabled.rawValue) }
+    }
+
+    /// Optional override when `brew` lives outside the login shell's PATH.
+    var brewCustomPath: String? {
+        didSet { defaults.set(brewCustomPath, forKey: Key.brewCustomPath.rawValue) }
+    }
+
     /// Doubles as calendar-access consent, so only `CalendarCoordinator` may write it.
     var calendarEnabled: Bool {
         didSet { defaults.set(calendarEnabled, forKey: Key.calendarEnabled.rawValue) }
@@ -899,6 +909,8 @@ final class AppSettings {
         case .quicklinkPassesSelectedText: adopt(\.quicklinkPassesSelectedText, from: stored)
         case .quicklinkConfirmsBeforeDelete: adopt(\.quicklinkConfirmsBeforeDelete, from: stored)
         case .appleShortcutsEnabled: adopt(\.appleShortcutsEnabled, from: stored)
+        case .brewEnabled: adopt(\.brewEnabled, from: stored)
+        case .brewCustomPath: adopt(\.brewCustomPath, from: stored)
         case .extensionsEnabled: adopt(\.extensionsEnabled, from: stored)
         case .extensionsShowInLauncher: adopt(\.extensionsShowInLauncher, from: stored)
         case .extensionPackageManager: adopt(\.extensionPackageManager, from: stored)
@@ -1231,6 +1243,10 @@ final class AppSettings {
             defaults.object(forKey: Key.quicklinksShowInLauncher.rawValue) == nil
             || defaults.bool(forKey: Key.quicklinksShowInLauncher.rawValue)
         appleShortcutsEnabled = defaults.bool(forKey: Key.appleShortcutsEnabled.rawValue)
+        brewEnabled =
+            defaults.object(forKey: Key.brewEnabled.rawValue) == nil
+            || defaults.bool(forKey: Key.brewEnabled.rawValue)
+        brewCustomPath = defaults.string(forKey: Key.brewCustomPath.rawValue)
         quicklinkOpensNewWindow = defaults.bool(forKey: Key.quicklinkOpensNewWindow.rawValue)
         quicklinkPassesSelectedText = defaults.bool(
             forKey: Key.quicklinkPassesSelectedText.rawValue)

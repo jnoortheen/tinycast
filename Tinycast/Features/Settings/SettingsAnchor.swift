@@ -62,6 +62,10 @@ extension SettingsAnchor {
     static let quickActionsModel = Self(tab: .quickActions, title: "Model")
     static let quickActionsTranslate = Self(tab: .quickActions, title: "Translate")
 
+    static let brewBrew = Self(tab: .brew, title: "Brew")
+    static let brewHomebrew = Self(tab: .brew, title: "Homebrew")
+    static let brewCommands = Self(tab: .brew, title: "Commands")
+
     static let dictationDictation = Self(tab: .dictation, title: "Dictation")
     static let dictationCommands = Self(tab: .dictation, title: "Commands")
     static let dictationModel = Self(tab: .dictation, title: "Model")

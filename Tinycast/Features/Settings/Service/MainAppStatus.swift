@@ -52,6 +52,13 @@ struct MainAppStatus: Codable, Equatable, Sendable {
         var availableVersion: String?
     }
 
+    struct Brew: Codable, Equatable, Sendable {
+        var binaryPath: String?
+        var catalogCount = 0
+        var catalogFetchedAt: Date?
+        var isRefreshingCatalog = false
+    }
+
     var hiddenCommands: Set<CommandID> = []
     var unlistedCommands: Set<CommandID> = []
     var launcherRankingIsEmpty = true
@@ -64,5 +71,6 @@ struct MainAppStatus: Codable, Equatable, Sendable {
     var mcpStatuses: [UUID: MCPServerStatus] = [:]
     var mcpAuthentication: [UUID: MCPOAuthManager.Status] = [:]
     var updates = Updates()
+    var brew = Brew()
     var extensions = Extensions()
 }

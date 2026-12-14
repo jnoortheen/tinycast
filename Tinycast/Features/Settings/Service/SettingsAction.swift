@@ -29,6 +29,8 @@ enum SettingsAction: Codable, Sendable {
     case rebuildFileIndex
     case refreshFileAccess
     case reloadCalendar
+    case checkBrewStatus
+    case refreshBrewCatalog
     case downloadDictationModel(DictationModel)
     case removeDictationModel(DictationModel)
     case cancelDictationDownload

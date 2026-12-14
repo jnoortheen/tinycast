@@ -46,6 +46,12 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case importSettings = "command:import-settings"
     case importFromRaycast = "command:import-from-raycast"
     case checkForUpdates = "command:check-for-updates"
+    case brewSearch = "command:brew-search"
+    case brewInstalled = "command:brew-installed"
+    case brewOutdated = "command:brew-outdated"
+    case brewUpdate = "command:brew-update"
+    case brewUpgradeAll = "command:brew-upgrade-all"
+    case brewCleanup = "command:brew-cleanup"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -123,6 +129,12 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importSettings: return "Import Backup"
         case .importFromRaycast: return "Import from Raycast"
         case .checkForUpdates: return "Check for Updates"
+        case .brewSearch: return "Brew Search"
+        case .brewInstalled: return "Brew Installed"
+        case .brewOutdated: return "Brew Outdated"
+        case .brewUpdate: return "Brew Update"
+        case .brewUpgradeAll: return "Brew Upgrade All"
+        case .brewCleanup: return "Brew Cleanup"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -173,6 +185,12 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importSettings: return "square.and.arrow.down.fill"
         case .importFromRaycast: return "arrow.down.doc.fill"
         case .checkForUpdates: return "arrow.down.circle.fill"
+        case .brewSearch: return "mug.fill"
+        case .brewInstalled: return "shippingbox.fill"
+        case .brewOutdated: return "arrow.down.circle.fill"
+        case .brewUpdate: return "arrow.trianglehead.2.counterclockwise.rotate.90"
+        case .brewUpgradeAll: return "arrow.up.circle.fill"
+        case .brewCleanup: return "paintbrush.fill"
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -186,7 +204,9 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo
         case .calculatorHistory, .checkForUpdates: return .green
-        case .searchEmoji: return .orange
+        case .searchEmoji, .brewSearch, .brewInstalled, .brewOutdated, .brewUpdate,
+            .brewUpgradeAll, .brewCleanup:
+            return .orange
         case .searchFiles, .openInBrowser, .createQuicklink, .searchQuicklinks, .importQuicklinks,
             .exportQuicklinks:
             return .blue
@@ -223,6 +243,19 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .translate: return .translate
         case .summarize: return .summarize
         default: return nil
+        }
+    }
+
+    /// Search terms beyond the title so "homebrew" finds Brew commands too.
+    var keywords: [String] {
+        switch self {
+        case .brewSearch: ["homebrew", "formula", "cask", "install", "package"]
+        case .brewInstalled: ["homebrew", "formulae", "casks", "packages", "uninstall"]
+        case .brewOutdated: ["homebrew", "updates", "upgrade", "packages"]
+        case .brewUpdate: ["homebrew", "refresh"]
+        case .brewUpgradeAll: ["homebrew", "upgrade", "packages"]
+        case .brewCleanup: ["homebrew", "cache", "prune"]
+        default: []
         }
     }
 

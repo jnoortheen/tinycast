@@ -39,7 +39,7 @@ enum CommandCatalog {
         AppEntry(
             id: id.rawValue, name: id.name, url: url ?? placeholderURL(id), bundleID: nil,
             kind: id.entryKind, settingsOwner: id.owner, subtitle: subtitle,
-            alternateTitles: [id.englishName])
+            alternateTitles: [id.englishName], keywords: id.keywords)
     }
 
     nonisolated private static func placeholderURL(_ id: CommandID) -> URL {
@@ -69,6 +69,8 @@ extension SettingsTab {
         case .emoji: [.searchEmoji]
         case .calendar:
             [.joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar]
+        case .brew:
+            [.brewSearch, .brewInstalled, .brewOutdated, .brewUpdate, .brewUpgradeAll, .brewCleanup]
         default: []
         }
     }

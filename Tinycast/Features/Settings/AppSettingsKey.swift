@@ -82,6 +82,8 @@ enum AppSettingsKey: String, CaseIterable {
     case quicklinkPassesSelectedText = "quicklinkPassesSelectedText"
     case quicklinkConfirmsBeforeDelete = "quicklinkConfirmsBeforeDelete"
     case appleShortcutsEnabled = "appleShortcutsEnabled"
+    case brewEnabled = "brewEnabled"
+    case brewCustomPath = "brewCustomPath"
     case extensionsEnabled = "extensionsEnabled"
     case extensionsShowInLauncher = "extensionsShowInLauncher"
     case extensionPackageManager = "extensionPackageManager"
