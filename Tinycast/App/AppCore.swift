@@ -64,6 +64,7 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var brewSession = BrewSession(
         catalogStore: brewCatalogStore,
         customPath: { [unowned self] in self.settings.brewCustomPath })
+    let processMonitorSession = ProcessMonitorSession()
     let menuSearch = MenuSearchSession()
     let windowSwitch = WindowSwitchSession()
     let altTab = AltTabSession()
@@ -277,6 +278,8 @@ final class AppCore {
         session: brewSession, catalogStore: brewCatalogStore, settings: settings, appIndex: appIndex,
         palette: palette, paletteCoordinator: paletteCoordinator,
         settingsCoordinator: settingsCoordinator, activationPolicy: activationPolicy, core: self)
+    @ObservationIgnored private(set) lazy var processMonitorCoordinator = ProcessMonitorCoordinator(
+        session: processMonitorSession, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
         store: updateChecker, core: self)
     @ObservationIgnored private(set) lazy var supportCoordinator = SupportCoordinator(
@@ -412,6 +415,7 @@ final class AppCore {
                 case .brewSearch: self?.brewCoordinator.prepareSearch()
                 case .brewInstalled: self?.brewCoordinator.prepareInstalled()
                 case .brewOutdated: self?.brewCoordinator.prepareOutdated()
+                case .processMonitor: self?.processMonitorCoordinator.prepare()
                 default: break
                 }
             }

@@ -1199,6 +1199,16 @@
 		90EE2EAAE525ECB1F3FC45BD /* BrewSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A84E68FA33DEA3FFA54187 /* BrewSearchTests.swift */; };
 		4E9420C9ED00EAFC79783098 /* BrewCommandLineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11AC2758042E8156FE757840 /* BrewCommandLineTests.swift */; };
 		916EEE595FB0880886FBF281 /* BrewSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185B6D8F0ED425B7DADD27D5 /* BrewSessionTests.swift */; };
+		B10C00000000000000000001 /* ProcessEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000101 /* ProcessEntry.swift */; };
+		B10C00000000000000000002 /* ProcessCommandLineParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000102 /* ProcessCommandLineParser.swift */; };
+		B10C00000000000000000003 /* ProcessGrouping.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000103 /* ProcessGrouping.swift */; };
+		B10C00000000000000000004 /* ProcessSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000104 /* ProcessSampler.swift */; };
+		B10C00000000000000000005 /* ProcessMonitorSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000105 /* ProcessMonitorSession.swift */; };
+		B10C00000000000000000006 /* ProcessMonitorCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000106 /* ProcessMonitorCoordinator.swift */; };
+		B10C00000000000000000007 /* ProcessMonitorList.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000107 /* ProcessMonitorList.swift */; };
+		B10C00000000000000000008 /* ProcessMonitorDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000108 /* ProcessMonitorDetail.swift */; };
+		B10C00000000000000000009 /* ProcessMonitorScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C00000000000000000109 /* ProcessMonitorScreen.swift */; };
+		B10C0000000000000000000A /* ProcessMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0000000000000000010A /* ProcessMonitorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2433,6 +2443,16 @@
 		C7A84E68FA33DEA3FFA54187 /* BrewSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewSearchTests.swift; sourceTree = "<group>"; };
 		11AC2758042E8156FE757840 /* BrewCommandLineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewCommandLineTests.swift; sourceTree = "<group>"; };
 		185B6D8F0ED425B7DADD27D5 /* BrewSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewSessionTests.swift; sourceTree = "<group>"; };
+		B10C00000000000000000101 /* ProcessEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessEntry.swift; sourceTree = "<group>"; };
+		B10C00000000000000000102 /* ProcessCommandLineParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessCommandLineParser.swift; sourceTree = "<group>"; };
+		B10C00000000000000000103 /* ProcessGrouping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessGrouping.swift; sourceTree = "<group>"; };
+		B10C00000000000000000104 /* ProcessSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessSampler.swift; sourceTree = "<group>"; };
+		B10C00000000000000000105 /* ProcessMonitorSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorSession.swift; sourceTree = "<group>"; };
+		B10C00000000000000000106 /* ProcessMonitorCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorCoordinator.swift; sourceTree = "<group>"; };
+		B10C00000000000000000107 /* ProcessMonitorList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorList.swift; sourceTree = "<group>"; };
+		B10C00000000000000000108 /* ProcessMonitorDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorDetail.swift; sourceTree = "<group>"; };
+		B10C00000000000000000109 /* ProcessMonitorScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorScreen.swift; sourceTree = "<group>"; };
+		B10C0000000000000000010A /* ProcessMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessMonitorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -4016,6 +4036,7 @@
 				7FBB9936A38A366FCAA3F2A8 /* MenuSearch */,
 				E094AB1B105801085EE1946F /* Notes */,
 				0ED457107377ECF8147C6B9D /* Onboarding */,
+				B10C00000000000000000200 /* ProcessMonitor */,
 				159D0342A9846C10226BF6F7 /* QuickActions */,
 				60DCE6A46E636364E5C3B5B4 /* Quicklinks */,
 				E3202F504002B7792FC50B2F /* Settings */,
@@ -4326,6 +4347,7 @@
 				C18D51B618CA66619781C50B /* Notes */,
 				81F9CD093FCFCFDDC6DFE535 /* Palette */,
 				2E3AF562BF3453984C9F751B /* Platform */,
+				B10C00000000000000000210 /* ProcessMonitor */,
 				A9BCEEAE7110481307B9788C /* QuickActions */,
 				9BAFA2CA752EF6AD0108B21C /* Quicklinks */,
 				01C1EAAB727AFBB603342DF2 /* Settings */,
@@ -5179,6 +5201,54 @@
 			path = Brew;
 			sourceTree = "<group>";
 		};
+		B10C00000000000000000200 /* ProcessMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000201 /* Model */,
+				B10C00000000000000000202 /* Service */,
+				B10C00000000000000000203 /* UI */,
+			);
+			path = ProcessMonitor;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000201 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000101 /* ProcessEntry.swift */,
+				B10C00000000000000000102 /* ProcessCommandLineParser.swift */,
+				B10C00000000000000000103 /* ProcessGrouping.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000202 /* Service */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000104 /* ProcessSampler.swift */,
+				B10C00000000000000000105 /* ProcessMonitorSession.swift */,
+			);
+			path = Service;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000203 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000106 /* ProcessMonitorCoordinator.swift */,
+				B10C00000000000000000107 /* ProcessMonitorList.swift */,
+				B10C00000000000000000108 /* ProcessMonitorDetail.swift */,
+				B10C00000000000000000109 /* ProcessMonitorScreen.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000210 /* ProcessMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				B10C0000000000000000010A /* ProcessMonitorTests.swift */,
+			);
+			path = ProcessMonitor;
+			sourceTree = "<group>";
+		};
 		1E406D938C6472AAF56BD46A /* Model */ = {
 			isa = PBXGroup;
 			children = (
@@ -5232,6 +5302,54 @@
 				185B6D8F0ED425B7DADD27D5 /* BrewSessionTests.swift */,
 			);
 			path = Brew;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000200 /* ProcessMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000201 /* Model */,
+				B10C00000000000000000202 /* Service */,
+				B10C00000000000000000203 /* UI */,
+			);
+			path = ProcessMonitor;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000201 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000101 /* ProcessEntry.swift */,
+				B10C00000000000000000102 /* ProcessCommandLineParser.swift */,
+				B10C00000000000000000103 /* ProcessGrouping.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000202 /* Service */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000104 /* ProcessSampler.swift */,
+				B10C00000000000000000105 /* ProcessMonitorSession.swift */,
+			);
+			path = Service;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000203 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				B10C00000000000000000106 /* ProcessMonitorCoordinator.swift */,
+				B10C00000000000000000107 /* ProcessMonitorList.swift */,
+				B10C00000000000000000108 /* ProcessMonitorDetail.swift */,
+				B10C00000000000000000109 /* ProcessMonitorScreen.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B10C00000000000000000210 /* ProcessMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				B10C0000000000000000010A /* ProcessMonitorTests.swift */,
+			);
+			path = ProcessMonitor;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -5464,6 +5582,15 @@
 				655A9FD259CBDEB61D69AF49 /* BrewPackageList.swift in Sources */,
 				0ECC5261AAB1A17A0ED8D5E9 /* BrewPackageDetail.swift in Sources */,
 				1115554DB33269046B45D20A /* BrewSettingsView.swift in Sources */,
+				B10C00000000000000000001 /* ProcessEntry.swift in Sources */,
+				B10C00000000000000000002 /* ProcessCommandLineParser.swift in Sources */,
+				B10C00000000000000000003 /* ProcessGrouping.swift in Sources */,
+				B10C00000000000000000004 /* ProcessSampler.swift in Sources */,
+				B10C00000000000000000005 /* ProcessMonitorSession.swift in Sources */,
+				B10C00000000000000000006 /* ProcessMonitorCoordinator.swift in Sources */,
+				B10C00000000000000000007 /* ProcessMonitorList.swift in Sources */,
+				B10C00000000000000000008 /* ProcessMonitorDetail.swift in Sources */,
+				B10C00000000000000000009 /* ProcessMonitorScreen.swift in Sources */,
 				56EB00CB2815CC268829C97B /* AIAttachmentPolicy.swift in Sources */,
 				7F22BD030E1D2A5DC43BABE9 /* AIBrand.swift in Sources */,
 				128AE908878AA0F96C928C9D /* AIChatCoordinator.swift in Sources */,
@@ -6441,6 +6568,7 @@
 				90EE2EAAE525ECB1F3FC45BD /* BrewSearchTests.swift in Sources */,
 				4E9420C9ED00EAFC79783098 /* BrewCommandLineTests.swift in Sources */,
 				916EEE595FB0880886FBF281 /* BrewSessionTests.swift in Sources */,
+				B10C0000000000000000000A /* ProcessMonitorTests.swift in Sources */,
 				3E4CC4B05332CA260813C962 /* AIChatTests+Attachments.swift in Sources */,
 				B8757963A93228E7CBDCEE1F /* AIChatTests+History.swift in Sources */,
 				772B4D2ED78D9D5A6B8BA669 /* AIChatTests+Markdown.swift in Sources */,

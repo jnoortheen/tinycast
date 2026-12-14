@@ -30,6 +30,7 @@ extension View {
             .environment(core.fileSearch)
             .environment(core.dictionary)
             .environment(core.brewSession)
+            .environment(core.processMonitorSession)
             .environment(core.menuSearch)
             .environment(core.windowSwitch)
             .environment(core.runningApps)

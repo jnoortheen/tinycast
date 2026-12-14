@@ -52,7 +52,7 @@ struct PaletteTabTests {
     /// A sub-screen is reached by a command or a hotkey, so Tab leaves rather than ringing on.
     @Test(arguments: [
         PaletteMode.aiHistory, .emoji, .fileSearch, .calculatorHistory, .quicklinks, .snippets,
-        .customCommands, .extensionCommand
+        .customCommands, .processMonitor, .extensionCommand
     ])
     func aSubScreenExitsToTheLauncher(_ mode: PaletteMode) {
         #expect(

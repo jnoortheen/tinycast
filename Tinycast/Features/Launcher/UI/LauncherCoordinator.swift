@@ -276,6 +276,8 @@ final class LauncherCoordinator {
             core.brewCoordinator.runUpgradeAll()
         case .brewCleanup:
             core.brewCoordinator.runCleanup()
+        case .processMonitor:
+            core.processMonitorCoordinator.show()
         case .settings:
             dismissPalette()
             settingsCoordinator.showSettings()

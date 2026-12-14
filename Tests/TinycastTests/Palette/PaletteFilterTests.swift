@@ -33,6 +33,9 @@ struct PaletteFilterTests {
         Press(
             testDescription: "Brew Installed filters installed packages",
             mode: .brewInstalled, expected: .brewInstalledFilter),
+        Press(
+            testDescription: "Process Monitor filters running processes",
+            mode: .processMonitor, expected: .processMonitorFilter),
         Press(testDescription: "Quick AI opens its model selector", mode: .ai, expected: .aiModel),
         Press(
             testDescription: "a running command's own dropdown answers on its own screen",

@@ -15,6 +15,7 @@ struct RootPaletteView: View {
     @Environment(FileSearchSession.self) private var fileSearch
     @Environment(DictionarySession.self) private var dictionary
     @Environment(BrewSession.self) private var brewSession
+    @Environment(ProcessMonitorSession.self) private var processMonitorSession
     @Environment(MenuSearchSession.self) private var menuSearch
     @Environment(WindowSwitchSession.self) private var windowSwitch
     @Environment(CalendarStore.self) private var calendarStore
@@ -44,6 +45,8 @@ struct RootPaletteView: View {
     /// The pending scroll request; modes are exclusive, so one piece of state serves all.
     @State private var scroll = ScrollIntent(kind: .top)
     @State private var compactSelection = CompactBarSelection()
+    @State private var pinnedProcessRowID: String?
+    @State private var isReconcilingProcessSelection = false
 
     /// Compact vs. full; the source of truth is on `AppCore`, so the two can't disagree.
     private var isCollapsed: Bool { core.paletteCoordinator.paletteIsCollapsed }
@@ -137,6 +140,9 @@ struct RootPaletteView: View {
         case .brewOutdated:
             return BrewScreen(
                 kind: .outdated, session: brewSession, core: core, vm: vm, openActions: openActions)
+        case .processMonitor:
+            return ProcessMonitorScreen(
+                session: processMonitorSession, core: core, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -242,6 +248,15 @@ struct RootPaletteView: View {
             })
     }
 
+    private var processMonitorFilterContent: PopoverMenuContent {
+        PopoverMenuContent(
+            items: ProcessMonitorFilter.allCases.map { filter in
+                PopoverMenuItem(title: filter.title, systemImage: filter.systemImage) {
+                    vm.processMonitorFilter = filter
+                }
+            })
+    }
+
     private var appMenuContent: PopoverMenuContent {
         let appName = Bundle.main.appDisplayName
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -315,6 +330,9 @@ struct RootPaletteView: View {
             return headerMenu(brewSearchFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .brewInstalledFilter:
             return headerMenu(brewInstalledFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
+        case .processMonitorFilter:
+            return headerMenu(
+                processMonitorFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .aiModel:
             return headerMenu(
                 AIModelMenu.models(coordinator: core.aiChatCoordinator, chat: quickAI),
@@ -463,10 +481,14 @@ struct RootPaletteView: View {
                 compactSelection.reconcile(commands: compactCommands)
             }
             // A preserved screen re-summons as it was left, so a menu must end with the palette.
-            .modifier(PaletteHideObserver { if menuOpen { closeMenus() } })
+            .modifier(PaletteHideObserver {
+                if menuOpen { closeMenus() }
+                processMonitorSession.stop()
+            })
             .onChange(of: vm.query) {
                 resetCompactSelection()
                 if vm.collapseQueryLineBreaks() { return }
+                if vm.mode == .processMonitor { pinnedProcessRowID = nil }
                 land(restoringSelection: true)
                 if vm.mode == .fileSearch { fileSearch.search(vm.query, filter: vm.fileSearchFilter) }
                 if vm.mode == .launcher { core.fileSearchCoordinator.searchFromLauncher(vm.query) }
@@ -499,12 +521,41 @@ struct RootPaletteView: View {
                 brewSession.updateSearch(query: vm.query, filter: vm.brewSearchFilter)
             }
             .onChange(of: vm.brewInstalledFilter) { land() }
+            .onChange(of: vm.processMonitorFilter) {
+                pinnedProcessRowID = nil
+                land()
+            }
+            .onChange(of: processMonitorSession.sortOrder) {
+                pinnedProcessRowID = nil
+                land()
+            }
+            .onChange(of: vm.selection) {
+                guard vm.mode == .processMonitor, !isReconcilingProcessSelection,
+                    let monitor = screen as? ProcessMonitorScreen,
+                    monitor.rows.indices.contains(vm.selection)
+                else { return }
+                pinnedProcessRowID = monitor.rows[vm.selection].id
+            }
+            .onChange(of: processMonitorSession.sampleRevision) {
+                reconcileProcessSelection()
+            }
+            .onChange(of: processMonitorSession.collapsedGroupIDs) {
+                reconcileProcessSelection()
+            }
+            .onChange(of: openMenu) { _, menu in
+                processMonitorSession.setAutoRefreshPaused(menu != nil || core.isShowingDialog)
+            }
+            .onChange(of: core.isShowingDialog) { _, showing in
+                processMonitorSession.setAutoRefreshPaused(openMenu != nil || showing)
+            }
             .onChange(of: vm.mode) {
+                pinnedProcessRowID = nil
                 vm.clipboardFilter = .all
                 vm.fileSearchFilter = .all
                 vm.emojiCategoryFilter = .all
                 vm.brewSearchFilter = .all
                 vm.brewInstalledFilter = .all
+                vm.processMonitorFilter = .all
                 vm.emojiGridColumnsOverride = nil
                 if menuOpen { closeMenus() }
                 land(restoringSelection: true)
@@ -535,6 +586,7 @@ struct RootPaletteView: View {
                 }
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
+                if vm.mode != .processMonitor { processMonitorSession.stop() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }
                 if vm.mode != .rooms, vm.mode != .roomWindows { core.roomCoordinator.screensDidClose() }
                 // Leaving the screen any other way than Escape still ends the command's session.
@@ -917,6 +969,15 @@ struct RootPaletteView: View {
                     help: String(localized: "Filter packages  ⌘P"),
                     action: toggleBrewInstalledFilter)
             }
+            if !isCollapsed, vm.mode == .processMonitor {
+                headerGutter(width: metrics.spacing.md)
+                HeaderMenuButton(
+                    title: vm.processMonitorFilter.title,
+                    systemImage: vm.processMonitorFilter.systemImage,
+                    isOpen: openMenu == .processMonitorFilter,
+                    help: String(localized: "Filter processes  ⌘P"),
+                    action: toggleProcessMonitorFilter)
+            }
             if !isCollapsed, vm.mode == .ai {
                 headerGutter(width: metrics.spacing.md)
                 AIModelButton(
@@ -1197,6 +1258,7 @@ struct RootPaletteView: View {
         case .dictionaryScope: toggleDictionaryScope()
         case .brewSearchFilter: toggleBrewSearchFilter()
         case .brewInstalledFilter: toggleBrewInstalledFilter()
+        case .processMonitorFilter: toggleProcessMonitorFilter()
         case .aiModel: toggleAIModel()
         case .ignored: return false
         }
@@ -1238,6 +1300,15 @@ struct RootPaletteView: View {
         }
         let active = BrewInstalledFilter.allCases.firstIndex(of: vm.brewInstalledFilter) ?? 0
         open(.brewInstalledFilter, highlighting: active)
+    }
+
+    private func toggleProcessMonitorFilter() {
+        if openMenu == .processMonitorFilter {
+            closeMenus()
+            return
+        }
+        let active = ProcessMonitorFilter.allCases.firstIndex(of: vm.processMonitorFilter) ?? 0
+        open(.processMonitorFilter, highlighting: active)
     }
 
     private func toggleExtensionSearchAccessory() {
@@ -1466,7 +1537,7 @@ struct RootPaletteView: View {
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
         case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope,
-            .brewSearchFilter, .brewInstalledFilter, .aiModel,
+            .brewSearchFilter, .brewInstalledFilter, .processMonitorFilter, .aiModel,
             .aiReasoning,
             .aiAttachments, .extensionAccessory:
             .belowHeaderTrailing
@@ -1482,6 +1553,27 @@ struct RootPaletteView: View {
         let landing = restored.map { min($0, max(screen.rows.count - 1, 0)) } ?? screen.landingSelection
         vm.selection = landing
         scroll = ScrollIntent(kind: restored != nil ? .follow : landing == 0 ? .top : .center)
+    }
+
+    /// Keeps the same PID or collapsed group highlighted across live 2-second refreshes.
+    private func reconcileProcessSelection() {
+        guard vm.mode == .processMonitor, let monitor = screen as? ProcessMonitorScreen else { return }
+        let rows = monitor.rows
+        guard !rows.isEmpty else {
+            pinnedProcessRowID = nil
+            return
+        }
+        isReconcilingProcessSelection = true
+        defer { isReconcilingProcessSelection = false }
+        if let pinned = pinnedProcessRowID,
+            let index = rows.firstIndex(where: { $0.id == pinned })
+        {
+            if vm.selection != index { vm.selection = index }
+        } else {
+            let clamped = min(max(vm.selection, 0), rows.count - 1)
+            if vm.selection != clamped { vm.selection = clamped }
+            pinnedProcessRowID = rows[clamped].id
+        }
     }
 
     private func move(_ delta: Int, in screen: any PaletteScreen) {
@@ -1704,6 +1796,7 @@ private enum OpenMenu: Equatable {
     case dictionaryScope
     case brewSearchFilter
     case brewInstalledFilter
+    case processMonitorFilter
     case aiModel
     case aiReasoning
     case aiAttachments

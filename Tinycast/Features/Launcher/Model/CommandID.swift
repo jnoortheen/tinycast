@@ -52,6 +52,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case brewUpdate = "command:brew-update"
     case brewUpgradeAll = "command:brew-upgrade-all"
     case brewCleanup = "command:brew-cleanup"
+    case processMonitor = "command:process-monitor"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -135,6 +136,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpdate: return "Brew Update"
         case .brewUpgradeAll: return "Brew Upgrade All"
         case .brewCleanup: return "Brew Cleanup"
+        case .processMonitor: return "Process Monitor"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -191,6 +193,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpdate: return "arrow.trianglehead.2.counterclockwise.rotate.90"
         case .brewUpgradeAll: return "arrow.up.circle.fill"
         case .brewCleanup: return "paintbrush.fill"
+        case .processMonitor: return "waveform.path.ecg"
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -221,7 +224,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,
             .switchToPreviousRoom, .tidyCurrentRoom:
             return .mint
-        case .exportSettings, .importSettings, .importFromRaycast: return .cyan
+        case .exportSettings, .importSettings, .importFromRaycast, .processMonitor: return .cyan
         case .support: return .pink
         }
     }
@@ -255,6 +258,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .brewUpdate: ["homebrew", "refresh"]
         case .brewUpgradeAll: ["homebrew", "upgrade", "packages"]
         case .brewCleanup: ["homebrew", "cache", "prune"]
+        case .processMonitor:
+            ["activity", "monitor", "ps", "top", "cpu", "memory", "ram", "kill", "pid", "command"]
         default: []
         }
     }

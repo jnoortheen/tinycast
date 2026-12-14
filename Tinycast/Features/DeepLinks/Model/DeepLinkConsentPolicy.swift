@@ -55,7 +55,7 @@ enum DeepLinkConsentPolicy {
             .searchNotes, .createWindowLayout, .switchRoom, .createRoom, .createQuicklink,
             .searchQuicklinks, .importQuicklinks, .exportQuicklinks, .searchSnippets, .createSnippet,
             .exportSettings, .importSettings, .importFromRaycast, .checkForUpdates, .brewSearch,
-            .brewInstalled, .brewOutdated, .settings, .about,
+            .brewInstalled, .brewOutdated, .processMonitor, .settings, .about,
             .support:
             false
         }

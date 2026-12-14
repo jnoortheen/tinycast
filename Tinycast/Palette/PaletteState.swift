@@ -25,6 +25,7 @@ final class PaletteState {
     var emojiCategoryFilter: EmojiCategoryFilter = .all
     var brewSearchFilter: BrewSearchFilter = .all
     var brewInstalledFilter: BrewInstalledFilter = .all
+    var processMonitorFilter: ProcessMonitorFilter = .all
     /// Nil means the configured default; zoom only overrides it for this picker session.
     var emojiGridColumnsOverride: EmojiGridColumns?
     /// Ordering out leaves the SwiftUI tree mounted, so a media preview needs this to stop playing.
@@ -150,6 +151,7 @@ final class PaletteState {
         emojiCategoryFilter = .all
         brewSearchFilter = .all
         brewInstalledFilter = .all
+        processMonitorFilter = .all
         emojiGridColumnsOverride = nil
         forceExpanded = false
         dropHoverHighlight()

@@ -10,6 +10,7 @@ enum PaletteFilterAction: Equatable {
     case dictionaryScope
     case brewSearchFilter
     case brewInstalledFilter
+    case processMonitorFilter
     case aiModel
     /// No filter on the header, so the key stays with the search field.
     case ignored
@@ -27,6 +28,7 @@ enum PaletteFilterAction: Equatable {
         case .dictionary: return .dictionaryScope
         case .brewSearch: return .brewSearchFilter
         case .brewInstalled: return .brewInstalledFilter
+        case .processMonitor: return .processMonitorFilter
         case .ai: return .aiModel
         default: return .ignored
         }
