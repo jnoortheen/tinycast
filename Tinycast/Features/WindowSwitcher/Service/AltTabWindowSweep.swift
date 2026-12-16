@@ -31,11 +31,13 @@ enum AltTabWindowSweep {
             guard let bundleID = app.bundleIdentifier else { continue }
             let pid = app.processIdentifier
             let application = AXWindowAccess.application(for: pid, timeout: sweepTimeout)
+            guard Permissions.canControl(app), let windows = try? AXWindowAccess.windows(in: application)
+            else { continue }
             let iconURL = app.bundleURL
             let iconStamp = iconURL.map(FileIconStamp.value(for:)) ?? 0
             let isHidden = app.isHidden
 
-            for window in AXWindowAccess.windows(in: application) {
+            for window in windows {
                 AXUIElementSetMessagingTimeout(window, sweepTimeout)
                 let isMinimized = AXWindowAccess.bool(window, kAXMinimizedAttribute) == true
                 guard isSwitchable(window, minimized: isMinimized) else { continue }

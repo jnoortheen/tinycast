@@ -6,7 +6,8 @@ import Testing
 @MainActor
 struct QuickActionTests {
     static let failures: [QuickActionFailure] = [
-        .needsAccessibility, .noTarget, .unreadableApp("Chrome"), .noSelection, .tooLong
+        .needsAccessibility(permission: "Accessibility"), .noTarget, .unreadableApp("Chrome"),
+        .noSelection, .tooLong
     ]
 
     let scratch: ScratchDefaults
@@ -277,17 +278,42 @@ struct QuickActionTests {
         #expect(messages.allSatisfy { !$0.isEmpty })
     }
 
+    @Test(arguments: [AccessibilityText.Selection.denied, .secure])
+    func aRefusedReadNeverBorrowsCopy(_ result: AccessibilityText.Selection) async {
+        let expected: QuickActionFailure =
+            result == .denied
+            ? .needsAccessibility(permission: Permissions.appControlName) : .unreadableApp("Editor")
+        await #expect(throws: expected) {
+            try await QuickActionRunner.selection(from: result, appName: "Editor") {
+                Issue.record("A refused selection cannot be sent to a provider")
+                return "private"
+            }
+        }
+    }
+
+    @Test(arguments: [AccessibilityText.Selection.noFocusedElement, .empty])
+    func anAllowedEditorCanStillProvideTextByCopying(_ result: AccessibilityText.Selection) async throws {
+        let selection = try await QuickActionRunner.selection(from: result, appName: "Editor") {
+            "Browser selection"
+        }
+        #expect(selection == "Browser selection")
+    }
+
     @Test func anUnreadableAppIsNamed() {
         #expect(QuickActionFailure.unreadableApp("Chrome").localizedDescription.contains("Chrome"))
     }
 
-    @Test func thePermissionFailureSaysWhichPermission() {
-        #expect(
-            QuickActionFailure.needsAccessibility.localizedDescription.lowercased().contains("accessibility"))
+    @Test(arguments: ["Accessibility", "Device Control and Data Access", "System & App Protection Override"])
+    func thePermissionFailureSaysWhichPermission(_ name: String) {
+        let failure = QuickActionFailure.needsAccessibility(permission: name)
+        #expect(failure.localizedDescription.contains(name))
     }
 
     @Test func onlyAMissingPermissionOpensSystemSettings() {
-        #expect(Self.failures.filter(\.opensAccessibilitySettings) == [.needsAccessibility])
+        #expect(
+            Self.failures.filter(\.opensAccessibilitySettings) == [
+                .needsAccessibility(permission: "Accessibility")
+            ])
     }
 
     // MARK: - Custom actions

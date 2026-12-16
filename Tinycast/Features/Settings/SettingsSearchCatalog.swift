@@ -107,9 +107,9 @@ enum SettingsSearchCatalog {
 
     static let entries: [SettingsSearchEntry] =
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
-        + appleShortcuts + fallbacks + clipboard + snippets + fileSearch + windowManagement
+        + appleShortcuts + fallbacks + clipboard + permissions + snippets + fileSearch + windowManagement
         + navigation + pomodoro + notes + calendar + emoji + ai + quickActions + brew + dictation + extensions
-        + permissions + backup + about
+        + backup + about
 
     private static let general: [SettingsSearchEntry] = [
         .init(pane: .general, keywords: ["preferences", "settings"]),
@@ -373,6 +373,8 @@ enum SettingsSearchCatalog {
         .init(.dictationOutput, "Insert while recording", keywords: ["live", "streaming", "chunk", "pause"])
     ]
 
+    private static let fullDiskAccessKeywords = ["privacy", "grant", "fda", "Доступ ко всему диску"]
+
     private static let fileSearch: [SettingsSearchEntry] = [
         .init(
             pane: .fileSearch,
@@ -381,8 +383,11 @@ enum SettingsSearchCatalog {
             .fileSearchFileSearch, "Enable File Search",
             keywords: ["index", "disk", "show in launcher", "root search"]),
         .init(
+            .fileSearchFileSearch, "Include file results in the launcher",
+            keywords: ["show", "search", "results", "launcher"]),
+        .init(
             group: .fileSearchFullDiskAccess, "Full Disk Access",
-            keywords: ["permission", "privacy", "grant", "fda"]),
+            keywords: ["permission"] + fullDiskAccessKeywords),
         .init(
             group: .fileSearchIndex, "File index",
             keywords: ["rebuild", "refresh", "reindex", "indexed files"]),
@@ -636,6 +641,9 @@ enum SettingsSearchCatalog {
             pane: .emoji,
             keywords: ["picker", "character", "unicode", "smiley"]),
         .init(
+            .emojiSearch, "Enable Emoji Search",
+            keywords: ["disable", "turn off", "picker", "symbols"]),
+        .init(
             group: .emojiCommands, "Emoji commands",
             keywords: ["shortcut", "hotkey", "launcher", "picker"]),
         .init(
@@ -755,11 +763,12 @@ enum SettingsSearchCatalog {
             pane: .permissions,
             keywords: ["privacy", "tcc", "access", "grant"]),
         .init(
-            .permissionsAccessibility, "Accessibility",
-            keywords: ["paste", "keystrokes", "privacy", "grant"]),
+            .permissionsAccessibility, PrivacySettings.current.appControl,
+            keywords: PrivacySettings.appControlNames.flatMap { [$0.key, $0.resolved()] }
+                + ["paste", "keystrokes", "privacy", "grant"]),
         .init(
             .permissionsFullDiskAccess, "Full Disk Access",
-            keywords: ["files", "folders", "uninstall", "leftovers", "privacy", "grant", "fda"]),
+            keywords: ["files", "folders", "uninstall", "leftovers"] + fullDiskAccessKeywords),
         .init(
             .permissionsCalendars, "Calendars",
             keywords: ["events", "privacy", "grant", "eventkit"]),

@@ -169,7 +169,7 @@ final class CleanKeyboardCoordinator {
 
     private func presentAccessibilityRequired() async {
         let openSettings = await core.reportFailure(
-            title: String(localized: "Tinycast Needs Accessibility Access"),
+            title: Permissions.appControlRequired,
             message: String(localized: "Locking the keyboard blocks key presses while you clean it."),
             symbol: CommandID.cleanKeyboard.sfSymbol,
             recovery: String(localized: "Open Settings"))

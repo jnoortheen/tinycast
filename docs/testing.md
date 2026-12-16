@@ -6,17 +6,22 @@ UI tests.
 
 ## Definition of done
 
-The mechanical bar, in one place so it cannot drift. All four pass before a change is finished.
+Run the applicable checks locally on the final inputs. Fix any docs the change made inaccurate in
+the same commit. Choose manual checks from the sweep below based on the behavior you touched.
 
-| Check                                                               | Command                                                                            |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| The test suite                                                      | `xcodebuild test -scheme Tinycast …` (below)                                       |
-| Lint, `Model/` purity, settings search, translations and migrations | `./Scripts/lint.sh`                                                                |
-| A clean build                                                       | `xcodebuild … -configuration Debug CODE_SIGNING_ALLOWED=NO`, zero **new** warnings |
-| Docs still true                                                     | any doc your change made wrong, fixed in the same commit                           |
+| Change                                    | Local checks                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| App, tests, resources or project settings | [Full suite](#the-test-suite) with **no new Debug warnings** and [lint](#lint)            |
+| Documentation or agent instructions only  | Check changed links, commands and `git diff --check`                                      |
+| Tooling only                              | Exercise the changed tool and its failure paths. Check the app too if its inputs changed. |
 
-There is no CI: every item is on you, run locally. Each is expanded below; the manual sweep at the
-end of this file is the fifth, judged by what you touched.
+For app work, use focused tests during iteration when they help. Run the full suite once when the
+edits settle. The test action builds the Debug app. Lint includes purity, test structure, settings
+search, translations and migrations.
+
+Reuse passing results across follow-ups, commits and PRs when the files and environment each check
+used are unchanged. Include uncommitted files, generated resources, fixtures, dependencies and build
+settings in that comparison. If unsure, rerun the affected check. Report what ran and what was reused.
 
 ## The test suite
 
@@ -24,14 +29,20 @@ The suites run with Apple's own command, on the `Tinycast` scheme, whose test ac
 `TinycastTests` target:
 
 ```sh
-# every suite
 xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platform=macOS,arch=$(uname -m)" \
     -derivedDataPath build/DerivedData -quiet
-
-# one suite, or one test: append to the same command
-    -only-testing:TinycastTests/CalcTests
-    -only-testing:'TinycastTests/CalcTests/tooDeepAnExpressionHasNoResult()'
 ```
+
+For a focused run, append `-only-testing:TinycastTests/CalcTests` or
+`-only-testing:'TinycastTests/CalcTests/tooDeepAnExpressionHasNoResult()'`.
+
+After a successful focused `test` or `build-for-testing`, use the command above with
+`test-without-building` in place of `test` and omit `-only-testing`. This requires unchanged app and test
+inputs, scheme, destination, toolchain, flags and DerivedData. After any build input changes, use
+`test` so Xcode updates the products. A focused pass alone never covers the full suite.
+
+Run one heavy command at a time. Retry a failed test in isolation with `test-without-building` on
+the same products and report both outcomes.
 
 `-quiet` leaves the build's errors and each failed check with its values. Xcode's test navigator
 runs the same target, down to a single test (editor setup:
@@ -47,10 +58,10 @@ A source only a helper compiles, such as `ClipboardTextExtractor`, is listed by 
 A host launched for tests does not start the app: `TinycastLaunch` sees the test session and runs a
 bare `NSApplication`, so no hotkey, menu-bar item, monitor or preference load runs underneath a suite.
 
-Swift Testing runs tests in parallel, within a suite and across suites. That is safe because each test
-roots its scratch state somewhere of its own (see [Isolation](#isolation)). `.serialized` is for a suite
-whose tests share something none of them can own alone, such as the fixed callback port of `MCPOAuthTests`' listener tests, and
-carries a one-line comment naming it.
+The shared `Tinycast` scheme uses one test runner for `TinycastTests`. Keep each test's scratch
+state [isolated](#isolation) so tests can also run safely in parallel. Use `.serialized` only when
+tests in a suite share an exclusive resource, such as the fixed callback port in `MCPOAuthTests`.
+Add a one-line comment naming that resource.
 
 Suites test the **shipped sources**, never a copy. The pure layer's boundary is held by
 `./Scripts/lint.sh`, which fails when a `Model/` file imports AppKit, SwiftUI or Cocoa, and by the
@@ -333,12 +344,14 @@ when touching a pure file:
 
 ## Build and size checks
 
-A clean build is part of the bar; nothing builds the app for you, so this is on you.
+Keep `build/DerivedData` for the normal signed Debug build and tests. Use a separate DerivedData
+directory for experimental flags such as `-vfsoverlay`. Run a separate build only when checking
+a distinct configuration, such as unsigned Debug or Release for a size comparison.
 
 ```sh
 xcodegen generate                 # only after editing project.yml
 xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Debug \
-  CODE_SIGNING_ALLOWED=NO
+  -derivedDataPath build/strings CODE_SIGNING_ALLOWED=NO
 xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
   CODE_SIGNING_ALLOWED=NO
 find ~/Library/Developer/Xcode/DerivedData -name "Tinycast*.app" -maxdepth 6 -print -quit
@@ -515,6 +528,9 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - ⌃X deletes the selected entry and ⌃⇧X clears the history, from the list and from an open ⌘K menu
 - ⌃⇧X asks first, through Tinycast's own dialog; Cancel and Esc both leave every entry in place
 - ↵ pastes into the previous app; ⌥↵ pastes without closing the palette
+- Focus a Tinycast note over a browser text field. Check Paste, Paste as Plain Text, ⌥↵ and
+  Paste Sequentially insert only in the note. Leave the note open, focus the browser field
+  and check that Paste inserts only there. Repeat with Copy as the default and ⌘↵ for Paste.
 - ⌃⌘↵ pastes as plain text: a text entry as typed, a file entry as its path rather than the file
 - Default action ▸ Paste as Plain Text: ↵ pastes plain, ⌃⌘↵ pastes, ⌘↵ still copies; an image
   entry's ↵ still pastes the image and its ⌘K menu has no plain row
@@ -540,6 +556,17 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   the field in front; a fourth says **Nothing left to paste**; a new copy or a minute's pause
   starts over from the newest; the history's order is unchanged afterwards; holding the shortcut
   or double-pressing it fast never pastes one entry twice
+- Block a sequential paste after staging its entry. The next press retries the same entry.
+  A copy made during the delay must survive and must never be pasted by the pending action.
+- On 27.3, allow one editor and exclude another. Check Quick Actions, Quicklinks and snippets
+  in both. A refused read or password field must never send ⌘C. Cancel a pending read and copy
+  something new. Confirm it survives and the next copy reaches history.
+- Revoke access while reading menus or viewing window rows. Check that old rows cannot activate
+  the app. Run a layout with both editors. The excluded one must never launch or gain focus.
+  Enter a Room with both and verify that other windows stay visible.
+- Check Return and ⌥↵ in TextEdit, Chrome and a sandboxed app's Open or Save panel. Verify each
+  shortcut inserts once in the intended field. Check emoji, files and extension text and file
+  pastes. Change focus or quit the target during the delay. No other app should receive a paste.
 - A text, link, image and file row each drag into another app; a click still selects, a double
   click still pastes, and a right click still opens ⌘K
 
@@ -605,11 +632,19 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 
 - The launcher's Uninstall action opens the scan screen; the bundle is first, leftovers sorted by path
 - Rows appear with no loading copy at any point; folder sizes fill in behind them and totals climb
-- Locked rows cannot be checked; filtering by name works
+- Locked rows cannot be checked. Filtering by name still works.
+- Revoke Full Disk Access before confirmation and verify that
+  protected leftovers stay in place. Use disposable fixtures only.
 - Confirming moves items to the Trash and they are **recoverable from it**
 - A running app exits before any files move, including a menu-bar app or one launched during confirmation
 - An app that refuses to quit leaves every item in place after the grace period
-- Full Disk Access appears in both Permissions and File Search, and both open the correct privacy pane
+- Search for Accessibility, Device Control and Data Access, and System & App Protection Override.
+  All three reach the same row. Its title matches System Settings on 26, 27.0–27.2 and 27.3+.
+  Check long titles in compact onboarding. On 27.3, a selected-app grant must never show a green
+  all-app grant. Returning from System Settings updates the row without requesting access.
+- Without Full Disk Access, check **Open Privacy Settings…** in Permissions and File Search.
+  On 27.3 and later, verify the directions are visible without hovering and both buttons open
+  Privacy & Security. Select Full Disk Access manually. Earlier systems open it directly.
 - With Full Disk Access granted, protected leftovers become selectable; administrator-only items stay locked
 - Escaping mid-scan cancels promptly with no spinner left behind
 - Hiding and immediately restoring the screen never strands an in-flight file icon as a placeholder
@@ -619,7 +654,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - A quicklink opens its destination; `{argument}` prompts in order and Backspace steps back
 - `{selection}` with nothing selected opens nothing and shows "Couldn’t get the selected text". With
   a required `{argument}` too, the argument is asked for first
-- In an app Accessibility can't read (a terminal, an Electron app), a `{selection}` quicklink still
+- In an allowed editor that omits AX selection, a `{selection}` quicklink still
   opens with the selected text, the clipboard holds what it held before, and Clipboard History gains
   no entry for the selection. Repeat it ten times to be sure
 - With **Pass selected text as argument** on, select text and press a quicklink's shortcut: its first
@@ -645,8 +680,10 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 ### File Search
 
 - With File Search **off**: Search Files is absent, its shortcut no-ops, and no index folder exists
-- Without Full Disk Access the pane shows **Required** with the hint, the palette says so, and ↵ and the
-  button both open Privacy & Security › Full Disk Access; granting it starts a build with no relaunch
+- Without Full Disk Access the pane shows **Required** and explains how to add Tinycast if it is
+  missing. Both ↵ in the palette and the button open Privacy & Security. Choose Full Disk Access on
+  27.3 and later. Indexing starts as soon as Tinycast detects access. If macOS requires a relaunch,
+  quit and reopen Tinycast and check that indexing starts.
 - The first build shows a rising item count in Settings and the palette, then a final count and date;
   Activity Monitor shows the helper's memory, and Tinycast's own footprint is back at its baseline after
 - Enabling in Settings exposes Search Files immediately; it persists across relaunch and backup import
@@ -670,14 +707,18 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   brings them back
 - A cleared scope list returns nothing and never hangs
 - A missing scope shows the warning triangle without failing the rest of the index
+- Reselect the same scope after a failed scan. Confirm the helper retries it. Cancelling the
+  picker changes nothing. Change roots during a query and verify that old hits and Recent clear.
+- Use two scratch folders. Block one and rebuild. Files from the readable folder still appear.
+  On a test account, revoke and restore Full Disk Access. The blocked files stay out of results.
 - The pattern field takes a click; **Add** and Return add `*.log`, which takes effect after the rebuild
 - **Add Folder…** adds a `~/…` pattern, and that folder's files leave the results after the rebuild
 - Built-in ignore rows carry no remove button; user rows do, and a duplicate or blank is refused
 - Recording a shortcut opens the palette straight into File Search, hidden from the launcher or not
 - Search Files is absent from Settings ▸ Commands, and `Enable Commands` off leaves its shortcut live
 - Export, clear both lists and the shortcut, re-import: all three return, defaults undo not duplicated
-- **Show in launcher** off (the default): a typed filename lists no Files section
-- **Show in launcher** on: three or more characters list up to five files between Results and the
+- **Include file results in the launcher** off (the default): a typed filename lists no Files section
+- **Include file results in the launcher** on: three or more characters list up to five files between Results and the
   fallbacks; two do not. ↵ opens, ⌘↵ reveals, the copy, paste and ⌃X chords act
   on the row, and a row drags out as a copy
 - Choosing the Search Files fallback right after opens on the same results without a pause
@@ -898,7 +939,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   above Favorites and from the compact palette. The chords slide in from the trailing edge and
   vanish at once on release; ⌘, never shows them before Settings opens, even with ⌘ held past the delay.
 - Search for a saved filename, including a short query and accented text: the favorite appears once.
-  Turn Show in launcher off: saved files remain available; disable File Search: they disappear.
+  Turn off launcher file results and verify saved files remain available. Disable File Search and verify they disappear.
   Re-enable it: their order returns.
 - Export and import settings: the mixed order survives. Move or remove a saved file: opening reports
   the failure and Remove from Favorites still works.
@@ -1050,6 +1091,28 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
   restores both without touching settings; every Not Included row shows its reason on hover
 
+### Search visibility and import setup
+
+- Assign a shortcut to Search Emoji & Symbols. Clear its checkbox and verify the command
+  leaves search, the shortcut stays editable and works, and the hidden state is explained.
+- Hover over the first checkbox in Emoji & Symbols and one in Applications. The small **Show in
+  search** tooltip should be centered above the tick, fully visible and gone on mouse exit.
+- **Enable Emoji Search** starts on. Turn it off with the picker open and check that the launcher
+  returns, the compact button disappears and the shortcut stops working. Turn it on again and
+  verify the same shortcut, hidden state, compact slot, pins and appearance return.
+- Repeat with Search Files. Turn off File Search and verify the saved shortcut stops dispatching.
+  Turn it back on and verify that the shortcut returns with the original search visibility.
+- Disable a quicklink and a custom command with their switches. Verify both shortcuts stop.
+- Import a Raycast export in onboarding and in Backup. Check the summary, unsupported bindings,
+  the current owner of any conflicting shortcut, and the absence of unchecked categories.
+- Import the same snippets twice with Snippets off. Cancel Set Up and verify the files exist once
+  and expansion stays off. Accept the confirmation and check keyword expansion with access granted.
+- Restore a Notes-only archive from the launcher. Verify setup is offered if Notes is off and
+  returning to Backup after visiting another pane retains the report until Done.
+- With shortcut monitoring unavailable, restore a double-Command launcher shortcut and a hidden
+  double-Shift Emoji shortcut. Check for one **Modifier-only shortcuts** access request. After
+  granting access, the request disappears and the Emoji row says the shortcut still works.
+
 ### iCloud Sync
 
 Needs a Dev build signed with `Config/Local.xcconfig` ([signing.md](signing.md)). A second macOS user
@@ -1057,6 +1120,10 @@ signed in to the same Apple ID is a second Mac on one machine.
 
 - A self-signed contributor build shows "iCloud Sync needs a signed release build" and nothing crashes
 - Turning sync on asks first, then shows "Setting up…" and settles on "Up to date"; the counts match
+- Join with Snippets disabled and no Notes folder. Verify waiting categories appear and setup
+  is offered. Turn on Notes without opening its editor and verify notes arrive. Cancel Snippets
+  setup and verify the first Mac's switches stay unchanged. After accepting, check both counts.
+- Disconnect a previously synced notes folder and retry. Verify no remote note is deleted.
 - On the second Mac: notes, snippets, quicklinks, a hotkey, an alias, a favorite and an appearance
   change arrive; no note is rewritten or renamed when both Macs already held it
 - Edit the same note on both while offline: the later edit wins; an open note with unsaved typing
