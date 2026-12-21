@@ -48,6 +48,11 @@ struct DialogView: View {
 
                 switch request.accessory {
                 case .volume(let volume): VolumeSlider(state: volume)
+                case .applications(let choice):
+                    DialogOptionList(
+                        options: choice.names, choice: choice.selection, defaultIndex: choice.defaultIndex,
+                        isFocused: true, onPick: { choice.selection = $0 },
+                        onSubmit: { onChoose(request.defaultIndex) })
                 case .snippetArguments(let arguments):
                     SnippetArgumentFields(
                         state: arguments, onSubmit: { onChoose(request.defaultIndex) })
@@ -99,7 +104,7 @@ struct DialogView: View {
             DialogButton(
                 action: request.actions[index],
                 isDefault: index == request.defaultIndex,
-                keyCaps: keyCaps(for: index),
+                shortcut: shortcut(for: index),
                 singleLine: singleLine,
                 onActivate: { onChoose(index) }
             )
@@ -118,16 +123,15 @@ struct DialogView: View {
     }
 
     /// Only the keys the panel handles are advertised, so a tooltip can't drift.
-    private func keyCaps(for index: Int) -> [String] {
+    private func shortcut(for index: Int) -> String {
         if index == request.defaultIndex {
-            return request.accessory?.acceptsLineBreaks == true ? ["⌘", "↵"] : ["↵"]
+            return request.accessory?.acceptsLineBreaks == true ? "⌘↵" : "↵"
         }
-        if index == request.cancelIndex { return ["esc"] }
-        return []
+        return index == request.cancelIndex ? "esc" : ""
     }
 }
 
-private struct DialogSymbol: View {
+struct DialogSymbol: View {
     @Environment(\.metrics) private var metrics
     let name: String
     let tone: DialogTone
@@ -153,7 +157,7 @@ private struct DialogSymbol: View {
 private struct DialogButton: View {
     let action: DialogAction
     let isDefault: Bool
-    let keyCaps: [String]
+    let shortcut: String
     var singleLine = false
     let onActivate: () -> Void
 
@@ -164,7 +168,7 @@ private struct DialogButton: View {
                 .multilineTextAlignment(.center)
         }
         .buttonStyle(.modalAction(role))
-        .tooltip(keyCaps: keyCaps)
+        .help(shortcut)
     }
 
     private var role: ModalActionButtonStyle.Role {
@@ -174,5 +178,96 @@ private struct DialogButton: View {
         case .destructive: .destructive
         case .cancel: .cancel
         }
+    }
+}
+
+struct DialogOptionList: View {
+    @Environment(\.metrics) private var metrics
+    let options: [String]
+    let choice: Int
+    var defaultIndex: Int?
+    let isFocused: Bool
+    let onPick: (Int) -> Void
+    let onSubmit: () -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: metrics.spacing.xxs) {
+                    ForEach(options.indices, id: \.self) { option in
+                        DialogOptionRow(
+                            title: options[option], isChosen: option == choice,
+                            isDefault: option == defaultIndex, isFocused: isFocused,
+                            onPick: { onPick(option) },
+                            onSubmit: onSubmit
+                        )
+                        .id(option)
+                    }
+                }
+            }
+            .scrollIndicators(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: height)
+            .onChange(of: choice) { proxy.scrollTo(choice) }
+        }
+    }
+
+    private var height: CGFloat {
+        let rows = min(CGFloat(options.count), Theme.Size.menuVisibleRows)
+        let pitch = metrics.size.dialogButtonHeight + metrics.spacing.xxs
+        return (rows * pitch - metrics.spacing.xxs).rounded()
+    }
+}
+
+private struct DialogOptionRow: View {
+    @Environment(\.metrics) private var metrics
+    let title: String
+    let isChosen: Bool
+    let isDefault: Bool
+    let isFocused: Bool
+    let onPick: () -> Void
+    let onSubmit: () -> Void
+    @State private var hovered = false
+
+    private var fill: Color {
+        if isChosen, isFocused { return Theme.Colors.selection }
+        if hovered { return Theme.Colors.rowHover }
+        return .clear
+    }
+
+    var body: some View {
+        Button(action: onPick) {
+            HStack(spacing: metrics.spacing.md) {
+                Text(title)
+                    .font(metrics.typography.rowTitle)
+                    .foregroundStyle(Theme.Colors.textPrimary)
+                    .lineLimit(1)
+                Spacer(minLength: metrics.spacing.sm)
+                if isDefault {
+                    Text("Default")
+                        .font(metrics.typography.rowTrailing)
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                        .fixedSize()
+                }
+                if isChosen {
+                    SymbolImage(name: "checkmark", size: metrics.scaled(Theme.Typography.menuSymbolSize))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                }
+            }
+            .padding(.horizontal, metrics.spacing.lg)
+            .frame(height: metrics.size.dialogButtonHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .background(
+                RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous).fill(fill))
+        }
+        .buttonStyle(.plain)
+        // Alongside the button, so the first click still picks without waiting out a double.
+        .simultaneousGesture(TapGesture(count: 2).onEnded(onSubmit))
+        .onHover { hovered = $0 }
+        .accessibilityLabel(title)
+        .accessibilityValue(isDefault ? String(localized: "Default") : "")
+        .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
     }
 }

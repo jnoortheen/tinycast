@@ -5,8 +5,8 @@ import { Link } from "./ui/link";
 import { ThemeToggle } from "./ui/theme-toggle";
 
 const links = [
-  { label: "Docs", href: "/docs" },
-  { label: "Changelog", href: "/changelog" },
+  { label: "Docs", href: site.docs },
+  { label: "Changelog", href: site.changelog },
   { label: "GitHub", href: site.repo },
   { label: "Discord", href: site.community.discord },
   { label: "Support", href: site.support },
@@ -21,7 +21,7 @@ export async function Footer() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5 sm:px-10">
         <nav
           aria-label="Footer"
-          className="flex w-full items-center justify-between gap-x-5 sm:order-2 sm:ml-auto sm:w-auto"
+          className="flex w-full items-center justify-between sm:order-2 sm:ml-auto sm:w-auto sm:gap-x-5"
         >
           {links.map((link) => (
             <Link

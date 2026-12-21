@@ -16,6 +16,8 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case iconStyle = "appearance.iconStyle"
     case interfaceSize = "appearance.interfaceSize"
     case compactMode = "appearance.compactMode"
+    case widgetLayout = "appearance.widgets"
+    case widgetFlight = "appearance.widgetFlight"
     case compactBarCommands = "appearance.compactBarCommands"
     case openOnCursorScreen = "appearance.followCursorAcrossDisplays"
     case paletteDraggable = "appearance.dragToReposition"
@@ -149,7 +151,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case calendarCommands = "calendar.commands"
     case brewEnabled = "brew.enabled"
     case brewCommands = "brew.commands"
-    case extensionsShowInLauncher = "extensions.showInLauncher"
 
     var section: String { String(rawValue.prefix { $0 != "." }) }
 

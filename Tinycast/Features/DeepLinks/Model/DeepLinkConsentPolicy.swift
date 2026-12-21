@@ -35,8 +35,8 @@ enum DeepLinkConsentPolicy {
         case .togglePalette, .settingsPane:
             false
         case .dictation, .app, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .customWindowSize, .quicklink, .quickAction, .appleShortcut, .snippet,
-            .extensionCommand:
+            .windowRoom, .customWindowSize, .quicklink, .quickAction, .appleShortcut,
+            .extensionCommand, .snippet:
             true
         }
     }
@@ -56,8 +56,8 @@ enum DeepLinkConsentPolicy {
             .searchQuicklinks, .importQuicklinks, .exportQuicklinks, .searchSnippets, .createSnippet,
             .exportSettings, .importSettings, .importFromRaycast, .checkForUpdates, .brewSearch,
             .brewInstalled, .brewOutdated, .processMonitor, .cleanKeyboard, .pomodoro,
-            .togglePomodoro,
-            .skipPomodoroPhase, .resetPomodoro, .settings, .about, .support:
+            .togglePomodoro, .skipPomodoroPhase, .resetPomodoro, .settings, .about,
+            .manageWidgets, .support:
             false
         }
     }

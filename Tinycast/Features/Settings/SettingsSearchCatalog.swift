@@ -107,8 +107,10 @@ enum SettingsSearchCatalog {
 
     static let entries: [SettingsSearchEntry] =
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
-        + appleShortcuts + fallbacks + clipboard + permissions + snippets + fileSearch + windowManagement
-        + navigation + pomodoro + notes + calendar + emoji + ai + quickActions + brew + dictation + extensions
+        + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
+        + windowManagement
+        + navigation + pomodoro + notes + calendar + emoji + ai + quickActions + brew + dictation
+        + extensions
         + backup + about
 
     private static let general: [SettingsSearchEntry] = [
@@ -280,6 +282,15 @@ enum SettingsSearchCatalog {
             keywords: ["alias", "hotkey", "hide"])
     ]
 
+    private static let widgets: [SettingsSearchEntry] = [
+        .init(
+            pane: .widgets,
+            keywords: [
+                "weather", "clocks", "agenda", "memory", "network", "cpu", "now playing",
+                "flight number", LauncherWidget.flightTracker.title, "flight tracker"
+            ])
+    ]
+
     private static let fallbacks: [SettingsSearchEntry] = [
         .init(
             pane: .fallbacks,
@@ -334,6 +345,21 @@ enum SettingsSearchCatalog {
         .init(
             group: .aiCommands, "AI commands",
             keywords: ["shortcut", "launcher", "chat"])
+    ]
+
+    private static let extensions: [SettingsSearchEntry] =
+        [
+            .init(pane: .extensions, keywords: ["plugins", "add-ons", "store"])
+        ] + ExtensionsSettingsView.searchRows
+
+    static let extensionRows: [SettingsSearchEntry] = [
+        .init(.extensionsExtensions, "Enable Extensions", keywords: ["plugins", "add-ons"]),
+        .init(
+            group: .extensionsInstalled, "Installed extensions",
+            keywords: ["preferences", "permissions", "uninstall", "menu bar", "background", "update"]),
+        .init(
+            group: .extensionsCommands, "Aliases and shortcuts",
+            keywords: ["alias", "hotkey", "hide"])
     ]
 
     private static let quickActions: [SettingsSearchEntry] = [
@@ -708,38 +734,6 @@ enum SettingsSearchCatalog {
             keywords: ["accounts", "sources", "choose", "icloud", "google"])
     ]
 
-    private static let extensions: [SettingsSearchEntry] = [
-        .init(
-            pane: .extensions,
-            keywords: ["raycast", "plugins", "store", "javascript"]),
-        .init(
-            .extensionsExtensions, "Enable extensions",
-            keywords: ["raycast", "third party", "javascript"]),
-        .init(
-            .extensionsInstall, "Search extensions",
-            keywords: ["store", "browse", "install"]),
-        .init(
-            .extensionsInstall, "Install from GitHub",
-            keywords: ["source", "build", "repository", "package manager", "pnpm", "npm", "yarn", "bun"]),
-        .init(
-            .extensionsInstall, "Import from Raycast",
-            keywords: ["migrate", "existing"]),
-        .init(
-            .extensionsInstall, "Add from folder",
-            keywords: ["local", "develop", "sideload"]),
-        .init(
-            group: .extensionsInstalled, "Installed extensions",
-            keywords: [
-                "library", "uninstall", "update", "preferences", "appearance", "alias", "shortcut"
-            ]),
-        .init(
-            group: .extensionsCompatibility, "Compatibility",
-            keywords: ["supported", "unsupported", "raycast api"]),
-        .init(
-            .extensionsStorage, "Leftover files",
-            keywords: ["clean up", "disk", "reclaim", "cache"])
-    ]
-
     private static let brew: [SettingsSearchEntry] = [
         .init(
             pane: .brew,
@@ -757,7 +751,6 @@ enum SettingsSearchCatalog {
             group: .brewCommands, "Brew commands",
             keywords: ["search", "installed", "outdated", "update", "upgrade", "cleanup", "shortcut"])
     ]
-
     private static let permissions: [SettingsSearchEntry] = [
         .init(
             pane: .permissions,
@@ -786,7 +779,7 @@ enum SettingsSearchCatalog {
         .init(
             group: .iCloudSyncContent, "Synced Content",
             keywords: [
-                "notes", "snippets", "quicklinks", "chats", "extensions", "presets", "clipboard", "images"
+                "notes", "snippets", "quicklinks", "chats", "presets", "clipboard", "images"
             ]),
         .init(group: .iCloudSyncGeneral, "Synced Settings", keywords: ["appearance", "login", "menu bar"]),
         .init(group: .iCloudSyncNotSynced, "Not Synced", keywords: ["copied files", "passwords", "excluded"]),
@@ -803,7 +796,7 @@ enum SettingsSearchCatalog {
             keywords: ["save", "tinycast file", "archive"]),
         .init(
             group: .backupNotIncluded, "Not Included",
-            keywords: ["excluded", "extensions", "chats", "passwords", "api keys"]),
+            keywords: ["excluded", "chats", "passwords", "api keys"]),
         .init(
             .backupImport, "Backup File",
             keywords: ["restore", "choose", "tinycast file"]),

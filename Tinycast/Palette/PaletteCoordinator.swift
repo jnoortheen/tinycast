@@ -53,8 +53,8 @@ final class PaletteCoordinator {
         return FrontmostApp.current.map(InjectionTarget.external)
     }
 
-    func dismissForPaste() -> InjectionTarget? {
-        let target = pasteTarget
+    func dismissForPaste(to destination: InjectionTarget? = nil) -> InjectionTarget? {
+        let target = destination ?? pasteTarget
         if isVisible { hidePalette(restoreFocus: target?.ownEditor != nil) }
         return target
     }
@@ -92,14 +92,14 @@ final class PaletteCoordinator {
         }
     }
 
-    /// Shows the palette, honoring Pop to Root Search. See docs/features/palette.md#state-flow.
+    /// Shows the palette, honoring Pop to Root Search. See docs/features/palette.md#screens.
     func showPalette(
         mode: PaletteMode, restoreAnyMode: Bool = false, seeding query: String? = nil
     ) {
         let preserved = windowController.consumePreservedState()
         let restoring = preserved && (restoreAnyMode || palette.mode == mode)
         // Resetting a screen the pop to root already reset would only re-render the whole palette.
-        let alreadyFresh = windowController.isPoppedToRoot && palette.mode == mode
+        let alreadyFresh = palette.isPoppedToRoot && palette.mode == mode
         // A carried query always opens the screen fresh: restoring the previous one would drop it.
         if query != nil || !(restoring || alreadyFresh) {
             navigate(to: mode)
@@ -121,12 +121,17 @@ final class PaletteCoordinator {
     }
 
     /// Root search onto `entry` alone, for a command whose shortcut lacks values.
-    func showArguments(of entry: AppEntry, values: [String: String]) {
+    func showArguments(of entry: AppEntry, values: [String: String], launchContext: String? = nil) {
         showPalette(mode: .launcher, seeding: entry.name)
         // After the show: `prepare` runs inside it and would clear everything set beforehand.
         palette.argumentEntryID = entry.id
-        for (field, value) in values {
-            palette.commandArguments[PaletteState.argumentKey(entry.id, field)] = value
+        if entry.kind == .extensionCommand {
+            palette.extensionArgumentDraft = .init(
+                entryID: entry.id, values: values, launchContext: launchContext)
+        } else {
+            for (field, value) in values {
+                palette.commandArguments[PaletteState.argumentKey(entry.id, field)] = value
+            }
         }
         palette.pendingArgumentEntryID = entry.id
     }

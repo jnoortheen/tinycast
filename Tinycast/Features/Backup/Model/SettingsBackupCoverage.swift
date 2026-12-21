@@ -23,6 +23,7 @@ enum SettingsBackupCoverage {
         "calcNumberStyle": .calcNumberStyle,
         "interfaceSize": .interfaceSize,
         "compactMode": .compactMode,
+        "widgetLayout": .widgetLayout,
         "compactBarCommands": .compactBarCommands,
         "searchScopes": .searchScopes,
         "launcherShowsSuggestions": .launcherShowsSuggestions,
@@ -83,7 +84,6 @@ enum SettingsBackupCoverage {
         "quicklinkConfirmsBeforeDelete": .quicklinkConfirmsBeforeDelete,
         "appleShortcutsEnabled": .appleShortcutsEnabled,
         "brewEnabled": .brewEnabled,
-        "extensionsShowInLauncher": .extensionsShowInLauncher,
         "calendarShowInLauncher": .calendarShowInLauncher,
         "calendarLauncherLimit": .calendarLauncherLimit,
         "calendarSpan": .calendarSpan,
@@ -104,7 +104,17 @@ enum SettingsBackupCoverage {
     ]
 
     /// Keys kept out of a backup on purpose, each with the reason it has to stay out.
-    static let deliberatelyExcluded: [String: String] = [
+    static var deliberatelyExcluded: [String: String] {
+        #if DEBUG
+            let reason = "Runs extensions without a signature check, so an import must not turn it on."
+            return shippedExclusions.merging([AppSettingsKey.extensionDeveloperMode.rawValue: reason]) { $1 }
+        #else
+            return shippedExclusions
+        #endif
+    }
+
+    private static let shippedExclusions: [String: String] = [
+        AppSettingsKey.extensionsEnabled.rawValue: "Running extensions requires local consent.",
         AppSettingsKey.dictationEnabled.rawValue:
             "Microphone capture is an opt-in capability on this Mac; a backup must not enable it.",
         AppSettingsKey.dictationMode.rawValue: "Dictation preferences stay local until backup supports them.",
@@ -126,15 +136,8 @@ enum SettingsBackupCoverage {
             "Background OCR is an opt-in processing choice on this Mac; a backup must not enable it.",
         AppSettingsKey.snippetsEnabled.rawValue:
             "Doubles as keyword-expansion consent; an import must not enable keystroke listening.",
-        AppSettingsKey.extensionPackageManager.rawValue:
-            "Names a tool on this Mac; the machine a backup lands on may not have it.",
-        AppSettingsKey.extensionCustomSearchPaths.rawValue:
-            "Machine-local toolchain paths; the Mac a backup lands on may not have them, or may have "
-            + "something else there.",
         AppSettingsKey.brewCustomPath.rawValue:
             "Names a brew binary on this Mac; another Mac may use a different prefix.",
-        AppSettingsKey.extensionsEnabled.rawValue:
-            "Doubles as consent to run third-party JavaScript; an import must not switch it on.",
         AppSettingsKey.allowedDeepLinks.rawValue:
             "Each entry lets a web page or app run a command unasked; an import must not grant that.",
         AppSettingsKey.palettePosition.rawValue:
@@ -222,6 +225,8 @@ enum SettingsBackupCoverage {
             "Follows the language the person at this Mac reads, not the one who wrote the backup.",
         AppSettingsKey.snippetsFolder.rawValue:
             "Names a folder on this Mac; the one a backup lands on may not have it.",
+        AppSettingsKey.weatherPlace.rawValue: "A city sent to the weather service is chosen locally.",
+        AppSettingsKey.widgetFlight.rawValue: "The flight number is chosen on each Mac.",
         AppSettingsKey.notesFolder.rawValue:
             "Names a folder on this Mac; the one a backup lands on may not have it.",
         AppSettingsKey.settingsFileEnabled.rawValue:

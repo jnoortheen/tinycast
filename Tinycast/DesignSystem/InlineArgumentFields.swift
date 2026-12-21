@@ -8,6 +8,28 @@ struct InlineArgument: Equatable {
     var options: [String] = []
     /// Never marked as owed: leaving it empty is an answer.
     var isOptional = false
+    var isSecure = false
+    var prompt: String?
+    var help: String?
+
+    func optionsMenu(value: Binding<String>, allowsClear: Bool = false) -> PopoverMenuContent? {
+        guard !options.isEmpty else { return nil }
+        var items = options.map { option in
+            PopoverMenuItem(title: option, icon: .blank, isCurrent: value.wrappedValue == option) {
+                value.wrappedValue = option
+            }
+        }
+        if allowsClear {
+            items.insert(
+                PopoverMenuItem(
+                    title: String(localized: "None"),
+                    icon: .blank, isCurrent: value.wrappedValue.isEmpty
+                ) {
+                    value.wrappedValue = ""
+                }, at: 0)
+        }
+        return PopoverMenuContent(header: title, items: items)
+    }
 }
 
 struct InlineArgumentFields: View {
@@ -15,8 +37,7 @@ struct InlineArgumentFields: View {
     let arguments: [InlineArgument]
     /// The row's glyph, anchoring the strip to it; nil where that row is already listed.
     let symbol: String?
-    let tint: IconTint
-    /// Binding factory keyed by argument id — the values live in `PaletteState.commandArguments`.
+    let tint: IconTint?
     let value: (String) -> Binding<String>
     @FocusState.Binding var focused: String?
     /// A field with options is chosen, not typed, so it hands the palette its menu instead.
@@ -27,9 +48,11 @@ struct InlineArgumentFields: View {
 
     var body: some View {
         HStack(spacing: metrics.spacing.xs) {
-            if let symbol {
+            if let symbol, let tint {
                 IconTile(symbol: symbol, tint: tint, extent: IconCache.appIconBody)
                     .frame(width: Self.height(metrics), height: Self.height(metrics))
+            } else if let symbol {
+                ResultRowSymbol(name: symbol)
             }
             ForEach(arguments, id: \.id) { argument in
                 let isOwed = !argument.isOptional && visited.contains(argument.id)
@@ -43,7 +66,7 @@ struct InlineArgumentFields: View {
                     ArgumentChoiceField(
                         argument: argument, text: value(argument.id),
                         isFocused: focused == argument.id, isOwed: isOwed,
-                        onOpen: { openOptions(argument.id) }
+                        onOpen: { openOptions(argument.id) }, onSubmit: onSubmit
                     )
                     .focused($focused, equals: argument.id)
                 }
@@ -57,7 +80,7 @@ struct InlineArgumentFields: View {
         }
     }
 
-    static func height(_ metrics: InterfaceMetrics) -> CGFloat { metrics.scaled(26) }
+    static func height(_ metrics: InterfaceMetrics) -> CGFloat { metrics.size.resultRowIcon }
 
     /// The header shrinks the search field to exactly the room left over.
     static func totalWidth(
@@ -101,7 +124,8 @@ private struct ArgumentFieldChrome: ViewModifier {
 
     private var help: String {
         if isOwed { return String(localized: "\(argument.title) — required") }
-        return argument.isOptional ? String(localized: "\(argument.title) — optional") : argument.title
+        return argument.help
+            ?? (argument.isOptional ? String(localized: "\(argument.title) — optional") : argument.title)
     }
 
     private var fill: Color {
@@ -129,18 +153,27 @@ private struct ArgumentField: View {
     @State private var hovered = false
 
     var body: some View {
-        TextField(
-            "", text: $text,
-            prompt: Text(argument.title).foregroundStyle(Theme.Colors.textTertiary)
-        )
-        .textFieldStyle(.plain)
-        .font(metrics.typography.rowTrailing)
-        .tint(Theme.Colors.textPrimary)
-        .onSubmit(onSubmit)
-        .modifier(
-            ArgumentFieldChrome(
-                argument: argument, isFocused: isFocused, isOwed: isOwed && text.isEmpty,
-                hovered: $hovered))
+        field
+            .accessibilityLabel(Text(verbatim: argument.title))
+            .textFieldStyle(.plain)
+            .font(metrics.typography.rowTrailing)
+            .tint(Theme.Colors.textPrimary)
+            .clipped()
+            .pointerStyle(.horizontalText)
+            .onSubmit(onSubmit)
+            .modifier(
+                ArgumentFieldChrome(
+                    argument: argument, isFocused: isFocused, isOwed: isOwed && text.isEmpty,
+                    hovered: $hovered))
+    }
+    @ViewBuilder
+    private var field: some View {
+        let prompt = Text(argument.prompt ?? argument.title).foregroundStyle(Theme.Colors.textTertiary)
+        if argument.isSecure {
+            SecureField(text: $text, prompt: prompt) { Text(argument.title) }
+        } else {
+            TextField(text: $text, prompt: prompt) { Text(argument.title) }
+        }
     }
 }
 
@@ -152,6 +185,7 @@ private struct ArgumentChoiceField: View {
     let isFocused: Bool
     let isOwed: Bool
     let onOpen: () -> Void
+    let onSubmit: () -> Void
     @State private var hovered = false
 
     var body: some View {
@@ -177,14 +211,18 @@ private struct ArgumentChoiceField: View {
         // The chrome draws the focused edge, so AppKit's blue ring would be a second one.
         .focusEffectDisabled()
         .onTapGesture(perform: onOpen)
-        .onKeyPress(keys: [.return, KeyEquivalent("\u{3}")]) { _ in
-            onOpen()
+        .onKeyPress(keys: [.return, .space, KeyEquivalent("\u{3}")], phases: .down) { press in
+            if press.key == .space || text.isEmpty {
+                onOpen()
+            } else {
+                onSubmit()
+            }
             return .handled
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(argument.title))
         .accessibilityValue(Text(text.isEmpty ? String(localized: "No value") : text))
-        .accessibilityHint(Text("Opens a list of choices"))
+        .accessibilityHint(argument.help.map(Text.init(verbatim:)) ?? Text("Opens a list of choices"))
         .accessibilityAddTraits(.isButton)
     }
 }

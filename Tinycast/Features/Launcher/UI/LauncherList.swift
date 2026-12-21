@@ -1,3 +1,5 @@
+import CalculatorEngine
+import FileIndexing
 import SwiftUI
 
 struct LauncherList: View {
@@ -12,7 +14,9 @@ struct LauncherList: View {
     let matchCount: Int
     /// Changes only when the list should scroll, so mouse selection never yanks it.
     let scroll: ScrollIntent
-    /// The card at flat index 0, when one leads. At most one ever does.
+    let widgetSlots: [WidgetLayout.Slot]
+    let selectedWidget: LauncherWidget?
+    let onWidgetActions: (LauncherWidget) -> Void
     var card: LeadCard?
     var cardSelected = false
     var onActivateCard: () -> Void = {}
@@ -88,6 +92,7 @@ struct LauncherList: View {
     }
 
     private var firstRowSelected: Bool {
+        if selectedWidget != nil { return true }
         if card != nil { return cardSelected }
         return selectedRowID != nil && selectedRowID == (favorites.first?.id ?? results.first?.id)
     }
@@ -156,12 +161,21 @@ struct LauncherList: View {
     var body: some View {
         let rows = rows
         return Group {
-            if results.isEmpty && favorites.isEmpty && card == nil && files == nil && fallbacks == nil {
+            if widgetSlots.isEmpty && results.isEmpty && favorites.isEmpty && card == nil && files == nil
+                && fallbacks == nil
+            {
                 EmptyResults(text: String(localized: "No apps found"))
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 0) {
+                            if !widgetSlots.isEmpty {
+                                WidgetRow(
+                                    slots: widgetSlots, selected: selectedWidget, onActions: onWidgetActions
+                                )
+                                .padding(.bottom, metrics.spacing.xs)
+                                .selectionFrame(selectedWidget != nil)
+                            }
                             ForEach(rows) { row in
                                 switch row {
                                 case .header(let title):
@@ -353,10 +367,6 @@ private struct AppRow: View {
                 }
             }
             Spacer()
-            if let refresh = app.backgroundRefresh {
-                ExtensionRefreshIndicator(state: refresh)
-                    .font(metrics.typography.rowTrailing)
-            }
             SlotChordReveal(slot: slot) {
                 if app.kind == .meeting {
                     MeetingEntryContent(entryID: app.id) { MeetingTiming(meeting: $0, now: $1) }

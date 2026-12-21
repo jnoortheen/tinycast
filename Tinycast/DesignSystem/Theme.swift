@@ -60,7 +60,6 @@ enum Theme {
         static let roomCard: CGFloat = 16
         static let keyCap: CGFloat = 6
         static let recorderKeyCap: CGFloat = 4
-        static let tooltip: CGFloat = 8
     }
 
     enum Blur {
@@ -70,6 +69,9 @@ enum Theme {
 
     enum Size {
         static let panelWidth: CGFloat = 750
+        static let extensionPreviewPaneMinimumWidth: CGFloat = 300
+        static let extensionMarkdownImageHeight: CGFloat = 160
+        static let extensionFormMinimumColumnWidth: CGFloat = 150
         static let panelHeight: CGFloat = 475
         /// Opening size on a first run and the floor: below it the title bar's own parts collide.
         static let noteWindow = CGSize(width: 440, height: 180)
@@ -155,6 +157,8 @@ enum Theme {
         static let clipboardListWidth: CGFloat = 290
         /// Symmetric clearance between the emoji grid and both panel edges.
         static let emojiGridInset: CGFloat = 16
+        /// An extension's one- and two-column grids would otherwise draw cells taller than the panel.
+        static let extensionGridCellMaxHeight: CGFloat = 120
         static let emojiCell: CGFloat = 56
         static let menuWidth: CGFloat = 276
         static let formMenuMinimumWidth: CGFloat = 200
@@ -205,6 +209,7 @@ enum Theme {
         static let settingsDetailMinimum: CGFloat = 420
         static let settingsRowIcon: CGFloat = 20
         static let settingsRowButton: CGFloat = 24
+        static let developerLogHeight: CGFloat = 160
         /// Inside its tinted tile, whose inset brings it to the row icon's size.
         static let settingsSidebarGlyph: CGFloat = 14
         /// AI Chat's opening size; the user owns it from there, autosaved.
@@ -320,6 +325,7 @@ enum Theme {
     enum Duration {
         /// How long each HUD stays up; a sentence needs longer than a level does.
         static let messageHUD: TimeInterval = 2.4
+        static let messageHUDAction: TimeInterval = 6
         static let volumeHUD: TimeInterval = 1.6
         /// How a borderless surface arrives and leaves; the exit is shorter, so it feels quick.
         static let enter: TimeInterval = 0.18
@@ -327,10 +333,8 @@ enum Theme {
         /// A dialog moves with its launcher dimming; its fade-in is a shorter sub-beat.
         static let dialogEnter: TimeInterval = 0.12
         static let dialogExit: TimeInterval = 0.10
-        /// Fade-in/out for a hover `Tooltip`, after a wait only a deliberate hover outlasts.
-        static let tooltip: TimeInterval = 0.15
+        static let contextCard: TimeInterval = 0.15
         static let dropGuide: TimeInterval = 0.24
-        static let tooltipDelay: TimeInterval = 0.4
         static let hover: TimeInterval = 0.12
         static let menuChevron: TimeInterval = 0.34
         static let copyFeedback: TimeInterval = 1.2
@@ -383,9 +387,7 @@ enum Theme {
     }
 
     enum Typography {
-        /// One size, two frameworks: `TextTrailingDragHandle` measures what the field renders.
         static let searchFieldSize: CGFloat = 20
-        static let searchField = Font.system(size: searchFieldSize, weight: .regular)
         /// `NSFont` is not `Sendable`, hence the isolation; every reader is a view anyway.
         @MainActor static let searchFieldNSFont = NSFont.systemFont(
             ofSize: searchFieldSize, weight: .regular)
@@ -413,7 +415,6 @@ enum Theme {
         /// A dropdown control's trailing chevron, deliberately smaller than the label it follows.
         static let disclosure = Font.caption.weight(.semibold)
         static let menuRow = Font.body
-        static let menuShortcut = Font.callout
         static let menuIcon = Font.body
         static let menuSymbolSize: CGFloat = 14
         static let menuSymbolWeight = Font.Weight.medium
@@ -622,7 +623,7 @@ enum Theme {
         /// Black on the solid mark in both appearances, as a highlighter's ink stays readable.
         static let findCurrentInk = adaptive(
             dark: .srgbInk(0, alpha: 1), light: .srgbInk(0, alpha: 1))
-        static let tooltipShadow = adaptive(
+        static let contextCardShadow = adaptive(
             dark: .srgbInk(0, alpha: 0.18), light: .srgbInk(0, alpha: 0.18))
 
         /// Selection fill, shared by every list so they look identical.

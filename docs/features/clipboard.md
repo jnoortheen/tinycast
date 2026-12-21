@@ -197,7 +197,7 @@ wakes that wait), and an empty queue exits rather than polling.
 Turning either switch off cancels the run in flight; the indexer is kept and reschedules itself once
 that run winds down, which is why `applyClipboardTextSearch` can be called again at any time.
 
-Recognition runs in a bundled `ClipboardTextHelper`, one item at a time, and Vision's and PDFKit's
+The executable in `Helpers/ClipboardTextHelper/` recognizes one item at a time. Its Vision and PDFKit
 state leaves with it. The parent accepts at most 32 KB from the helper's output pipe, propagates
 cancellation, and terminates and reaps a helper that runs past 60 seconds. `ClipboardTextWorker`
 does its blocking read and wait on its own `DispatchQueue`, never the cooperative pool. No helper
@@ -341,8 +341,10 @@ with a card the way the calculator does.
 `ColorValue` (`Model/`, Foundation-only) is that parser. It takes the CSS spellings people copy
 (the four hex lengths, plus `rgb()`/`hsl()`/`oklch()` and their alpha forms in both the comma
 and CSS4 space-and-slash syntax) and stores **sRGB components**, so every notation derives from
-one source rather than a second parser that can drift from it. An extension's tints and grid
-swatches read the same parser, which is how a colour picker's `oklch()` swatch draws as its colour.
+one source rather than a second parser that can drift from it.
+
+Only six-digit hex colours can omit `#`, including all-numeric values like `123456`.
+Clipboard History shows the same swatch for `FF5733` and `#FF5733` and pastes the original text.
 
 **A colour is rejected rather than approximated**, because a wrong swatch filed under Colors Only
 is worse than none. An HSL channel must carry its `%`, or `hsl(120, 100, 50)` clamps to white.
@@ -382,8 +384,8 @@ narrow by design: anything past 64 UTF-8 bytes is not a colour, and no named col
 recognised, since a bare English word is prose far more often than CSS; and **a colour is never
 named**: `#D6D6D6` is a swatch and its digits, never _Silver_. `NSColorList` naming was built,
 measured and removed; it knew only the 59 names macOS ships, so most colours read as nothing, and
-CSS's own (`gainsboro`) are in no catalog at all. The card runs **after** the calculator, which
-costs nothing: no colour notation is also an expression.
+CSS's own (`gainsboro`) are in no catalog at all. If a bare hex value also yields a calculator
+result, the launcher shows the calculator result. Prefix the value with `#` to show the colour.
 
 `ColorCard` is built from the calculator card's own parts (`LeadCardColumn` and
 `.leadCard(selected:)`), so a lead card can't change height or hover with its kind. Its swatch is

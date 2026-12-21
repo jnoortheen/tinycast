@@ -58,6 +58,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case togglePomodoro = "command:toggle-pomodoro"
     case skipPomodoroPhase = "command:skip-pomodoro-phase"
     case resetPomodoro = "command:reset-pomodoro"
+    case manageWidgets = "command:manage-widgets"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -147,6 +148,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .togglePomodoro: return "Start / Pause Pomodoro"
         case .skipPomodoroPhase: return "Skip Pomodoro Phase"
         case .resetPomodoro: return "Reset Pomodoro"
+        case .manageWidgets: return "Manage Widgets"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -209,6 +211,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .togglePomodoro: return "playpause.fill"
         case .skipPomodoroPhase: return "forward.end.fill"
         case .resetPomodoro: return "arrow.counterclockwise"
+        case .manageWidgets: return SettingsTab.widgets.systemImage
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -218,6 +221,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
 
     var tint: IconTint {
         switch self {
+        case .manageWidgets: return SettingsTab.widgets.tint
         case .quickAI, .aiChat: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo

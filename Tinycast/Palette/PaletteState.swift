@@ -1,3 +1,4 @@
+import FileIndexing
 import Foundation
 
 /// A screen to return to, held with enough state that going back looks like never having left.
@@ -5,21 +6,45 @@ struct PaletteFrame: Equatable {
     let mode: PaletteMode
     let query: String
     let selection: Int
+    var launcherRowID: String?
 }
 
 @MainActor
 @Observable
 final class PaletteState {
-    var mode: PaletteMode = .launcher { didSet { restoredSelection = nil } }
+    struct ExtensionArgumentDraft {
+        let entryID: String
+        var values: [String: String] = [:]
+        let launchContext: String?
+    }
+
+    var mode: PaletteMode = .launcher {
+        didSet {
+            restoredRow = nil
+            if oldValue != mode { clearExtensionArguments() }
+        }
+    }
     /// The screens below `mode`, innermost last: a summon starts a new one, navigating pushes on.
     private(set) var backStack: [PaletteFrame] = []
-    var query: String = "" { didSet { restoredSelection = nil } }
-    @ObservationIgnored private(set) var restoredSelection: Int?
+    var query: String = "" {
+        didSet {
+            restoredRow = nil
+            if oldValue != query {
+                queryGeneration &+= 1
+                clearExtensionArguments()
+            }
+        }
+    }
+    private(set) var queryGeneration: UInt64 = 0
+    @ObservationIgnored var launchingEntryID: String?
+    @ObservationIgnored private var restoredRow: (index: Int, launcherRowID: String?)?
+    var restoredSelection: Int? { restoredRow?.index }
     var selection: Int = 0
+    var selectedWidget: LauncherWidget?
     /// True while an IME holds marked text, which leaves `query` empty. The panel publishes it.
     var isComposing = false
     var clipboardFilter: ClipboardFilter = .all {
-        didSet { if oldValue != clipboardFilter { restoredSelection = nil } }
+        didSet { if oldValue != clipboardFilter { restoredRow = nil } }
     }
     var fileSearchFilter: FileSearchFilter = .all
     var emojiCategoryFilter: EmojiCategoryFilter = .all
@@ -30,6 +55,8 @@ final class PaletteState {
     var emojiGridColumnsOverride: EmojiGridColumns?
     /// Ordering out leaves the SwiftUI tree mounted, so a media preview needs this to stop playing.
     private(set) var isVisible = false
+    /// A launcher reset while hidden has no selection to preserve on the next show.
+    private(set) var isPoppedToRoot = false
     /// Changes every time the palette is shown so the search field can re-focus.
     var focusToken = UUID()
     /// Bumped when a screen opens fresh, so its list lands again even when nothing else changed.
@@ -51,6 +78,7 @@ final class PaletteState {
     var pasteTarget: PasteTarget?
     /// Values typed into a row's inline argument fields, keyed by `argumentKey`.
     var commandArguments: [String: String] = [:]
+    var extensionArgumentDraft: ExtensionArgumentDraft?
     /// Set when the palette opens to fill one row's fields; the header focuses the first empty one.
     var pendingArgumentEntryID: String?
     /// The row a shortcut opened root search onto, listed alone while the query is its name.
@@ -61,20 +89,20 @@ final class PaletteState {
     @ObservationIgnored private var commandHoldTask: Task<Void, Never>?
     /// Set by a chord: the numbering stays hidden until ⌘ is let go.
     @ObservationIgnored private var commandChorded = false
+    /// Set by the extension screen, whose one mode draws a Form as well as everything else.
+    var showsExtensionForm = false
+    /// True while a form fills the screen: the search field is hidden and the fields own the keys.
+    var showsForm: Bool {
+        mode.isNativeEditor || (mode == .extensionCommand && showsExtensionForm)
+    }
     /// True while a form field owns the keyboard, so the palette's own text keys stay out of it.
     private(set) var isEditingField = false
-    /// True while a control inside a screen has a list open, which owns the arrows and ↵ whole.
-    private(set) var isControlListOpen = false
-    /// Bumped when a press lands outside an open control list, which is how the list learns of it.
-    private(set) var controlListDismissToken = UUID()
     /// True only once the pointer has moved of its own accord; untracked, so it never re-renders.
     @ObservationIgnored private(set) var hoverHighlightArmed = false
     /// Bumped when the highlight drops, so a lit row clears even though the pointer never left it.
     private(set) var hoverDisarmToken = UUID()
     /// Where the pointer stood when the list last moved on its own; movement is measured from here.
     @ObservationIgnored private var hoverAnchor: CGPoint = .zero
-    /// A containment test, because hit-testing a rebuilding hierarchy misses the field.
-    @ObservationIgnored var searchFieldFrame: CGRect = .zero
     /// True while a palette menu is open. See docs/features/palette.md#menu-open-input-freeze.
     @ObservationIgnored var menuOpen = false { didSet { onMenuOpenChanged?(menuOpen) } }
     var menuQuery = ""
@@ -85,13 +113,44 @@ final class PaletteState {
 
     func noteVisible(_ visible: Bool) {
         isVisible = visible
+        if visible {
+            isPoppedToRoot = false
+        } else {
+            clearExtensionArguments()
+        }
+    }
+
+    func extensionDraft(for entryID: String) -> ExtensionArgumentDraft? {
+        guard extensionArgumentDraft?.entryID == entryID else { return nil }
+        return extensionArgumentDraft
+    }
+
+    func clearExtensionArguments() {
+        guard let draft = extensionArgumentDraft else { return }
+        extensionArgumentDraft = nil
+        if argumentEntryID == draft.entryID {
+            argumentEntryID = nil
+            pendingArgumentEntryID = nil
+        }
     }
 
     var canGoBack: Bool { !backStack.isEmpty }
 
+    func clampedSelection(rowCount: Int) -> Int {
+        rowCount == 0 ? 0 : min(max(selection, 0), rowCount - 1)
+    }
+
     func prepare(mode: PaletteMode) {
+        isPoppedToRoot = !isVisible && mode == .launcher
+        selectedWidget = nil
         backStack.removeAll()
         replace(mode: mode)
+    }
+
+    func returnToLauncher(clearQuery: Bool) {
+        let original = clearQuery ? nil : backStack.last(where: { $0.mode == .launcher })?.query
+        prepare(mode: .launcher)
+        if let original, !original.isEmpty { rewriteQuery(original) }
     }
 
     /// A disabled screen can also be underneath a second command opened by shortcut.
@@ -111,7 +170,10 @@ final class PaletteState {
 
     func push(mode: PaletteMode) {
         if !self.mode.isNativeEditor {
-            backStack.append(PaletteFrame(mode: self.mode, query: query, selection: selection))
+            backStack.append(
+                PaletteFrame(
+                    mode: self.mode, query: query, selection: selection,
+                    launcherRowID: self.mode == .launcher ? launchingEntryID : nil))
         }
         replace(mode: mode)
     }
@@ -121,7 +183,9 @@ final class PaletteState {
         openScreen(frame.mode)
         query = frame.query
         selection = frame.selection
-        restoredSelection = preservingSelection ? frame.selection : nil
+        if preservingSelection || frame.mode == .launcher {
+            restoredRow = (selection, frame.launcherRowID)
+        }
         // Not `resetToken`: landing the list again would throw away the selection restored here.
         followToken = UUID()
         return true
@@ -151,8 +215,8 @@ final class PaletteState {
         selection = 0
         isComposing = false
         isEditingField = false
-        isControlListOpen = false
         commandArguments = [:]
+        extensionArgumentDraft = nil
         pendingArgumentEntryID = nil
         argumentEntryID = nil
         clipboardFilter = .all
@@ -191,7 +255,12 @@ final class PaletteState {
     }
 
     func preserveSelection() {
-        restoredSelection = selection
+        restoredRow = (selection, nil)
+    }
+
+    func restoredLauncherSelection<Row: Identifiable>(in rows: [Row]) -> Int? where Row.ID == String {
+        guard let id = restoredRow?.launcherRowID else { return restoredSelection }
+        return rows.firstIndex { $0.id == id }
     }
 
     func noteFavoriteSlot(_ index: Int) {
@@ -231,17 +300,6 @@ final class PaletteState {
     func noteEditingField(_ editing: Bool) {
         guard editing != isEditingField else { return }
         isEditingField = editing
-    }
-
-    /// Set by a control whose own list is up; the palette leaves every navigation key to it.
-    func noteControlListOpen(_ open: Bool) {
-        guard open != isControlListOpen else { return }
-        isControlListOpen = open
-    }
-
-    func dismissControlList() {
-        guard isControlListOpen else { return }
-        controlListDismissToken = UUID()
     }
 
     func notePointerMoved(to location: CGPoint) {

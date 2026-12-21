@@ -147,7 +147,7 @@ private struct ShellCommandOutputCard: View {
                 .font(metrics.typography.bar)
                 .foregroundStyle(Theme.Colors.textSecondary)
         }
-        .tooltip(help, edge: .bottom)
+        .help(help)
         .accessibilityLabel(help)
     }
 
