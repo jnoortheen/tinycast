@@ -14,6 +14,8 @@ final class AltTabSession {
     /// Live AX handles stay unobserved and are dropped as soon as the session resets.
     @ObservationIgnored private var elements: [Int: WindowSwitchSweep.Element] = [:]
     @ObservationIgnored private var terminationToken: NotificationToken?
+    @ObservationIgnored private(set) var hoverHighlightArmed = false
+    @ObservationIgnored private var hoverAnchor: CGPoint = .zero
     @ObservationIgnored var onWindowsRemoved: ((_ firstRemovedIndex: Int, _ remainingCount: Int) -> Void)?
 
     func present(
@@ -77,9 +79,28 @@ final class AltTabSession {
         onWindowsRemoved?(firstIndex, items.count)
     }
 
+    func disarmHoverHighlight(pointerAt location: CGPoint) {
+        hoverAnchor = location
+        hoverHighlightArmed = false
+    }
+
+    func notePointerMoved(to location: CGPoint) {
+        guard !hoverHighlightArmed, HoverArming.isDeliberate(location, from: hoverAnchor) else {
+            return
+        }
+        hoverHighlightArmed = true
+    }
+
+    func shouldSelectOnHover(pointerAt location: CGPoint) -> Bool {
+        notePointerMoved(to: location)
+        return hoverHighlightArmed
+    }
+
     func reset() {
         terminationToken = nil
         isShowing = false
+        hoverHighlightArmed = false
+        hoverAnchor = .zero
         items = []
         selectedIndex = 0
         thumbnails = [:]

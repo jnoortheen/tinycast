@@ -88,6 +88,12 @@ final class AltTabCoordinator {
     // MARK: - Event Handling
 
     private func handleInput(_ input: AltTabInput) {
+        switch input {
+        case .triggerPressed, .step, .windowRemoved:
+            session.disarmHoverHighlight(pointerAt: NSEvent.mouseLocation)
+        default:
+            break
+        }
         let effects = stateMachine.handle(input)
         for effect in effects {
             applyEffect(effect)
@@ -118,7 +124,7 @@ final class AltTabCoordinator {
         showDelayTask = nil
 
         guard Permissions.ensureAccessibility() else {
-            eventTap.setSessionActive(false, triggerKind: nil, modifier: nil)
+            eventTap.endSession()
             handleInput(.cancel)
             Task { await reportPermissionFailure() }
             return
@@ -129,6 +135,7 @@ final class AltTabCoordinator {
         }
 
         let frontApp = NSWorkspace.shared.frontmostApplication
+        let activeFocus = mruTracker.syncFrontmostWindow(frontApp: frontApp)
         let mouseScreen = NSScreen.underCursor
         let activeScreen = screenForActiveWindow(frontApp: frontApp) ?? mouseScreen
         let target = resolveTargetScreen(mouse: mouseScreen, active: activeScreen)
@@ -137,10 +144,11 @@ final class AltTabCoordinator {
         let sweep = AltTabWindowSweep.snapshot(mruTracker: mruTracker)
         let context = AltTabFilterContext(
             trigger: kind,
-            frontmostPID: frontApp?.processIdentifier,
+            frontmostPID: activeFocus?.pid ?? frontApp?.processIdentifier,
             activeScreenID: activeScreen.flatMap(AXScreens.displayID),
             mouseScreenID: mouseScreen.flatMap(AXScreens.displayID))
         let filtered = AltTabFilter.apply(sweep.items, configuration: configuration, context: context)
+        let frontmostIsFirst = Self.matchesFirstItem(filtered.first, activeFocus: activeFocus)
 
         let liveIDs = Set(sweep.items.compactMap(\.windowID))
         thumbnailService.prune(keeping: liveIDs)
@@ -179,7 +187,10 @@ final class AltTabCoordinator {
                 windowID: windowID, title: item.title, size: item.frame?.size ?? .zero)
         }
 
-        handleInput(.windowsLoaded(sessionID: sessionID, count: filtered.count, backwards: backwards))
+        handleInput(
+            .windowsLoaded(
+                sessionID: sessionID, count: filtered.count, backwards: backwards,
+                frontmostIsFirst: frontmostIsFirst))
 
         if delayMs > 0, stateMachine.isActive, !stateMachine.isVisible {
             showDelayTask = Task { [weak self] in
@@ -225,6 +236,7 @@ final class AltTabCoordinator {
             x: (visibleFrame.midX - layout.panelSize.width / 2).rounded(),
             y: (visibleFrame.midY - layout.panelSize.height / 2).rounded())
         panel.setFrame(CGRect(origin: origin, size: layout.panelSize), display: true)
+        session.disarmHoverHighlight(pointerAt: NSEvent.mouseLocation)
         panel.orderFrontRegardless()
         session.setShowing(true)
         installOutsideClickMonitor()
@@ -245,7 +257,7 @@ final class AltTabCoordinator {
             _ = AXWindowAccess.unminimize(element.window)
         }
         AXWindowAccess.focus(element.window, in: element.application, of: element.app)
-        mruTracker.recordFocus(windowID: item.windowID, pid: item.pid)
+        mruTracker.recordCommittedFocus(windowID: item.windowID, pid: item.pid)
     }
 
     private func performAction(_ action: AltTabActionKey, at index: Int) {
@@ -319,7 +331,7 @@ final class AltTabCoordinator {
         thumbnailService.cancelCapture()
         removeOutsideClickMonitor()
         panel.orderOut(nil)
-        eventTap.setSessionActive(false, triggerKind: nil, modifier: nil)
+        eventTap.endSession()
         session.reset()
         targetScreen = nil
     }
@@ -346,6 +358,16 @@ final class AltTabCoordinator {
     }
 
     // MARK: - Helpers
+
+    private static func matchesFirstItem(
+        _ first: AltTabWindowItem?, activeFocus: WindowMRUTracker.ActiveFocus?
+    ) -> Bool {
+        guard let first, !first.isMinimized, !first.isHidden, let activeFocus else { return false }
+        if let activeWindowID = activeFocus.windowID, let firstWindowID = first.windowID {
+            return firstWindowID == activeWindowID
+        }
+        return first.pid == activeFocus.pid
+    }
 
     private func installOutsideClickMonitor() {
         guard outsideClickMonitor == nil else { return }

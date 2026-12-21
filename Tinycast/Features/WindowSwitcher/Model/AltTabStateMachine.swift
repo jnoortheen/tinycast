@@ -21,7 +21,7 @@ enum AltTabInput: Equatable, Sendable {
     case selectIndex(Int, commit: Bool)
     case modifierReleased(AltTabTriggerModifier)
     case cancel
-    case windowsLoaded(sessionID: Int, count: Int, backwards: Bool)
+    case windowsLoaded(sessionID: Int, count: Int, backwards: Bool, frontmostIsFirst: Bool = true)
     case windowRemoved(at: Int, remainingCount: Int)
 }
 
@@ -93,7 +93,7 @@ struct AltTabStateMachine: Sendable {
             phase = .pendingShow(sessionID: sessionID, trigger: kind, modifier: modifier)
             return [.startSession(sessionID: sessionID, kind: kind, backwards: backwards, delayMs: showDelayMs)]
 
-        case .windowsLoaded(let sessionID, let count, let backwards):
+        case .windowsLoaded(let sessionID, let count, let backwards, let frontmostIsFirst):
             guard case .pendingShow(let currentID, let trigger, let modifier) = phase,
                 currentID == sessionID
             else { return [] }
@@ -102,7 +102,13 @@ struct AltTabStateMachine: Sendable {
                 return [.dismiss]
             }
             itemCount = count
-            selectedIndex = count == 1 ? 0 : (backwards ? count - 1 : 1)
+            if count == 1 {
+                selectedIndex = 0
+            } else if backwards {
+                selectedIndex = count - 1
+            } else {
+                selectedIndex = frontmostIsFirst ? 1 : 0
+            }
             if showDelayMs <= 0 {
                 phase = .visible(sessionID: sessionID, trigger: trigger, modifier: modifier)
                 return [.updateSelection(selectedIndex), .presentOverlay]

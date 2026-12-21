@@ -89,4 +89,20 @@ struct AltTabStateMachineTests {
         #expect(machine.handle(.windowsLoaded(sessionID: 1, count: 5, backwards: false)).isEmpty)
         #expect(machine.handle(.showDelayElapsed(sessionID: 1)).isEmpty)
     }
+
+    @Test func startsAtFirstWindowWhenFrontmostIsAbsent() {
+        var machine = AltTabStateMachine()
+        machine.showDelayMs = 0
+
+        _ = machine.handle(.triggerPressed(kind: .allWindows, modifier: .command, backwards: false))
+        let forwardEffects = machine.handle(
+            .windowsLoaded(sessionID: 1, count: 3, backwards: false, frontmostIsFirst: false))
+        #expect(forwardEffects == [.updateSelection(0), .presentOverlay])
+
+        _ = machine.handle(.cancel)
+        _ = machine.handle(.triggerPressed(kind: .allWindows, modifier: .command, backwards: true))
+        let backwardEffects = machine.handle(
+            .windowsLoaded(sessionID: 2, count: 3, backwards: true, frontmostIsFirst: false))
+        #expect(backwardEffects == [.updateSelection(2), .presentOverlay])
+    }
 }

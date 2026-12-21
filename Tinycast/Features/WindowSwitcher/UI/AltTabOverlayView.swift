@@ -70,7 +70,11 @@ struct AltTabOverlayView: View {
                     thumbnail: item.windowID.flatMap { session.thumbnails[$0] },
                     size: layout.itemSize,
                     selected: index == session.selectedIndex,
-                    onHover: { if $0 { onSelect(index, false) } },
+                    onHover: {
+                        if $0, session.shouldSelectOnHover(pointerAt: NSEvent.mouseLocation) {
+                            onSelect(index, false)
+                        }
+                    },
                     onTap: { onSelect(index, true) },
                     onClose: { onClose(item) }
                 )
@@ -87,7 +91,11 @@ struct AltTabOverlayView: View {
                     item: item,
                     height: layout.itemSize.height,
                     selected: index == session.selectedIndex,
-                    onHover: { if $0 { onSelect(index, false) } },
+                    onHover: {
+                        if $0, session.shouldSelectOnHover(pointerAt: NSEvent.mouseLocation) {
+                            onSelect(index, false)
+                        }
+                    },
                     onTap: { onSelect(index, true) },
                     onClose: { onClose(item) }
                 )
@@ -107,7 +115,11 @@ struct AltTabOverlayView: View {
                     item: item,
                     size: layout.itemSize,
                     selected: index == session.selectedIndex,
-                    onHover: { if $0 { onSelect(index, false) } },
+                    onHover: {
+                        if $0, session.shouldSelectOnHover(pointerAt: NSEvent.mouseLocation) {
+                            onSelect(index, false)
+                        }
+                    },
                     onTap: { onSelect(index, true) }
                 )
                 .id(item.id)

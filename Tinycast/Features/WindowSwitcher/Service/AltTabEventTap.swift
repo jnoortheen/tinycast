@@ -53,6 +53,7 @@ final class AltTabEventTap: HealthCheckable {
     private var config = TriggerConfig()
     private var isEnabled = false
     private var isPaused = false
+    private var activeGeneration: UInt64 = 0
     private var session: Session?
 
     init(installer: Installer = .hid) {
@@ -79,15 +80,10 @@ final class AltTabEventTap: HealthCheckable {
     func setPaused(_ paused: Bool) {
         isPaused = paused
         session?.setPaused(paused)
-        if paused {
-            setSessionActive(false, triggerKind: nil, modifier: nil)
-        }
     }
 
-    func setSessionActive(
-        _ active: Bool, triggerKind: AltTabTriggerKind?, modifier: AltTabTriggerModifier?
-    ) {
-        session?.setActive(active ? triggerKind : nil, modifier: active ? modifier : nil)
+    func endSession() {
+        session?.endSession(ifGeneration: activeGeneration)
     }
 
     func stop() {
@@ -119,12 +115,15 @@ final class AltTabEventTap: HealthCheckable {
 
     private func installSession() {
         session?.stop()
+        activeGeneration = 0
         let session = Session(
             installer: installer,
             config: config,
             isPaused: isPaused
-        ) { [weak self] input in
-            self?.onInput?(input)
+        ) { [weak self] input, generation in
+            guard let self else { return }
+            self.activeGeneration = generation
+            self.onInput?(input)
         }
         self.session = session
         let thread = Thread { session.run() }
@@ -215,18 +214,19 @@ final class AltTabEventTap: HealthCheckable {
             var config: TriggerConfig
             var activeTrigger: AltTabTriggerKind?
             var activeModifier: AltTabTriggerModifier?
+            var sessionGeneration: UInt64 = 0
             var installation: Installation?
         }
 
         private let state: Mutex<State>
         private let installer: Installer
-        private let onInput: @MainActor @Sendable (AltTabInput) -> Void
+        private let onInput: @MainActor @Sendable (AltTabInput, UInt64) -> Void
 
         init(
             installer: Installer,
             config: TriggerConfig,
             isPaused: Bool,
-            onInput: @escaping @MainActor @Sendable (AltTabInput) -> Void
+            onInput: @escaping @MainActor @Sendable (AltTabInput, UInt64) -> Void
         ) {
             self.installer = installer
             self.onInput = onInput
@@ -240,13 +240,20 @@ final class AltTabEventTap: HealthCheckable {
         }
 
         func setPaused(_ paused: Bool) {
-            state.withLock { $0.isPaused = paused }
+            state.withLock { state in
+                state.isPaused = paused
+                if paused {
+                    state.activeTrigger = nil
+                    state.activeModifier = nil
+                }
+            }
         }
 
-        func setActive(_ trigger: AltTabTriggerKind?, modifier: AltTabTriggerModifier?) {
-            state.withLock {
-                $0.activeTrigger = trigger
-                $0.activeModifier = modifier
+        func endSession(ifGeneration generation: UInt64) {
+            state.withLock { state in
+                guard state.sessionGeneration == generation else { return }
+                state.activeTrigger = nil
+                state.activeModifier = nil
             }
         }
 
@@ -301,42 +308,44 @@ final class AltTabEventTap: HealthCheckable {
 
         func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
             if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-                let hadSession = state.withLock { state -> Bool in
+                let cancelledGeneration = state.withLock { state -> UInt64? in
                     if state.isRunning, let port = state.installation?.port {
                         installer.enable(port, true)
                     }
-                    let wasActive = state.activeTrigger != nil
+                    guard state.activeTrigger != nil else { return nil }
                     state.activeTrigger = nil
                     state.activeModifier = nil
-                    return wasActive
+                    return state.sessionGeneration
                 }
-                if hadSession { dispatch(.cancel) }
+                if let generation = cancelledGeneration { dispatch(.cancel, generation: generation) }
                 return Unmanaged.passUnretained(event)
             }
 
             if IsSecureEventInputEnabled() {
-                let hadSession = state.withLock { state -> Bool in
-                    let wasActive = state.activeTrigger != nil
+                let cancelledGeneration = state.withLock { state -> UInt64? in
+                    guard state.activeTrigger != nil else { return nil }
                     state.activeTrigger = nil
                     state.activeModifier = nil
-                    return wasActive
+                    return state.sessionGeneration
                 }
-                if hadSession { dispatch(.cancel) }
+                if let generation = cancelledGeneration { dispatch(.cancel, generation: generation) }
                 return Unmanaged.passUnretained(event)
             }
 
             switch type {
             case .flagsChanged:
-                let released = state.withLock { state -> AltTabTriggerModifier? in
+                let released = state.withLock { state -> (AltTabTriggerModifier, UInt64)? in
                     guard state.isRunning, !state.isPaused, let mod = state.activeModifier else {
                         return nil
                     }
                     guard !AltTabEventTap.isModifierHeld(mod, flags: event.flags) else { return nil }
                     state.activeTrigger = nil
                     state.activeModifier = nil
-                    return mod
+                    return (mod, state.sessionGeneration)
                 }
-                if let released { dispatch(.modifierReleased(released)) }
+                if let (modifier, generation) = released {
+                    dispatch(.modifierReleased(modifier), generation: generation)
+                }
                 return Unmanaged.passUnretained(event)
 
             case .keyDown:
@@ -353,7 +362,7 @@ final class AltTabEventTap: HealthCheckable {
 
             enum Decision {
                 case pass
-                case consume(AltTabInput?)
+                case consume(AltTabInput?, generation: UInt64)
             }
 
             let decision = state.withLock { state -> Decision in
@@ -362,51 +371,58 @@ final class AltTabEventTap: HealthCheckable {
                 if let trigger = AltTabEventTap.matchTrigger(
                     keyCode: keyCode, flags: flags, config: state.config)
                 {
+                    if state.activeTrigger != trigger.kind {
+                        state.sessionGeneration &+= 1
+                    }
                     state.activeTrigger = trigger.kind
                     state.activeModifier = trigger.modifier
                     return .consume(
                         .triggerPressed(
                             kind: trigger.kind, modifier: trigger.modifier,
-                            backwards: trigger.backwards))
+                            backwards: trigger.backwards),
+                        generation: state.sessionGeneration)
                 }
 
                 guard let activeTrigger = state.activeTrigger else { return .pass }
+                let generation = state.sessionGeneration
                 guard let action = AltTabEventTap.matchActiveKey(
                     keyCode: keyCode, flags: flags, triggerKind: activeTrigger)
                 else {
                     // Swallow stray keys while the switcher is held so they never reach the app behind.
-                    return .consume(nil)
+                    return .consume(nil, generation: generation)
                 }
 
                 switch action {
                 case .step(let direction):
-                    return .consume(.step(direction))
+                    return .consume(.step(direction), generation: generation)
                 case .confirm:
                     state.activeTrigger = nil
                     state.activeModifier = nil
-                    return .consume(.confirm)
+                    return .consume(.confirm, generation: generation)
                 case .cancel:
                     state.activeTrigger = nil
                     state.activeModifier = nil
-                    return .consume(.cancel)
+                    return .consume(.cancel, generation: generation)
                 case .action(let key):
-                    return .consume(.actionKey(key))
+                    return .consume(.actionKey(key), generation: generation)
                 }
             }
 
             switch decision {
             case .pass:
                 return Unmanaged.passUnretained(event)
-            case .consume(let input):
-                if let input { dispatch(input) }
+            case .consume(let input, let generation):
+                if let input { dispatch(input, generation: generation) }
                 return nil
             }
         }
 
-        private func dispatch(_ input: AltTabInput) {
-            Task { @MainActor [weak self] in
-                guard let self, isRunning else { return }
-                onInput(input)
+        private func dispatch(_ input: AltTabInput, generation: UInt64) {
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.isRunning else { return }
+                    self.onInput(input, generation)
+                }
             }
         }
     }
