@@ -70,6 +70,7 @@ extension SettingsTab {
         case .emoji: [.searchEmoji]
         case .calendar:
             [.joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar]
+        case .gmail: [.gmail, .refreshGmail]
         case .brew:
             [.brewSearch, .brewInstalled, .brewOutdated, .brewUpdate, .brewUpgradeAll, .brewCleanup]
         default: []

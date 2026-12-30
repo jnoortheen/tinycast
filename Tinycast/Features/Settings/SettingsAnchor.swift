@@ -103,6 +103,12 @@ extension SettingsAnchor {
     static let pomodoroBehavior = Self(tab: .pomodoro, title: "Behaviour")
     static let pomodoroCommands = Self(tab: .pomodoro, title: "Commands")
 
+    static let gmailGmail = Self(tab: .gmail, title: "Gmail")
+    static let gmailSync = Self(tab: .gmail, title: "Menu Bar & Sync")
+    static let gmailOAuth = Self(tab: .gmail, title: "Google OAuth")
+    static let gmailAccounts = Self(tab: .gmail, title: "Accounts")
+    static let gmailCommands = Self(tab: .gmail, title: "Commands")
+
     static let windowManagementWindowManagement = Self(
         tab: .windowManagement, title: "Window Management")
     static let windowManagementLayouts = Self(tab: .windowManagement, title: "Window Layouts")

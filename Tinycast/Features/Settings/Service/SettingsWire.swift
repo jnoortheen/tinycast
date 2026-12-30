@@ -26,6 +26,7 @@ enum SettingsWire {
 
     enum Call: Codable, Sendable {
         case mcp(MCPSettingsCall)
+        case gmail(GmailSettingsCall)
         case backup(BackupSettingsCall)
         case extensions(ExtensionCall)
         #if DEBUG
@@ -35,6 +36,7 @@ enum SettingsWire {
 
     enum Reply: Codable, Sendable {
         case mcp(MCPServerStatus?)
+        case gmail
         case backupPreview(BackupPreview)
         case backupReport(BackupReport)
         case extensions
@@ -60,6 +62,15 @@ enum MCPSettingsCall: Codable, Sendable {
     case test(MCPServer, MCPSecretStore.Secrets)
     case save(MCPServer, MCPSecretStore.Secrets)
     case remove(UUID)
+}
+
+enum GmailSettingsCall: Codable, Sendable {
+    case saveOAuthClient(clientID: String, clientSecret: String)
+    case clearOAuthClient
+    case addAccount
+    case reauthenticate(UUID)
+    case setAccountEnabled(UUID, Bool)
+    case removeAccount(UUID)
 }
 
 enum BackupSettingsCall: Codable, Sendable {

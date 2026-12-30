@@ -33,6 +33,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case processMonitor
     case cleanKeyboard
     case pomodoro
+    case gmail
     /// A running extension's view command.
     case extensionCommand
 
@@ -72,6 +73,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .processMonitor: return "waveform.path.ecg"
         case .cleanKeyboard: return "keyboard.fill"
         case .pomodoro: return "timer"
+        case .gmail: return "envelope.fill"
         case .extensionCommand: return "puzzlepiece.extension"
         }
     }
@@ -109,6 +111,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .cleanKeyboard:
             return String(localized: "Type a duration (e.g. 30s, 2m) or pick a preset…")
         case .pomodoro: return String(localized: "Search Pomodoro actions…")
+        case .gmail: return String(localized: "Search emails by subject, sender, or account…")
         // The tree's own placeholder replaces this once it renders.
         case .extensionCommand: return String(localized: "Search…")
         }

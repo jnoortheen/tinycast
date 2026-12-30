@@ -69,6 +69,12 @@ final class MainAppLink {
         }
     }
 
+    func callGmail(_ call: GmailSettingsCall) async throws {
+        guard case .gmail = try await request(.gmail(call)) else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+    }
+
     #if DEBUG
         func extensionLog(for extensionID: String) async throws -> ExtensionDeveloperLog? {
             guard case .extensionLog(let log) = try await request(.extensionLog(extensionID)) else {

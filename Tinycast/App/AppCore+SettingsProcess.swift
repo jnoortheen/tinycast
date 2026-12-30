@@ -63,6 +63,7 @@ extension AppCore {
         customWindowSizes.reload()
         rooms.reload()
         calendarStore.reloadHiddenCalendars()
+        gmailAccounts.reload()
         hotKeys.reloadBindings()
     }
 

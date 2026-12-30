@@ -58,6 +58,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case togglePomodoro = "command:toggle-pomodoro"
     case skipPomodoroPhase = "command:skip-pomodoro-phase"
     case resetPomodoro = "command:reset-pomodoro"
+    case gmail = "command:gmail"
+    case refreshGmail = "command:refresh-gmail"
     case manageWidgets = "command:manage-widgets"
     case settings = "command:settings"
     case about = "command:about"
@@ -148,6 +150,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .togglePomodoro: return "Start / Pause Pomodoro"
         case .skipPomodoroPhase: return "Skip Pomodoro Phase"
         case .resetPomodoro: return "Reset Pomodoro"
+        case .gmail: return "Gmail"
+        case .refreshGmail: return "Refresh Gmail"
         case .manageWidgets: return "Manage Widgets"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
@@ -211,6 +215,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .togglePomodoro: return "playpause.fill"
         case .skipPomodoroPhase: return "forward.end.fill"
         case .resetPomodoro: return "arrow.counterclockwise"
+        case .gmail: return "envelope.fill"
+        case .refreshGmail: return "arrow.clockwise"
         case .manageWidgets: return SettingsTab.widgets.systemImage
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
@@ -230,7 +236,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
             .brewUpgradeAll, .brewCleanup:
             return .orange
         case .searchFiles, .openInBrowser, .createQuicklink, .searchQuicklinks, .importQuicklinks,
-            .exportQuicklinks:
+            .exportQuicklinks, .gmail, .refreshGmail:
             return .blue
         case .searchMenuItems, .switchWindows, .switchWindowsBackwards, .runShellCommand,
             .createCustomCommand, .searchCustomCommands:
@@ -291,6 +297,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
             ["pomodoro", "timer", "next", "break", "work"]
         case .resetPomodoro:
             ["pomodoro", "timer", "stop", "clear"]
+        case .gmail:
+            ["email", "mail", "inbox", "unread", "messages", "google"]
+        case .refreshGmail:
+            ["email", "mail", "inbox", "sync", "check"]
         case .runShellCommand:
             ["terminal", "shell", "bash", "zsh", "cli", "script", "exec"]
         default: []

@@ -20,6 +20,8 @@ struct RootPaletteView: View {
     @Environment(CleanKeyboardSession.self) private var cleanKeyboardSession
     @Environment(ShellCommandRunnerSession.self) private var shellCommandSession
     @Environment(PomodoroSession.self) private var pomodoroSession
+    @Environment(GmailSession.self) private var gmailSession
+    @Environment(GmailAccountStore.self) private var gmailAccounts
     @Environment(MenuSearchSession.self) private var menuSearch
     @Environment(WindowSwitchSession.self) private var windowSwitch
     @Environment(CalendarStore.self) private var calendarStore
@@ -161,6 +163,10 @@ struct RootPaletteView: View {
             return PomodoroScreen(
                 session: pomodoroSession, coordinator: core.pomodoroCoordinator,
                 settings: settings, vm: vm, openActions: openActions)
+        case .gmail:
+            return GmailScreen(
+                session: gmailSession, accounts: gmailAccounts, core: core, vm: vm,
+                openActions: openActions)
         case .extensionCommand:
             return extensionScreen
         case .calculatorHistory:
@@ -207,6 +213,46 @@ struct RootPaletteView: View {
                     vm.fileSearchFilter = filter
                 }
             })
+    }
+
+    private var gmailFilterTitle: String {
+        if case .account(let accountID) = gmailSession.accountFilter,
+            let account = gmailAccounts.account(id: accountID)
+        {
+            return gmailSession.readFilter == .unread
+                ? "\(account.label) · \(GmailReadFilter.unread.title)"
+                : account.label
+        }
+        return gmailSession.readFilter.title
+    }
+
+    private var gmailFilterContent: PopoverMenuContent {
+        var items: [PopoverMenuItem] = [
+            PopoverMenuItem(title: GmailReadFilter.all.title, systemImage: "tray.full") {
+                gmailSession.readFilter = .all
+            },
+            PopoverMenuItem(title: GmailReadFilter.unread.title, systemImage: "envelope.badge") {
+                gmailSession.readFilter = .unread
+            }
+        ]
+        let enabledAccounts = gmailAccounts.accounts.filter(\.isEnabled)
+        if enabledAccounts.count > 1 {
+            items.append(
+                PopoverMenuItem(
+                    title: String(localized: "All Accounts"),
+                    systemImage: "person.2",
+                    startsSection: true
+                ) {
+                    gmailSession.accountFilter = .all
+                })
+            for account in enabledAccounts {
+                items.append(
+                    PopoverMenuItem(title: account.label, systemImage: "envelope") {
+                        gmailSession.accountFilter = .account(account.id)
+                    })
+            }
+        }
+        return PopoverMenuContent(items: items)
     }
 
     /// All Categories stays above the divider; the remaining rows match their section order.
@@ -337,6 +383,8 @@ struct RootPaletteView: View {
         case .processMonitorFilter:
             return headerMenu(
                 processMonitorFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
+        case .gmailFilter:
+            return headerMenu(gmailFilterContent, width: metrics.size.emojiCategoryMenuWidth)
         case .extensionFilter:
             guard let content = extensionScreen.filterMenu(metrics: metrics) else { return nil }
             return headerMenu(content, width: metrics.size.menuWidth)
@@ -551,6 +599,8 @@ struct RootPaletteView: View {
                 brewSession.updateSearch(query: vm.query, filter: vm.brewSearchFilter)
             }
             .onChange(of: vm.brewInstalledFilter) { land() }
+            .onChange(of: gmailSession.readFilter) { land() }
+            .onChange(of: gmailSession.accountFilter) { land() }
             .onChange(of: vm.processMonitorFilter) {
                 pinnedProcessRowID = nil
                 land()
@@ -970,6 +1020,15 @@ struct RootPaletteView: View {
                     help: String(localized: "Filter by type  ⌘P"),
                     action: toggleFileSearchFilter)
             }
+            if !isCollapsed, vm.mode == .gmail, !gmailAccounts.accounts.isEmpty {
+                headerGutter(width: metrics.spacing.md)
+                HeaderMenuButton(
+                    title: gmailFilterTitle,
+                    systemImage: gmailSession.readFilter == .unread ? "envelope.badge" : "tray.full",
+                    isOpen: openMenu == .gmailFilter,
+                    help: String(localized: "Filter emails  ⌘P"),
+                    action: toggleGmailFilter)
+            }
             if !isCollapsed, vm.mode == .emoji {
                 headerGutter(width: metrics.spacing.md)
                 HeaderMenuButton(
@@ -1242,6 +1301,15 @@ struct RootPaletteView: View {
         open(.fileSearchFilter, highlighting: active)
     }
 
+    private func toggleGmailFilter() {
+        if openMenu == .gmailFilter {
+            closeMenus()
+            return
+        }
+        let active = gmailSession.readFilter == .unread ? 1 : 0
+        open(.gmailFilter, highlighting: active)
+    }
+
     @ViewBuilder
     private var extensionFilterButton: some View {
         if let button = extensionScreen.filterButton(
@@ -1272,6 +1340,7 @@ struct RootPaletteView: View {
         case .brewSearchFilter: toggleBrewSearchFilter()
         case .brewInstalledFilter: toggleBrewInstalledFilter()
         case .processMonitorFilter: toggleProcessMonitorFilter()
+        case .gmailFilter: toggleGmailFilter()
         case .extensionFilter: toggleExtensionFilter()
         case .aiModel: toggleAIModel()
         case .ignored: return false
@@ -1560,8 +1629,8 @@ struct RootPaletteView: View {
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
         case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope,
-            .brewSearchFilter, .brewInstalledFilter, .processMonitorFilter, .extensionFilter,
-            .aiModel, .aiReasoning, .aiAttachments:
+            .brewSearchFilter, .brewInstalledFilter, .processMonitorFilter, .gmailFilter,
+            .extensionFilter, .aiModel, .aiReasoning, .aiAttachments:
             .belowHeaderTrailing
         case nil: nil
         }
@@ -1883,6 +1952,7 @@ private enum OpenMenu: Equatable {
     case brewSearchFilter
     case brewInstalledFilter
     case processMonitorFilter
+    case gmailFilter
     case extensionFilter
     case aiModel
     case aiReasoning

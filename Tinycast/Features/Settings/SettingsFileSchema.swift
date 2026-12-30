@@ -169,6 +169,13 @@ enum SettingsFileSchema {
         case .pomodoroPlaysSounds: return bind(settings, \.pomodoroPlaysSounds)
         case .pomodoroPersistentAlert: return bind(settings, \.pomodoroPersistentAlert)
         case .pomodoroCommands: return launcher.commandsBinding(for: key, owner: .pomodoro)
+        case .gmailEnabled: return bind(settings, \.gmailEnabled)
+        case .gmailShowInMenuBar: return bind(settings, \.gmailShowInMenuBar)
+        case .gmailPollIntervalMinutes:
+            return bind(settings, \.gmailPollIntervalMinutes) {
+                GmailConfiguration.pollIntervalMinutesRange.contains($0) ? $0 : nil
+            }
+        case .gmailCommands: return launcher.commandsBinding(for: key, owner: .gmail)
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
             return bind(settings, \.windowManagementShowInLauncher)

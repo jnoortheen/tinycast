@@ -35,6 +35,8 @@ extension View {
             .environment(core.cleanKeyboardSession)
             .environment(core.shellCommandSession)
             .environment(core.pomodoroSession)
+            .environment(core.gmailSession)
+            .environment(core.gmailAccounts)
             .environment(core.menuSearch)
             .environment(core.windowSwitch)
             .environment(core.runningApps)

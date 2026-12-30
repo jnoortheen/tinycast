@@ -9,6 +9,7 @@ enum PaletteFilterAction: Equatable {
     case brewSearchFilter
     case brewInstalledFilter
     case processMonitorFilter
+    case gmailFilter
     case extensionFilter
     case aiModel
     /// No filter on the header, so the key stays with the search field.
@@ -25,6 +26,7 @@ enum PaletteFilterAction: Equatable {
         case .brewSearch: return .brewSearchFilter
         case .brewInstalled: return .brewInstalledFilter
         case .processMonitor: return .processMonitorFilter
+        case .gmail: return .gmailFilter
         case .extensionCommand: return hasExtensionFilter ? .extensionFilter : .ignored
         case .ai: return .aiModel
         default: return .ignored

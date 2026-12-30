@@ -54,7 +54,7 @@ extension PaletteSuite {
         /// A sub-screen is reached by a command or a hotkey, so Tab leaves rather than ringing on.
         @Test(arguments: [
             PaletteMode.aiHistory, .emoji, .fileSearch, .calculatorHistory, .quicklinks, .snippets,
-            .customCommands, .runShellCommand, .processMonitor, .cleanKeyboard, .pomodoro,
+            .customCommands, .runShellCommand, .processMonitor, .cleanKeyboard, .pomodoro, .gmail,
             .extensionCommand
         ])
         func aSubScreenExitsToTheLauncher(_ mode: PaletteMode) {

@@ -109,7 +109,7 @@ enum SettingsSearchCatalog {
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
         + windowManagement
-        + navigation + pomodoro + notes + calendar + emoji + ai + quickActions + brew + dictation
+        + navigation + pomodoro + notes + calendar + gmail + emoji + ai + quickActions + brew + dictation
         + extensions
         + backup + about
 
@@ -567,6 +567,33 @@ enum SettingsSearchCatalog {
             keywords: ["dialog", "popup", "prompt", "reminder", "modal", "notification"]),
         .init(
             group: .pomodoroCommands, "Pomodoro commands",
+            keywords: ["shortcut", "hotkey", "alias", "launcher"])
+    ]
+
+    private static let gmail: [SettingsSearchEntry] = [
+        .init(
+            pane: .gmail,
+            keywords: ["email", "mail", "inbox", "unread", "google", "accounts", "menu bar"]),
+        .init(
+            .gmailGmail, "Enable Gmail",
+            keywords: ["email", "mail", "inbox", "unread"]),
+        .init(
+            .gmailSync, "Show unread count in menu bar",
+            keywords: ["badge", "tray", "status", "unread", "count"]),
+        .init(
+            .gmailSync, "Check for new emails",
+            keywords: ["poll", "refresh", "interval", "sync"]),
+        .init(
+            .gmailOAuth, "Google OAuth Client ID",
+            keywords: ["oauth", "credentials", "client", "google", "api"]),
+        .init(
+            .gmailOAuth, "Client Secret",
+            keywords: ["oauth", "credentials", "secret", "keychain"]),
+        .init(
+            group: .gmailAccounts, "Gmail accounts",
+            keywords: ["account", "sign in", "connect", "multiple"]),
+        .init(
+            group: .gmailCommands, "Gmail commands",
             keywords: ["shortcut", "hotkey", "alias", "launcher"])
     ]
 

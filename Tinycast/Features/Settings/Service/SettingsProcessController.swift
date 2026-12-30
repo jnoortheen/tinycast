@@ -197,6 +197,10 @@ final class SettingsProcessController {
             core.fileIndexer.refreshAccess()
         case .reloadCalendar:
             core.calendarCoordinator.applyEnabled()
+        case .refreshGmail:
+            core.gmailCoordinator.triggerRefresh()
+        case .cancelGmailSignIn:
+            core.gmailCoordinator.cancelSignIn()
         case .checkBrewStatus:
             core.brewCoordinator.checkStatus()
         case .refreshBrewCatalog:
@@ -244,6 +248,7 @@ final class SettingsProcessController {
                 try Task.checkCancellation()
                 switch call {
                 case .mcp(let call): reply = try await performMCP(call)
+                case .gmail(let call): reply = try await performGmail(call)
                 case .backup(let call): reply = try await performBackup(call, id: id)
                 case .extensions(let call): reply = try performExtensions(call)
                 #if DEBUG
@@ -260,7 +265,7 @@ final class SettingsProcessController {
             guard self.link === link, !isClosing else { return }
             mirror?.flush()
             switch call {
-            case .mcp, .extensions: send(makeStatus())
+            case .mcp, .gmail, .extensions: send(makeStatus())
             case .backup: break
             #if DEBUG
                 case .extensionLog: break
@@ -297,6 +302,25 @@ final class SettingsProcessController {
             try core.extensionCoordinator.uninstall(id)
         }
         return .extensions
+    }
+
+    private func performGmail(_ call: GmailSettingsCall) async throws -> SettingsWire.Reply {
+        let coordinator = core.gmailCoordinator
+        switch call {
+        case .saveOAuthClient(let clientID, let clientSecret):
+            try coordinator.saveOAuthClient(clientID: clientID, clientSecret: clientSecret)
+        case .clearOAuthClient:
+            try coordinator.clearOAuthClient()
+        case .addAccount:
+            _ = try await coordinator.addAccount()
+        case .reauthenticate(let id):
+            try await coordinator.reauthenticateAccount(id)
+        case .setAccountEnabled(let id, let enabled):
+            coordinator.setAccountEnabled(enabled, for: id)
+        case .removeAccount(let id):
+            try coordinator.removeAccount(id)
+        }
+        return .gmail
     }
 
     private func performBackup(_ call: BackupSettingsCall, id: UUID) async throws -> SettingsWire.Reply {
@@ -407,6 +431,13 @@ final class SettingsProcessController {
                 binaryPath: brewBinaryPath, catalogCount: brew.catalogCount,
                 catalogFetchedAt: brew.catalogFetchedAt,
                 isRefreshingCatalog: core.brewCatalogStore.isRefreshing),
+            gmail: MainAppStatus.Gmail(
+                hasOAuthClient: core.gmailSession.hasOAuthClient,
+                oauthClientID: core.gmailSession.oauthClientID,
+                hasOAuthClientSecret: core.gmailSession.hasOAuthClientSecret,
+                isSigningIn: core.gmailSession.isSigningIn,
+                isRefreshing: core.gmailSession.isRefreshing,
+                accounts: core.gmailCoordinator.accountSummaries),
             extensions: core.installedExtensions.records
         )
     }

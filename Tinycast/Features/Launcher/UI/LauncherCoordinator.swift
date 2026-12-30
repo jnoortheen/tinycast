@@ -303,6 +303,11 @@ final class LauncherCoordinator {
         case .resetPomodoro:
             dismissPalette()
             core.pomodoroCoordinator.reset()
+        case .gmail:
+            core.gmailCoordinator.show()
+        case .refreshGmail:
+            dismissPalette()
+            core.gmailCoordinator.triggerRefresh()
         case .manageWidgets:
             dismissPalette()
             settingsCoordinator.showSettings(tab: .widgets)

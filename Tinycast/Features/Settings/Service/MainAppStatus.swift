@@ -51,6 +51,15 @@ struct MainAppStatus: Codable, Equatable, Sendable {
         var isRefreshingCatalog = false
     }
 
+    struct Gmail: Codable, Equatable, Sendable {
+        var hasOAuthClient = false
+        var oauthClientID = ""
+        var hasOAuthClientSecret = false
+        var isSigningIn = false
+        var isRefreshing = false
+        var accounts: [GmailAccountSummary] = []
+    }
+
     var hiddenCommands: Set<CommandID> = []
     var unlistedCommands: Set<CommandID> = []
     var launcherRankingIsEmpty = true
@@ -64,6 +73,7 @@ struct MainAppStatus: Codable, Equatable, Sendable {
     var mcpAuthentication: [UUID: MCPOAuthManager.Status] = [:]
     var updates = Updates()
     var brew = Brew()
+    var gmail = Gmail()
     /// Nil until the main app has sent them, so a page never opens on defaults and saves those.
     var extensions: [String: ExtensionRecord]?
 }

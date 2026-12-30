@@ -73,6 +73,9 @@ extension SettingsBackup {
             pomodoroAutoStartWork: s.pomodoroAutoStartWork,
             pomodoroPlaysSounds: s.pomodoroPlaysSounds,
             pomodoroPersistentAlert: s.pomodoroPersistentAlert,
+            gmailEnabled: s.gmailEnabled,
+            gmailShowInMenuBar: s.gmailShowInMenuBar,
+            gmailPollIntervalMinutes: s.gmailPollIntervalMinutes,
             windowManagementEnabled: s.windowManagementEnabled,
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
             windowGap: s.windowGap,
@@ -485,6 +488,20 @@ extension SettingsBackup {
         }
         if let flag = s.pomodoroPersistentAlert {
             settings.pomodoroPersistentAlert = flag
+            count += 1
+        }
+        if let flag = s.gmailEnabled {
+            settings.gmailEnabled = flag
+            count += 1
+        }
+        if let flag = s.gmailShowInMenuBar {
+            settings.gmailShowInMenuBar = flag
+            count += 1
+        }
+        if let minutes = s.gmailPollIntervalMinutes,
+            GmailConfiguration.pollIntervalMinutesRange.contains(minutes)
+        {
+            settings.gmailPollIntervalMinutes = minutes
             count += 1
         }
         if let apps = s.altTabExcludedApps {

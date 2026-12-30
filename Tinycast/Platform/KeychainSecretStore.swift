@@ -15,6 +15,7 @@ struct KeychainSecretStore: Sendable {
     static let mcpSecrets = KeychainSecretStore(scope: "mcp-secrets")
     static let installedAIEnvironment = KeychainSecretStore(scope: "installed-ai-environment")
     static let extensionSecrets = KeychainSecretStore(scope: "extension-secrets")
+    static let gmailSecrets = KeychainSecretStore(scope: "gmail-secrets")
 
     init(scope: String, bundleIdentifier: String? = Bundle.main.bundleIdentifier) {
         service = "\(bundleIdentifier ?? "com.abueammar.tinycast").\(scope)"

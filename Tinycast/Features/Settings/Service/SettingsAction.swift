@@ -30,6 +30,8 @@ enum SettingsAction: Codable, Sendable {
     case rebuildFileIndex
     case refreshFileAccess
     case reloadCalendar
+    case refreshGmail
+    case cancelGmailSignIn
     case checkBrewStatus
     case refreshBrewCatalog
     case downloadDictationModel(DictationModel)

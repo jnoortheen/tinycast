@@ -69,6 +69,8 @@ final class AppCore {
     let cleanKeyboardSession = CleanKeyboardSession()
     let shellCommandSession = ShellCommandRunnerSession()
     let pomodoroSession = PomodoroSession()
+    let gmailSession = GmailSession()
+    let gmailAccounts = GmailAccountStore()
     let menuSearch = MenuSearchSession()
     let windowSwitch = WindowSwitchSession()
     let altTab = AltTabSession()
@@ -286,6 +288,9 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var pomodoroCoordinator = PomodoroCoordinator(
         session: pomodoroSession, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var gmailCoordinator = GmailCoordinator(
+        session: gmailSession, accounts: gmailAccounts, settings: settings, appIndex: appIndex,
+        paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
         store: updateChecker, core: self)
     @ObservationIgnored private(set) lazy var supportCoordinator = SupportCoordinator(
@@ -464,6 +469,7 @@ final class AppCore {
             fileSearchCoordinator.applyEnabled()
             brewCoordinator.applyEnabled()
             pomodoroCoordinator.applyEnabled()
+            gmailCoordinator.start()
             windowSwitchCoordinator.applyEnabled()
             altTabCoordinator.applyEnabled()
             menuSearchCoordinator.applyEnabled()
@@ -840,6 +846,7 @@ final class AppCore {
         shellCommandSession.stop()
         cleanKeyboardCoordinator.prepareForTermination()
         pomodoroCoordinator.prepareForTermination()
+        gmailCoordinator.stop()
         updateCoordinator.installStagedUpdate()
         if relaunchRequested { RelaunchRunner.relaunchAfterExit(Bundle.main.bundleURL) }
     }
@@ -1052,6 +1059,9 @@ final class AppCore {
         track({ _ = $0.notesFolder }, reproject: { $0.applyNotesFolder() })
         track({ _ = $0.brewEnabled }, reproject: { $0.brewCoordinator.applyEnabled() })
         track({ _ = $0.pomodoroEnabled }, reproject: { $0.pomodoroCoordinator.applyEnabled() })
+        track({ _ = $0.gmailEnabled }, reproject: { $0.gmailCoordinator.applyEnabled() })
+        track({ _ = $0.gmailShowInMenuBar }, reproject: { $0.gmailCoordinator.applyMenuBarSetting() })
+        track({ _ = $0.gmailPollIntervalMinutes }, reproject: { $0.gmailCoordinator.applyPollInterval() })
         track({ _ = $0.brewCustomPath }, reproject: { $0.brewCoordinator.customPathChanged() })
         track(
             extensionCoordinator, { _ = $0.listingKey },

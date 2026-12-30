@@ -2,7 +2,7 @@ enum SettingsTab: CaseIterable, Identifiable {
     case general, iCloudSync, applications, systemSettings, systemActions, commands, quicklinks,
         appleShortcuts,
         fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, pomodoro,
-        notes, calendar, emoji, dictation, ai, quickActions, brew, extensions, permissions, backup,
+        notes, calendar, gmail, emoji, dictation, ai, quickActions, brew, extensions, permissions, backup,
         about
     /// The case, never an index: a selectable `List` flattens section and row IDs together.
     var id: Self { self }
@@ -33,6 +33,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .pomodoro: "pomodoro"
         case .notes: "notes"
         case .calendar: "calendar"
+        case .gmail: "gmail"
         case .emoji: "emoji"
         case .dictation: "dictation"
         case .ai: "ai"
@@ -71,6 +72,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .clipboard: return String(localized: "Clipboard")
         case .emoji: return String(localized: "Emoji & Symbols")
         case .calendar: return String(localized: "Calendar")
+        case .gmail: return String(localized: "Gmail")
         case .permissions: return String(localized: "Permissions")
         case .backup: return String(localized: "Backup")
         case .about: return String(localized: "About")
@@ -103,6 +105,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .clipboard: return "list.clipboard.fill"
         case .emoji: return "face.smiling.inverse"
         case .calendar: return "calendar"
+        case .gmail: return "envelope.fill"
         case .permissions: return "lock.shield.fill"
         case .backup: return "arrow.up.arrow.down.circle.fill"
         case .about: return "info.circle.fill"
@@ -113,7 +116,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         switch self {
         case .general, .systemSettings, .fallbacks, .about: return .gray
         case .commands, .navigation: return .graphite
-        case .permissions, .quicklinks, .fileSearch: return .blue
+        case .permissions, .quicklinks, .fileSearch, .gmail: return .blue
         case .applications, .iCloudSync, .backup: return .cyan
         case .windowManagement: return .mint
         case .extensions: return .green
@@ -155,7 +158,7 @@ enum SettingsSection: CaseIterable, Identifiable {
             // Everyday tools first; AI is an opt-in extra.
             return [
                 .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .pomodoro,
-                .notes, .calendar, .emoji, .dictation, .ai, .quickActions, .brew, .extensions
+                .notes, .calendar, .gmail, .emoji, .dictation, .ai, .quickActions, .brew, .extensions
             ]
         case .advanced: return [.backup, .about]
         }

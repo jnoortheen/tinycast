@@ -90,6 +90,9 @@ struct SettingsBackup: Codable {
         var pomodoroAutoStartWork: Bool?
         var pomodoroPlaysSounds: Bool?
         var pomodoroPersistentAlert: Bool?
+        var gmailEnabled: Bool?
+        var gmailShowInMenuBar: Bool?
+        var gmailPollIntervalMinutes: Int?
         var windowManagementEnabled: Bool?
         var windowManagementShowInLauncher: Bool?
         var windowGap: Int?

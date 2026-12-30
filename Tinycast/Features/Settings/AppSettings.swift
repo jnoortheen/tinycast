@@ -544,6 +544,18 @@ final class AppSettings {
         didSet { defaults.set(pomodoroPersistentAlert, forKey: Key.pomodoroPersistentAlert.rawValue) }
     }
 
+    var gmailEnabled: Bool {
+        didSet { defaults.set(gmailEnabled, forKey: Key.gmailEnabled.rawValue) }
+    }
+
+    var gmailShowInMenuBar: Bool {
+        didSet { defaults.set(gmailShowInMenuBar, forKey: Key.gmailShowInMenuBar.rawValue) }
+    }
+
+    var gmailPollIntervalMinutes: Int {
+        didSet { defaults.set(gmailPollIntervalMinutes, forKey: Key.gmailPollIntervalMinutes.rawValue) }
+    }
+
     var pomodoroConfiguration: PomodoroConfiguration {
         PomodoroConfiguration(
             workMinutes: pomodoroWorkMinutes,
@@ -969,6 +981,9 @@ final class AppSettings {
         case .pomodoroAutoStartWork: adopt(\.pomodoroAutoStartWork, from: stored)
         case .pomodoroPlaysSounds: adopt(\.pomodoroPlaysSounds, from: stored)
         case .pomodoroPersistentAlert: adopt(\.pomodoroPersistentAlert, from: stored)
+        case .gmailEnabled: adopt(\.gmailEnabled, from: stored)
+        case .gmailShowInMenuBar: adopt(\.gmailShowInMenuBar, from: stored)
+        case .gmailPollIntervalMinutes: adopt(\.gmailPollIntervalMinutes, from: stored)
         case .windowManagementEnabled: adopt(\.windowManagementEnabled, from: stored)
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
@@ -1326,6 +1341,18 @@ final class AppSettings {
             defaults.object(forKey: Key.pomodoroPlaysSounds.rawValue) == nil
             || defaults.bool(forKey: Key.pomodoroPlaysSounds.rawValue)
         pomodoroPersistentAlert = defaults.bool(forKey: Key.pomodoroPersistentAlert.rawValue)
+        gmailEnabled =
+            defaults.object(forKey: Key.gmailEnabled.rawValue) == nil
+            || defaults.bool(forKey: Key.gmailEnabled.rawValue)
+        gmailShowInMenuBar =
+            defaults.object(forKey: Key.gmailShowInMenuBar.rawValue) == nil
+            || defaults.bool(forKey: Key.gmailShowInMenuBar.rawValue)
+        let storedGmailPoll = defaults.object(forKey: Key.gmailPollIntervalMinutes.rawValue) as? Int
+        gmailPollIntervalMinutes = min(
+            max(
+                storedGmailPoll ?? GmailConfiguration.defaultPollIntervalMinutes,
+                GmailConfiguration.pollIntervalMinutesRange.lowerBound),
+            GmailConfiguration.pollIntervalMinutesRange.upperBound)
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =
             defaults.object(forKey: Key.windowManagementShowInLauncher.rawValue) == nil

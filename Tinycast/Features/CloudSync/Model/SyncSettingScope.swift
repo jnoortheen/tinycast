@@ -21,7 +21,7 @@ enum SyncSettingScope {
             .systemActionsEnabled, .builtInCommandsEnabled, .customCommandsEnabled,
             .quicklinksEnabled, .appleShortcutsEnabled, .brewEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
-            .notesFolder, .snippetsFolder, .navigationEnabled, .pomodoroEnabled,
+            .notesFolder, .snippetsFolder, .navigationEnabled, .pomodoroEnabled, .gmailEnabled,
             .windowManagementEnabled, .clipboardEnabled, .emojiEnabled, .widgetFlight:
             nil
         case .showInMenuBar: .showInMenuBar
@@ -39,7 +39,7 @@ enum SyncSettingScope {
             .hyperKeySecureInputCompatibility, .applications, .systemSettings, .systemActions,
             .builtInCommands, .quicklinkCommands, .aiCommands, .quickActionCommands,
             .dictationShortcut, .fileSearchCommands, .notesCommands, .snippetsCommands,
-            .navigationCommands, .pomodoroCommands, .windowShortcuts, .windowAliases,
+            .navigationCommands, .pomodoroCommands, .gmailCommands, .windowShortcuts, .windowAliases,
             .windowManagementCommands, .clipboardCommands, .emojiCommands, .calendarCommands,
             .brewCommands:
             .hotkeysAndAliases
@@ -60,6 +60,7 @@ enum SyncSettingScope {
             .pomodoroWorkMinutes, .pomodoroShortBreakMinutes, .pomodoroLongBreakMinutes,
             .pomodoroSessionsBeforeLongBreak, .pomodoroAutoStartBreaks, .pomodoroAutoStartWork,
             .pomodoroPlaysSounds, .pomodoroPersistentAlert,
+            .gmailShowInMenuBar, .gmailPollIntervalMinutes,
             .windowManagementShowInLauncher, .windowGap, .windowCycle, .windowWrapsDisplays,
             .windowKeepsProportions, .windowLayoutsShowInLauncher, .windowRoomsShowInLauncher,
             .clipboardRetention, .clipboardDefaultAction, .clipboardDisabledApps, .emojiSkinTone,
