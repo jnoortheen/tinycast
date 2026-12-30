@@ -1,13 +1,17 @@
+import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GmailSettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(MainAppLink.self) private var mainApp
+    @Environment(\.openURL) private var openURL
 
     @State private var clientID = ""
     @State private var clientSecret = ""
     @State private var hasLoadedClient = false
     @State private var isWorking = false
+    @State private var oauthErrorMessage: String?
     @State private var errorMessage: String?
     @State private var accountToRemove: GmailAccountSummary?
 
@@ -80,6 +84,24 @@ struct GmailSettingsView: View {
     private var oauthClientSection: some View {
         Section {
             LabeledContent {
+                HStack(spacing: Theme.Spacing.sm) {
+                    Button(String(localized: "Gmail API")) {
+                        openURL(GmailOAuth.consoleGmailAPIURL)
+                    }
+                    Button(String(localized: "Consent Screen")) {
+                        openURL(GmailOAuth.consoleConsentURL)
+                    }
+                    Button(String(localized: "Credentials")) {
+                        openURL(GmailOAuth.consoleCredentialsURL)
+                    }
+                }
+                .controlSize(.small)
+            } label: {
+                SettingsRowTitle(.gmailOAuth, "Google Cloud Setup")
+                Text("Enable Gmail API, add yourself as a test user, then create a Desktop App OAuth client.")
+            }
+
+            LabeledContent {
                 TextField(
                     "",
                     text: $clientID,
@@ -106,6 +128,12 @@ struct GmailSettingsView: View {
                 Text("Stored in Keychain. Leave blank to keep the saved secret.")
             }
 
+            if let oauthErrorMessage {
+                Text(oauthErrorMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
             HStack {
                 if status.hasOAuthClient {
                     Label(String(localized: "OAuth client configured"), systemImage: "checkmark.circle.fill")
@@ -113,6 +141,10 @@ struct GmailSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                Button(String(localized: "Import JSON…")) {
+                    importOAuthClientJSON()
+                }
+                .disabled(isWorking || status.isSigningIn)
                 if status.hasOAuthClient {
                     Button(String(localized: "Clear")) {
                         clearOAuthClient()
@@ -246,8 +278,28 @@ struct GmailSettingsView: View {
         hasLoadedClient = true
     }
 
+    private func importOAuthClientJSON() {
+        oauthErrorMessage = nil
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.prompt = String(localized: "Import")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let data = try Data(contentsOf: url)
+            let credentials = try GmailOAuth.parseClientCredentialsJSON(data)
+            clientID = credentials.trimmedClientID
+            clientSecret = credentials.trimmedClientSecret
+            saveOAuthClient()
+        } catch {
+            oauthErrorMessage = error.localizedDescription
+        }
+    }
+
     private func saveOAuthClient() {
-        errorMessage = nil
+        oauthErrorMessage = nil
         isWorking = true
         let id = clientID
         let secret = clientSecret
@@ -258,13 +310,13 @@ struct GmailSettingsView: View {
                 clientSecret = ""
                 hasLoadedClient = true
             } catch {
-                errorMessage = error.localizedDescription
+                oauthErrorMessage = error.localizedDescription
             }
         }
     }
 
     private func clearOAuthClient() {
-        errorMessage = nil
+        oauthErrorMessage = nil
         isWorking = true
         Task {
             defer { isWorking = false }
@@ -273,7 +325,7 @@ struct GmailSettingsView: View {
                 clientID = ""
                 clientSecret = ""
             } catch {
-                errorMessage = error.localizedDescription
+                oauthErrorMessage = error.localizedDescription
             }
         }
     }

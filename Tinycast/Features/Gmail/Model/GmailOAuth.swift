@@ -6,6 +6,12 @@ enum GmailOAuth {
     static let scope = "https://www.googleapis.com/auth/gmail.modify"
     static let redirectURI = "http://127.0.0.1:4963/callback"
     static let callbackPort: UInt16 = 4963
+    static let consoleGmailAPIURL = URL(
+        string: "https://console.cloud.google.com/apis/library/gmail.googleapis.com")!
+    static let consoleConsentURL = URL(
+        string: "https://console.cloud.google.com/auth/audience")!
+    static let consoleCredentialsURL = URL(
+        string: "https://console.cloud.google.com/apis/credentials")!
 
     static func redirectURI(port: UInt16) -> String {
         "http://127.0.0.1:\(port)/callback"
@@ -41,6 +47,7 @@ enum GmailOAuth {
 
     enum Failure: LocalizedError, Equatable, Sendable {
         case clientNotConfigured
+        case invalidCredentialsFile
         case signInInProgress
         case listenerUnavailable
         case timedOut
@@ -54,6 +61,8 @@ enum GmailOAuth {
             switch self {
             case .clientNotConfigured:
                 return String(localized: "Configure a Google OAuth Client ID first.")
+            case .invalidCredentialsFile:
+                return String(localized: "The selected file is not a valid Google OAuth client JSON.")
             case .signInInProgress:
                 return String(localized: "Another Google sign-in is already in progress.")
             case .listenerUnavailable:
@@ -191,6 +200,30 @@ enum GmailOAuth {
             accessToken: accessToken,
             refreshToken: response.refresh_token ?? previousRefreshToken,
             expiresAt: expiresAt)
+    }
+
+    static func parseClientCredentialsJSON(_ data: Data) throws -> ClientCredentials {
+        struct Entry: Decodable {
+            let client_id: String?
+            let client_secret: String?
+        }
+        struct Wrapper: Decodable {
+            let installed: Entry?
+            let web: Entry?
+            let client_id: String?
+            let client_secret: String?
+        }
+        guard let wrapper = try? JSONDecoder().decode(Wrapper.self, from: data) else {
+            throw Failure.invalidCredentialsFile
+        }
+        let entry = wrapper.installed ?? wrapper.web
+        let clientID = (entry?.client_id ?? wrapper.client_id ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let clientSecret = (entry?.client_secret ?? wrapper.client_secret ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let credentials = ClientCredentials(clientID: clientID, clientSecret: clientSecret)
+        guard credentials.isConfigured else { throw Failure.invalidCredentialsFile }
+        return credentials
     }
 
     private static func formEncoded(_ pairs: [(String, String)]) -> Data {

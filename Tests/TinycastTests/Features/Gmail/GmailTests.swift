@@ -240,6 +240,42 @@ struct GmailTests {
             GmailMenuBarFormat.accessibilityDescription(unreadCount: 3, accountCount: 2)
                 == "Gmail — 3 unread emails")
     }
+
+    @Test func parseClientCredentialsJSONSupportsInstalledAndFlatFormats() throws {
+        let installed = Data(
+            """
+            {"installed":{"client_id":"  id-1.apps.googleusercontent.com  ","client_secret":"  sec-1  "}}
+            """.utf8)
+        let parsedInstalled = try GmailOAuth.parseClientCredentialsJSON(installed)
+        #expect(parsedInstalled.clientID == "id-1.apps.googleusercontent.com")
+        #expect(parsedInstalled.clientSecret == "sec-1")
+
+        let noSecret = Data(
+            """
+            {"installed":{"client_id":"id-2.apps.googleusercontent.com"}}
+            """.utf8)
+        let parsedNoSecret = try GmailOAuth.parseClientCredentialsJSON(noSecret)
+        #expect(parsedNoSecret.clientID == "id-2.apps.googleusercontent.com")
+        #expect(parsedNoSecret.clientSecret == "")
+
+        let flat = Data(
+            """
+            {"client_id":"id-3.apps.googleusercontent.com","client_secret":"sec-3"}
+            """.utf8)
+        let parsedFlat = try GmailOAuth.parseClientCredentialsJSON(flat)
+        #expect(parsedFlat.clientID == "id-3.apps.googleusercontent.com")
+        #expect(parsedFlat.clientSecret == "sec-3")
+
+        let emptyID = Data(#"{"installed":{"client_id":"   "}}"#.utf8)
+        #expect(throws: GmailOAuth.Failure.invalidCredentialsFile) {
+            _ = try GmailOAuth.parseClientCredentialsJSON(emptyID)
+        }
+
+        let malformed = Data("not json".utf8)
+        #expect(throws: GmailOAuth.Failure.invalidCredentialsFile) {
+            _ = try GmailOAuth.parseClientCredentialsJSON(malformed)
+        }
+    }
 }
 
 @MainActor
