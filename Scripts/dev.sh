@@ -2,6 +2,8 @@
 # Build and launch the local Debug channel (Tinycast Dev.app).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+unset CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH OBJC_INCLUDE_PATH
 
 xcodebuild build \
   -project Tinycast.xcodeproj \

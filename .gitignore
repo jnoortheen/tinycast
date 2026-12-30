@@ -69,3 +69,5 @@ website/media/
 
 # A signer's own build settings: identity, team, iCloud entitlements, profile.
 Config/Local.xcconfig
+
+.openidea/
