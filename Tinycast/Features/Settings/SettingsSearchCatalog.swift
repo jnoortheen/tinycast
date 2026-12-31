@@ -109,7 +109,8 @@ enum SettingsSearchCatalog {
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
         + windowManagement
-        + navigation + pomodoro + notes + calendar + gmail + emoji + ai + quickActions + brew + dictation
+        + navigation + pomodoro + processMonitor + notes + calendar + gmail + emoji + ai
+        + quickActions + brew + dictation
         + extensions
         + backup + about
 
@@ -570,6 +571,30 @@ enum SettingsSearchCatalog {
             keywords: ["shortcut", "hotkey", "alias", "launcher"])
     ]
 
+    private static let processMonitor: [SettingsSearchEntry] = [
+        .init(
+            pane: .processMonitor,
+            keywords: ["processes", "activity monitor", "cpu", "memory", "ram", "ports", "kill", "pid"]),
+        .init(
+            .processMonitorDisplay, "Polling interval",
+            keywords: ["refresh", "seconds", "live", "update", "frequency", "rate"]),
+        .init(
+            .processMonitorDisplay, "Group by application",
+            keywords: ["group", "grouped", "flat", "apps", "sections"]),
+        .init(
+            .processMonitorDisplay, "Start groups collapsed",
+            keywords: ["collapse", "fold", "compact", "summary"]),
+        .init(
+            .processMonitorDisplay, "Default sort order",
+            keywords: ["sort", "cpu", "memory", "port", "name", "pid"]),
+        .init(
+            .processMonitorDisplay, "Default filter",
+            keywords: ["filter", "applications", "ports", "listening", "background"]),
+        .init(
+            group: .processMonitorCommands, "Process Monitor commands",
+            keywords: ["shortcut", "hotkey", "alias", "launcher"])
+    ]
+
     private static let gmail: [SettingsSearchEntry] = [
         .init(
             pane: .gmail,
@@ -794,10 +819,7 @@ enum SettingsSearchCatalog {
             keywords: ["events", "privacy", "grant", "eventkit"]),
         .init(
             .permissionsMicrophone, "Microphone",
-            keywords: ["dictation", "recording", "privacy", "grant"]),
-        .init(
-            .permissionsScreenRecording, "Screen Recording",
-            keywords: ["alttab", "thumbnails", "screenshots", "window previews", "privacy", "grant"])
+            keywords: ["dictation", "recording", "privacy", "grant"])
     ]
 
     private static let iCloudSync: [SettingsSearchEntry] = [

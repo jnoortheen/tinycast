@@ -27,6 +27,7 @@ struct SettingsDetailView: View {
             case .snippets: SnippetsSettingsView()
             case .navigation: NavigationSettingsView()
             case .pomodoro: PomodoroSettingsView()
+            case .processMonitor: ProcessMonitorSettingsView()
             case .windowManagement: WindowManagementSettingsView()
             case .clipboard: ClipboardSettingsView()
             case .emoji: EmojiSettingsView()

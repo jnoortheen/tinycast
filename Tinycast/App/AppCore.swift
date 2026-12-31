@@ -1061,7 +1061,14 @@ final class AppCore {
         track({ _ = $0.pomodoroEnabled }, reproject: { $0.pomodoroCoordinator.applyEnabled() })
         track({ _ = $0.gmailEnabled }, reproject: { $0.gmailCoordinator.applyEnabled() })
         track({ _ = $0.gmailShowInMenuBar }, reproject: { $0.gmailCoordinator.applyMenuBarSetting() })
+        track({ _ = $0.gmailCheckChats }, reproject: { $0.gmailCoordinator.applyCheckChatsSetting() })
         track({ _ = $0.gmailPollIntervalMinutes }, reproject: { $0.gmailCoordinator.applyPollInterval() })
+        track(
+            { _ = $0.processMonitorPollIntervalSeconds },
+            reproject: { $0.processMonitorCoordinator.applySettings() })
+        track(
+            { _ = $0.processMonitorGroupByDefault },
+            reproject: { $0.processMonitorCoordinator.applySettings() })
         track({ _ = $0.brewCustomPath }, reproject: { $0.brewCoordinator.customPathChanged() })
         track(
             extensionCoordinator, { _ = $0.listingKey },

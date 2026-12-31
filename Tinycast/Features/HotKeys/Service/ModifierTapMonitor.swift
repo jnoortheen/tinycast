@@ -41,8 +41,9 @@ final class ModifierTapMonitor: HealthCheckable {
 
         static let session = Installer(
             create: { mask, callback, userInfo in
+                guard Permissions.hasInputMonitoring() else { return nil }
                 // Appended, so HyperKeyTap's rewrite lands first.
-                CGEvent.tapCreate(
+                return CGEvent.tapCreate(
                     tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
                     eventsOfInterest: mask, callback: callback, userInfo: userInfo)
             },

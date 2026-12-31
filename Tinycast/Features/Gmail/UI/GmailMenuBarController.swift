@@ -16,7 +16,11 @@ final class GmailMenuBarController: NSObject, NSMenuDelegate, GmailMenuBarContro
         status.autosaveName = "Gmail"
         menu.delegate = self
         menu.autoenablesItems = false
-        status.menu = menu
+        if let button = status.button {
+            button.target = self
+            button.action = #selector(click(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
         observe()
     }
 
@@ -162,6 +166,16 @@ final class GmailMenuBarController: NSObject, NSMenuDelegate, GmailMenuBarContro
         item.target = self
         item.image = NSImage(systemSymbolName: systemImage, accessibilityDescription: nil)
         return item
+    }
+
+    @objc private func click(_ sender: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent,
+            event.type == .rightMouseUp || !event.modifierFlags.isDisjoint(with: [.control, .option])
+        else { return coordinator.show() }
+        // Attached only for this click, so a plain click stays free to open Gmail directly.
+        status.menu = menu
+        sender.performClick(nil)
+        status.menu = nil
     }
 
     @objc private func openAccount(_ sender: NSMenuItem) {

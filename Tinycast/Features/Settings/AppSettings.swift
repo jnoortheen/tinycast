@@ -552,8 +552,52 @@ final class AppSettings {
         didSet { defaults.set(gmailShowInMenuBar, forKey: Key.gmailShowInMenuBar.rawValue) }
     }
 
+    var gmailCheckChats: Bool {
+        didSet { defaults.set(gmailCheckChats, forKey: Key.gmailCheckChats.rawValue) }
+    }
+
     var gmailPollIntervalMinutes: Int {
         didSet { defaults.set(gmailPollIntervalMinutes, forKey: Key.gmailPollIntervalMinutes.rawValue) }
+    }
+
+    var processMonitorPollIntervalSeconds: Int {
+        didSet {
+            defaults.set(
+                processMonitorPollIntervalSeconds,
+                forKey: Key.processMonitorPollIntervalSeconds.rawValue)
+        }
+    }
+
+    var processMonitorGroupByDefault: Bool {
+        didSet {
+            defaults.set(
+                processMonitorGroupByDefault,
+                forKey: Key.processMonitorGroupByDefault.rawValue)
+        }
+    }
+
+    var processMonitorCollapseGroupsByDefault: Bool {
+        didSet {
+            defaults.set(
+                processMonitorCollapseGroupsByDefault,
+                forKey: Key.processMonitorCollapseGroupsByDefault.rawValue)
+        }
+    }
+
+    var processMonitorDefaultSort: ProcessMonitorSort {
+        didSet {
+            defaults.set(
+                processMonitorDefaultSort.rawValue,
+                forKey: Key.processMonitorDefaultSort.rawValue)
+        }
+    }
+
+    var processMonitorDefaultFilter: ProcessMonitorFilter {
+        didSet {
+            defaults.set(
+                processMonitorDefaultFilter.rawValue,
+                forKey: Key.processMonitorDefaultFilter.rawValue)
+        }
     }
 
     var pomodoroConfiguration: PomodoroConfiguration {
@@ -983,7 +1027,15 @@ final class AppSettings {
         case .pomodoroPersistentAlert: adopt(\.pomodoroPersistentAlert, from: stored)
         case .gmailEnabled: adopt(\.gmailEnabled, from: stored)
         case .gmailShowInMenuBar: adopt(\.gmailShowInMenuBar, from: stored)
+        case .gmailCheckChats: adopt(\.gmailCheckChats, from: stored)
         case .gmailPollIntervalMinutes: adopt(\.gmailPollIntervalMinutes, from: stored)
+        case .processMonitorPollIntervalSeconds:
+            adopt(\.processMonitorPollIntervalSeconds, from: stored)
+        case .processMonitorGroupByDefault: adopt(\.processMonitorGroupByDefault, from: stored)
+        case .processMonitorCollapseGroupsByDefault:
+            adopt(\.processMonitorCollapseGroupsByDefault, from: stored)
+        case .processMonitorDefaultSort: adopt(\.processMonitorDefaultSort, from: stored)
+        case .processMonitorDefaultFilter: adopt(\.processMonitorDefaultFilter, from: stored)
         case .windowManagementEnabled: adopt(\.windowManagementEnabled, from: stored)
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
@@ -1347,12 +1399,31 @@ final class AppSettings {
         gmailShowInMenuBar =
             defaults.object(forKey: Key.gmailShowInMenuBar.rawValue) == nil
             || defaults.bool(forKey: Key.gmailShowInMenuBar.rawValue)
+        gmailCheckChats = defaults.bool(forKey: Key.gmailCheckChats.rawValue)
         let storedGmailPoll = defaults.object(forKey: Key.gmailPollIntervalMinutes.rawValue) as? Int
         gmailPollIntervalMinutes = min(
             max(
                 storedGmailPoll ?? GmailConfiguration.defaultPollIntervalMinutes,
                 GmailConfiguration.pollIntervalMinutesRange.lowerBound),
             GmailConfiguration.pollIntervalMinutesRange.upperBound)
+        let storedProcessPoll =
+            defaults.object(forKey: Key.processMonitorPollIntervalSeconds.rawValue) as? Int
+        processMonitorPollIntervalSeconds = min(
+            max(
+                storedProcessPoll ?? ProcessMonitorConfiguration.defaultPollIntervalSeconds,
+                ProcessMonitorConfiguration.pollIntervalSecondsRange.lowerBound),
+            ProcessMonitorConfiguration.pollIntervalSecondsRange.upperBound)
+        processMonitorGroupByDefault =
+            defaults.object(forKey: Key.processMonitorGroupByDefault.rawValue) == nil
+            || defaults.bool(forKey: Key.processMonitorGroupByDefault.rawValue)
+        processMonitorCollapseGroupsByDefault =
+            defaults.bool(forKey: Key.processMonitorCollapseGroupsByDefault.rawValue)
+        processMonitorDefaultSort =
+            defaults.string(forKey: Key.processMonitorDefaultSort.rawValue)
+            .flatMap(ProcessMonitorSort.init(rawValue:)) ?? .cpu
+        processMonitorDefaultFilter =
+            defaults.string(forKey: Key.processMonitorDefaultFilter.rawValue)
+            .flatMap(ProcessMonitorFilter.init(rawValue:)) ?? .all
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =
             defaults.object(forKey: Key.windowManagementShowInLauncher.rawValue) == nil

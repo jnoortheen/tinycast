@@ -227,4 +227,179 @@ enum GmailAPIParser {
             of: "\n{3,}", with: "\n\n", options: .regularExpression)
         return collapsed.trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    // MARK: - Google Chat
+
+    struct ChatSpace: Equatable, Sendable {
+        let name: String
+        let displayName: String
+        let spaceType: String
+        let lastActiveTime: Date?
+        let spaceURI: String?
+
+        var spaceID: String {
+            name.hasPrefix("spaces/") ? String(name.dropFirst("spaces/".count)) : name
+        }
+
+        var title: String {
+            let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+            switch spaceType {
+            case "DM": return String(localized: "Direct Message")
+            case "GROUP_CHAT": return String(localized: "Group Chat")
+            default: return String(localized: "Google Chat")
+            }
+        }
+    }
+
+    struct ChatMessage: Equatable, Sendable {
+        let name: String
+        let senderName: String
+        let text: String
+        let createTime: Date?
+    }
+
+    static func parseChatSpaces(_ data: Data) throws -> [ChatSpace] {
+        struct RawSpace: Decodable {
+            let name: String
+            let displayName: String?
+            let spaceType: String?
+            let lastActiveTime: String?
+            let spaceUri: String?
+        }
+        struct Response: Decodable {
+            let spaces: [RawSpace]?
+        }
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        return (response.spaces ?? []).map { raw in
+            ChatSpace(
+                name: raw.name,
+                displayName: raw.displayName ?? "",
+                spaceType: raw.spaceType ?? "",
+                lastActiveTime: parseRFC3339Date(raw.lastActiveTime),
+                spaceURI: raw.spaceUri)
+        }
+    }
+
+    static func parseSpaceReadTime(_ data: Data) throws -> Date? {
+        struct Response: Decodable {
+            let lastReadTime: String?
+        }
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        return parseRFC3339Date(response.lastReadTime)
+    }
+
+    static func parseChatMessages(_ data: Data) throws -> [ChatMessage] {
+        struct RawSender: Decodable {
+            let displayName: String?
+            let name: String?
+        }
+        struct RawMessage: Decodable {
+            let name: String
+            let sender: RawSender?
+            let text: String?
+            let formattedText: String?
+            let createTime: String?
+        }
+        struct Response: Decodable {
+            let messages: [RawMessage]?
+        }
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        return (response.messages ?? []).map { raw in
+            let body = (raw.text ?? raw.formattedText ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return ChatMessage(
+                name: raw.name,
+                senderName: raw.sender?.displayName ?? "",
+                text: body,
+                createTime: parseRFC3339Date(raw.createTime))
+        }
+    }
+
+    static func parseRFC3339Date(_ value: String?) -> Date? {
+        guard let value, !value.isEmpty else { return nil }
+        if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(value) {
+            return date
+        }
+        return try? Date.ISO8601FormatStyle().parse(value)
+    }
+
+    static func makeUnreadChatMessage(
+        space: ChatSpace,
+        messages: [ChatMessage],
+        lastReadTime: Date?,
+        accountID: UUID,
+        accountEmail: String
+    ) -> (message: GmailMessage, unreadCount: Int)? {
+        let unread: [ChatMessage]
+        if let lastReadTime {
+            unread = messages.filter { message in
+                guard let createTime = message.createTime else { return false }
+                return createTime > lastReadTime
+            }
+        } else {
+            unread = messages
+        }
+        let sorted = (unread.isEmpty ? messages : unread).sorted { lhs, rhs in
+            (lhs.createTime ?? .distantPast) > (rhs.createTime ?? .distantPast)
+        }
+        guard let latest = sorted.first else {
+            guard let active = space.lastActiveTime,
+                lastReadTime == nil || active > lastReadTime!
+            else { return nil }
+            let url = chatWebURL(spaceURI: space.spaceURI, accountEmail: accountEmail)
+            let fallback = GmailMessage(
+                kind: .chat,
+                messageID: "chat:\(space.spaceID)",
+                accountID: accountID,
+                accountEmail: accountEmail,
+                threadID: space.name,
+                subject: space.title,
+                senderName: space.title,
+                senderEmail: "",
+                snippet: String(localized: "Unread message in Google Chat"),
+                date: active,
+                isUnread: true,
+                labelIDs: ["CHAT", "UNREAD"],
+                bodyText: String(localized: "Unread message in Google Chat"),
+                customWebURL: url)
+            return (fallback, 1)
+        }
+        guard !unread.isEmpty
+            || (space.lastActiveTime != nil
+                && (lastReadTime == nil || space.lastActiveTime! > lastReadTime!))
+        else { return nil }
+        let url = chatWebURL(spaceURI: space.spaceURI, accountEmail: accountEmail)
+        let body = latest.text.isEmpty ? String(localized: "New message in Google Chat") : latest.text
+        let message = GmailMessage(
+            kind: .chat,
+            messageID: "chat:\(space.spaceID):\(latest.name)",
+            accountID: accountID,
+            accountEmail: accountEmail,
+            threadID: space.name,
+            subject: space.title,
+            senderName: latest.senderName.isEmpty ? space.title : latest.senderName,
+            senderEmail: "",
+            snippet: body,
+            date: latest.createTime ?? space.lastActiveTime ?? Date(),
+            isUnread: true,
+            labelIDs: ["CHAT", "UNREAD"],
+            bodyText: body,
+            customWebURL: url)
+        return (message, max(1, unread.count))
+    }
+
+    static func chatWebURL(spaceURI: String?, accountEmail: String) -> URL? {
+        let base = spaceURI.flatMap(URL.init(string:)) ?? URL(string: "https://chat.google.com")
+        guard let base, var components = URLComponents(url: base, resolvingAgainstBaseURL: false)
+        else {
+            return base
+        }
+        let trimmedEmail = accountEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedEmail.isEmpty else { return components.url }
+        var items = (components.queryItems ?? []).filter { $0.name.lowercased() != "authuser" }
+        items.append(URLQueryItem(name: "authuser", value: trimmedEmail))
+        components.queryItems = items
+        return components.url
+    }
 }

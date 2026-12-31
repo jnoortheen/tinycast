@@ -67,6 +67,8 @@ final class PaletteState {
     private(set) var queryRewriteToken = UUID()
     /// AppKit binds ⌘. to `cancelOperation:`, so the field editor eats it before `onKeyPress`.
     private(set) var pinChordToken = UUID()
+    /// AppKit binds ⌘⌫ to `deleteToBeginningOfLine:`, so the field editor eats it before `onKeyPress`.
+    private(set) var commandDeleteToken = UUID()
     /// Bumped when AppKit resolves ⌘1…⌘0 to a slot index from the physical number row.
     private(set) var favoriteSlotToken = UUID()
     private(set) var favoriteSlotIndex: Int?
@@ -243,6 +245,10 @@ final class PaletteState {
 
     func notePinChord() {
         pinChordToken = UUID()
+    }
+
+    func noteCommandDeleteChord() {
+        commandDeleteToken = UUID()
     }
 
     func noteMenuPresentation() {

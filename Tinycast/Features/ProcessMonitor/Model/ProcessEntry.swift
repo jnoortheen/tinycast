@@ -1,5 +1,10 @@
 import Foundation
 
+enum ProcessMonitorConfiguration {
+    static let pollIntervalSecondsRange = 1...30
+    static let defaultPollIntervalSeconds = 2
+}
+
 struct ProcessEntry: Identifiable, Equatable, Sendable {
     enum State: String, Sendable, Equatable {
         case running
@@ -172,7 +177,7 @@ struct ProcessAppGroup: Identifiable, Equatable, Sendable {
     let processes: [ProcessEntry]
 }
 
-enum ProcessMonitorFilter: String, CaseIterable, Identifiable, Sendable {
+enum ProcessMonitorFilter: String, CaseIterable, Codable, Identifiable, Sendable {
     case all
     case applications
     case myProcesses
@@ -216,7 +221,7 @@ enum ProcessMonitorFilter: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-enum ProcessMonitorSort: String, CaseIterable, Identifiable, Sendable {
+enum ProcessMonitorSort: String, CaseIterable, Codable, Identifiable, Sendable {
     case cpu
     case memory
     case port

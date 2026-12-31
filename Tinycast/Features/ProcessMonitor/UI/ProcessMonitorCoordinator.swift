@@ -22,7 +22,31 @@ final class ProcessMonitorCoordinator {
     }
 
     func prepare() {
-        session.open()
+        let settings = core.settings
+        core.palette.processMonitorFilter = settings.processMonitorDefaultFilter
+        session.open(
+            pollIntervalSeconds: settings.processMonitorPollIntervalSeconds,
+            isGrouped: settings.processMonitorGroupByDefault,
+            collapseGroupsByDefault: settings.processMonitorCollapseGroupsByDefault,
+            defaultSort: settings.processMonitorDefaultSort)
+    }
+
+    func applySettings() {
+        let settings = core.settings
+        session.updatePollInterval(settings.processMonitorPollIntervalSeconds)
+        if session.isGrouped != settings.processMonitorGroupByDefault {
+            session.isGrouped = settings.processMonitorGroupByDefault
+            if !session.isGrouped { session.expandAllGroups() }
+        }
+    }
+
+    func openSettings() {
+        paletteCoordinator.hidePalette(restoreFocus: false)
+        core.settingsCoordinator.show(SettingsRequest(tab: .processMonitor))
+    }
+
+    func toggleGrouping() {
+        session.toggleGrouping()
     }
 
     func refresh() {

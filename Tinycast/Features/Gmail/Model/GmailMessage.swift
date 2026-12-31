@@ -1,9 +1,15 @@
 import Foundation
 
 struct GmailMessage: Codable, Equatable, Identifiable, Hashable, Sendable {
+    enum Kind: String, Codable, Equatable, Hashable, Sendable {
+        case email
+        case chat
+    }
+
     /// Composite key across accounts so identical message IDs cannot collide.
     var id: String { "\(accountID.uuidString):\(messageID)" }
 
+    let kind: Kind
     let messageID: String
     let accountID: UUID
     let accountEmail: String
@@ -16,18 +22,57 @@ struct GmailMessage: Codable, Equatable, Identifiable, Hashable, Sendable {
     var isUnread: Bool
     var labelIDs: [String]
     var bodyText: String?
+    let customWebURL: URL?
+
+    init(
+        kind: Kind = .email,
+        messageID: String,
+        accountID: UUID,
+        accountEmail: String,
+        threadID: String,
+        subject: String,
+        senderName: String,
+        senderEmail: String,
+        snippet: String,
+        date: Date,
+        isUnread: Bool,
+        labelIDs: [String],
+        bodyText: String? = nil,
+        customWebURL: URL? = nil
+    ) {
+        self.kind = kind
+        self.messageID = messageID
+        self.accountID = accountID
+        self.accountEmail = accountEmail
+        self.threadID = threadID
+        self.subject = subject
+        self.senderName = senderName
+        self.senderEmail = senderEmail
+        self.snippet = snippet
+        self.date = date
+        self.isUnread = isUnread
+        self.labelIDs = labelIDs
+        self.bodyText = bodyText
+        self.customWebURL = customWebURL
+    }
+
+    var isChat: Bool { kind == .chat }
 
     var senderDisplay: String {
         let trimmed = senderName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? senderEmail : trimmed
+        if !trimmed.isEmpty { return trimmed }
+        if !senderEmail.isEmpty { return senderEmail }
+        return displaySubject
     }
 
     var displaySubject: String {
         let trimmed = subject.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? String(localized: "(No subject)") : trimmed
+        if !trimmed.isEmpty { return trimmed }
+        return isChat ? String(localized: "Google Chat") : String(localized: "(No subject)")
     }
 
     var webURL: URL? {
+        if let customWebURL { return customWebURL }
         var components = URLComponents()
         components.scheme = "https"
         components.host = "mail.google.com"

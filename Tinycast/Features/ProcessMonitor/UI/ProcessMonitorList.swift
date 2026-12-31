@@ -2,7 +2,9 @@ import SwiftUI
 
 struct ProcessMonitorList: View {
     @Environment(\.metrics) private var metrics
+    let isGrouped: Bool
     let groups: [ProcessAppGroup]
+    let flatProcesses: [ProcessEntry]
     let collapsedGroupIDs: Set<String>
     let isSearching: Bool
     let selectedID: ProcessMonitorRow.ID?
@@ -13,6 +15,7 @@ struct ProcessMonitorList: View {
     let onToggleGroup: (String) -> Void
 
     private var firstRowID: ProcessMonitorRow.ID? {
+        if !isGrouped { return flatProcesses.first?.id }
         guard let first = groups.first else { return nil }
         if !isSearching && collapsedGroupIDs.contains(first.id) {
             return "group:\(first.id)"
@@ -28,43 +31,61 @@ struct ProcessMonitorList: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-                        let isCollapsed = !isSearching && collapsedGroupIDs.contains(group.id)
-                        if isCollapsed {
-                            let row = ProcessMonitorRow.group(group)
-                            CollapsedGroupRow(
-                                group: group, selected: row.id == selectedID,
-                                onToggle: { onToggleGroup(group.id) }
-                            )
-                            .selectionFrame(row.id == selectedID)
-                            .contentShape(Rectangle())
-                            .onTapGesture { onSelectRow(row) }
-                            .simultaneousGesture(
-                                TapGesture(count: 2).onEnded {
-                                    onSelectRow(row)
-                                    onActivateRow(row)
+                    if !isGrouped {
+                        ForEach(flatProcesses) { process in
+                            let row = ProcessMonitorRow.process(process)
+                            ProcessMonitorRowView(process: process, selected: row.id == selectedID)
+                                .selectionFrame(row.id == selectedID)
+                                .contentShape(Rectangle())
+                                .onTapGesture { onSelectRow(row) }
+                                .simultaneousGesture(
+                                    TapGesture(count: 2).onEnded {
+                                        onSelectRow(row)
+                                        onActivateRow(row)
+                                    }
+                                )
+                                .onRightClick { onActionsRow(row) }
+                        }
+                    } else {
+                        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+                            let isCollapsed = !isSearching && collapsedGroupIDs.contains(group.id)
+                            if isCollapsed {
+                                let row = ProcessMonitorRow.group(group)
+                                CollapsedGroupRow(
+                                    group: group, selected: row.id == selectedID,
+                                    onToggle: { onToggleGroup(group.id) }
+                                )
+                                .selectionFrame(row.id == selectedID)
+                                .contentShape(Rectangle())
+                                .onTapGesture { onSelectRow(row) }
+                                .simultaneousGesture(
+                                    TapGesture(count: 2).onEnded {
+                                        onSelectRow(row)
+                                        onActivateRow(row)
+                                    }
+                                )
+                                .onRightClick { onActionsRow(row) }
+                            } else {
+                                ProcessGroupHeader(
+                                    title: sectionTitle(for: group),
+                                    isFirst: index == 0,
+                                    canCollapse: !isSearching,
+                                    onCollapse: { onToggleGroup(group.id) })
+                                ForEach(group.processes) { process in
+                                    let row = ProcessMonitorRow.process(process)
+                                    ProcessMonitorRowView(
+                                        process: process, selected: row.id == selectedID)
+                                        .selectionFrame(row.id == selectedID)
+                                        .contentShape(Rectangle())
+                                        .onTapGesture { onSelectRow(row) }
+                                        .simultaneousGesture(
+                                            TapGesture(count: 2).onEnded {
+                                                onSelectRow(row)
+                                                onActivateRow(row)
+                                            }
+                                        )
+                                        .onRightClick { onActionsRow(row) }
                                 }
-                            )
-                            .onRightClick { onActionsRow(row) }
-                        } else {
-                            ProcessGroupHeader(
-                                title: sectionTitle(for: group),
-                                isFirst: index == 0,
-                                canCollapse: !isSearching,
-                                onCollapse: { onToggleGroup(group.id) })
-                            ForEach(group.processes) { process in
-                                let row = ProcessMonitorRow.process(process)
-                                ProcessMonitorRowView(process: process, selected: row.id == selectedID)
-                                    .selectionFrame(row.id == selectedID)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture { onSelectRow(row) }
-                                    .simultaneousGesture(
-                                        TapGesture(count: 2).onEnded {
-                                            onSelectRow(row)
-                                            onActivateRow(row)
-                                        }
-                                    )
-                                    .onRightClick { onActionsRow(row) }
                             }
                         }
                     }

@@ -301,6 +301,63 @@ struct ProcessMonitorTests {
         #expect(inspection.sockets.contains { $0.kind == .tcpListen && $0.localPort == port })
     }
 
+    @Test func flatProcessesSortAcrossGroupsByCPU() {
+        let lowApp = makeProcess(
+            pid: 10, name: "Safari", command: "/Applications/Safari.app/Contents/MacOS/Safari",
+            appName: "Safari", bundleID: "com.apple.Safari", bundlePath: "/Applications/Safari.app",
+            cpu: 5, memory: 100)
+        let highBg = makeProcess(
+            pid: 20, name: "clang", command: "/usr/bin/clang", appName: nil, bundleID: nil,
+            bundlePath: nil, cpu: 85, memory: 100)
+        let midApp = makeProcess(
+            pid: 30, name: "Xcode", command: "/Applications/Xcode.app/Contents/MacOS/Xcode",
+            appName: "Xcode", bundleID: "com.apple.dt.Xcode", bundlePath: "/Applications/Xcode.app",
+            cpu: 40, memory: 100)
+
+        let flat = ProcessGrouping.flatProcesses(
+            [lowApp, highBg, midApp], currentUID: 501, query: "", filter: .all, sort: .cpu)
+        #expect(flat.map(\.pid) == [20, 30, 10])
+    }
+
+    @Test @MainActor func sessionAppliesPollingGroupingAndCollapseDefaults() {
+        let entry1 = makeProcess(
+            pid: 10, name: "Safari", command: "/Applications/Safari.app/Contents/MacOS/Safari",
+            appName: "Safari", bundleID: "com.apple.Safari", bundlePath: "/Applications/Safari.app",
+            cpu: 10, memory: 100)
+        let entry2 = makeProcess(
+            pid: 20, name: "node", command: "/usr/local/bin/node", appName: nil, bundleID: nil,
+            bundlePath: nil, cpu: 50, memory: 200)
+        let snapshot = ProcessSampleSnapshot(
+            wallTimeTicks: 1, entries: [entry1, entry2], cpuTicksByPID: [:], diskIOByPID: [:],
+            identitiesByPID: [:])
+        let session = ProcessMonitorSession(
+            environment: .init(
+                currentUID: { 501 },
+                sample: { _ in snapshot },
+                inspect: { pid in ProcessInspection(pid: pid, workingDirectory: nil, sockets: []) }
+            ))
+
+        session.open(
+            pollIntervalSeconds: 5, isGrouped: false, collapseGroupsByDefault: true,
+            defaultSort: .memory)
+        #expect(session.pollIntervalSeconds == 5)
+        #expect(!session.isGrouped)
+        #expect(session.sortOrder == ProcessMonitorSort.memory)
+
+        session.updatePollInterval(99)
+        #expect(
+            session.pollIntervalSeconds
+                == ProcessMonitorConfiguration.pollIntervalSecondsRange.upperBound)
+        session.updatePollInterval(0)
+        #expect(
+            session.pollIntervalSeconds
+                == ProcessMonitorConfiguration.pollIntervalSecondsRange.lowerBound)
+
+        session.toggleGrouping()
+        #expect(session.isGrouped)
+        session.stop()
+    }
+
     private func makeProcess(
         pid: Int32, ppid: Int32 = 1, uid: UInt32 = 501, name: String, command: String,
         appName: String?, bundleID: String?, bundlePath: String?, isRunningApp: Bool = false,

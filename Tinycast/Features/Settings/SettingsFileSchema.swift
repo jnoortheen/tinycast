@@ -171,11 +171,26 @@ enum SettingsFileSchema {
         case .pomodoroCommands: return launcher.commandsBinding(for: key, owner: .pomodoro)
         case .gmailEnabled: return bind(settings, \.gmailEnabled)
         case .gmailShowInMenuBar: return bind(settings, \.gmailShowInMenuBar)
+        case .gmailCheckChats: return bind(settings, \.gmailCheckChats)
         case .gmailPollIntervalMinutes:
             return bind(settings, \.gmailPollIntervalMinutes) {
                 GmailConfiguration.pollIntervalMinutesRange.contains($0) ? $0 : nil
             }
         case .gmailCommands: return launcher.commandsBinding(for: key, owner: .gmail)
+        case .processMonitorPollIntervalSeconds:
+            return bind(settings, \.processMonitorPollIntervalSeconds) {
+                ProcessMonitorConfiguration.pollIntervalSecondsRange.contains($0) ? $0 : nil
+            }
+        case .processMonitorGroupByDefault:
+            return bind(settings, \.processMonitorGroupByDefault)
+        case .processMonitorCollapseGroupsByDefault:
+            return bind(settings, \.processMonitorCollapseGroupsByDefault)
+        case .processMonitorDefaultSort:
+            return bind(settings, \.processMonitorDefaultSort)
+        case .processMonitorDefaultFilter:
+            return bind(settings, \.processMonitorDefaultFilter)
+        case .processMonitorCommands:
+            return launcher.commandsBinding(for: key, owner: .processMonitor)
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
             return bind(settings, \.windowManagementShowInLauncher)
@@ -365,3 +380,6 @@ extension HideCurrentEvent: SettingsFileToken {
         }
     }
 }
+
+extension ProcessMonitorSort: SettingsFileRawValue {}
+extension ProcessMonitorFilter: SettingsFileRawValue {}

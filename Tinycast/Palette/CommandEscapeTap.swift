@@ -33,7 +33,8 @@ final class CommandEscapeTap {
 
         static let hid = Installer(
             create: {
-                CGEvent.tapCreate(
+                guard Permissions.isAccessibilityTrusted() else { return nil }
+                return CGEvent.tapCreate(
                     tap: $0, place: $1, options: $2, eventsOfInterest: $3, callback: $4, userInfo: $5)
             },
             enable: { CGEvent.tapEnable(tap: $0, enable: $1) })

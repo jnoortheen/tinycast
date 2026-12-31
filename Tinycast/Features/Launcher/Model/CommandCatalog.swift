@@ -61,6 +61,7 @@ extension SettingsTab {
         case .snippets: [.searchSnippets, .createSnippet]
         case .navigation: [.switchWindows, .switchWindowsBackwards, .searchMenuItems]
         case .pomodoro: [.pomodoro, .togglePomodoro, .skipPomodoroPhase, .resetPomodoro]
+        case .processMonitor: [.processMonitor]
         case .windowManagement:
             [
                 .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,

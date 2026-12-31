@@ -2,8 +2,8 @@ enum SettingsTab: CaseIterable, Identifiable {
     case general, iCloudSync, applications, systemSettings, systemActions, commands, quicklinks,
         appleShortcuts,
         fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, pomodoro,
-        notes, calendar, gmail, emoji, dictation, ai, quickActions, brew, extensions, permissions, backup,
-        about
+        processMonitor, notes, calendar, gmail, emoji, dictation, ai, quickActions, brew, extensions,
+        permissions, backup, about
     /// The case, never an index: a selectable `List` flattens section and row IDs together.
     var id: Self { self }
 
@@ -31,6 +31,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .windowManagement: "window-management"
         case .navigation: "navigation"
         case .pomodoro: "pomodoro"
+        case .processMonitor: "process-monitor"
         case .notes: "notes"
         case .calendar: "calendar"
         case .gmail: "gmail"
@@ -68,6 +69,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .snippets: return String(localized: "Snippets")
         case .navigation: return String(localized: "Navigation")
         case .pomodoro: return String(localized: "Pomodoro")
+        case .processMonitor: return String(localized: "Process Monitor")
         case .windowManagement: return String(localized: "Window Management")
         case .clipboard: return String(localized: "Clipboard")
         case .emoji: return String(localized: "Emoji & Symbols")
@@ -101,6 +103,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .snippets: return "curlybraces"
         case .navigation: return "arrow.left.arrow.right"
         case .pomodoro: return "timer"
+        case .processMonitor: return "waveform.path.ecg"
         case .windowManagement: return "macwindow"
         case .clipboard: return "list.clipboard.fill"
         case .emoji: return "face.smiling.inverse"
@@ -115,7 +118,7 @@ enum SettingsTab: CaseIterable, Identifiable {
     var tint: IconTint {
         switch self {
         case .general, .systemSettings, .fallbacks, .about: return .gray
-        case .commands, .navigation: return .graphite
+        case .commands, .navigation, .processMonitor: return .graphite
         case .permissions, .quicklinks, .fileSearch, .gmail: return .blue
         case .applications, .iCloudSync, .backup: return .cyan
         case .windowManagement: return .mint
@@ -158,7 +161,8 @@ enum SettingsSection: CaseIterable, Identifiable {
             // Everyday tools first; AI is an opt-in extra.
             return [
                 .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .pomodoro,
-                .notes, .calendar, .gmail, .emoji, .dictation, .ai, .quickActions, .brew, .extensions
+                .processMonitor, .notes, .calendar, .gmail, .emoji, .dictation, .ai, .quickActions,
+                .brew, .extensions
             ]
         case .advanced: return [.backup, .about]
         }

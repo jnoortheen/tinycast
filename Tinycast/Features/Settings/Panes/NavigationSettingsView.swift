@@ -1,12 +1,9 @@
-import Combine
 import SwiftUI
 
 /// Moving somewhere — a window, a menu item — rather than changing something. Two features,
 /// one switch, so the pane lives here rather than inside either of them.
 struct NavigationSettingsView: View {
     @Environment(AppSettings.self) private var settings
-    @State private var screenRecording = Permissions.hasScreenRecording()
-    private let refreshTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         @Bindable var settings = settings
@@ -56,11 +53,6 @@ struct NavigationSettingsView: View {
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.navigation)
-        .onAppear { screenRecording = Permissions.hasScreenRecording() }
-        .onReceive(refreshTimer) { _ in
-            let current = Permissions.hasScreenRecording()
-            if current != screenRecording { screenRecording = current }
-        }
     }
 
     @ViewBuilder
@@ -92,20 +84,6 @@ struct NavigationSettingsView: View {
 
                 Toggle(isOn: settings.altTabShowThumbnails) {
                     SettingsRowTitle(.navigationAltTab, "Show window previews")
-                }
-
-                if settings.wrappedValue.altTabShowThumbnails && !screenRecording {
-                    LabeledContent {
-                        Button("Grant Access…") {
-                            if !Permissions.requestScreenRecording() {
-                                Permissions.openScreenRecordingSettings()
-                            }
-                            screenRecording = Permissions.hasScreenRecording()
-                        }
-                    } label: {
-                        Text("Screen Recording permission is required for live window previews.")
-                            .foregroundStyle(.secondary)
-                    }
                 }
 
                 Picker(selection: settings.altTabScreenTarget) {

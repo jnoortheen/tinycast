@@ -4,14 +4,25 @@ enum GmailOAuth {
     static let authorizeEndpoint = "https://accounts.google.com/o/oauth2/v2/auth"
     static let tokenEndpoint = "https://oauth2.googleapis.com/token"
     static let scope = "https://www.googleapis.com/auth/gmail.modify"
+    static let chatScopes = [
+        "https://www.googleapis.com/auth/chat.spaces.readonly",
+        "https://www.googleapis.com/auth/chat.messages.readonly",
+        "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+    ]
     static let redirectURI = "http://127.0.0.1:4963/callback"
     static let callbackPort: UInt16 = 4963
     static let consoleGmailAPIURL = URL(
         string: "https://console.cloud.google.com/apis/library/gmail.googleapis.com")!
+    static let consoleChatAPIURL = URL(
+        string: "https://console.cloud.google.com/apis/library/chat.googleapis.com")!
     static let consoleConsentURL = URL(
         string: "https://console.cloud.google.com/auth/audience")!
     static let consoleCredentialsURL = URL(
         string: "https://console.cloud.google.com/apis/credentials")!
+
+    static func scope(includeChats: Bool) -> String {
+        includeChats ? ([scope] + chatScopes).joined(separator: " ") : scope
+    }
 
     static func redirectURI(port: UInt16) -> String {
         "http://127.0.0.1:\(port)/callback"
@@ -97,7 +108,8 @@ enum GmailOAuth {
         redirectURI: String = Self.redirectURI,
         challenge: String,
         state: String,
-        loginHint: String? = nil
+        loginHint: String? = nil,
+        includeChats: Bool = false
     ) throws -> URL {
         guard var components = URLComponents(string: authorizeEndpoint) else {
             throw Failure.network
@@ -106,7 +118,7 @@ enum GmailOAuth {
             URLQueryItem(name: "client_id", value: clientID),
             URLQueryItem(name: "redirect_uri", value: redirectURI),
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "scope", value: scope),
+            URLQueryItem(name: "scope", value: scope(includeChats: includeChats)),
             URLQueryItem(name: "code_challenge", value: challenge),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
             URLQueryItem(name: "state", value: state),

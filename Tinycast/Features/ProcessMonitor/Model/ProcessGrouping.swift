@@ -52,6 +52,21 @@ enum ProcessGrouping {
         return sortGroups(groups, by: sort)
     }
 
+    static func flatProcesses(
+        _ processes: [ProcessEntry], currentUID: UInt32, query: String, filter: ProcessMonitorFilter,
+        sort: ProcessMonitorSort
+    ) -> [ProcessEntry] {
+        let tokens = query
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(whereSeparator: \.isWhitespace)
+            .map(String.init)
+        let filtered = processes.filter { entry in
+            matchesFilter(entry, filter: filter, currentUID: currentUID)
+                && matchesQuery(entry, tokens: tokens)
+        }
+        return sortProcesses(filtered, by: sort)
+    }
+
     static func rows(
         from groups: [ProcessAppGroup], collapsedGroupIDs: Set<String>, query: String
     ) -> [ProcessMonitorRow] {

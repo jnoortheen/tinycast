@@ -70,6 +70,10 @@ struct GmailSettingsView: View {
                 SettingsRowTitle(.gmailSync, "Show unread count in menu bar")
                 Text("Displays a menu bar icon with the total unread count across enabled accounts.")
             }
+            Toggle(isOn: settings.gmailCheckChats) {
+                SettingsRowTitle(.gmailSync, "Include unread Google Chats")
+                Text("Also check Google Chat spaces for unread messages on Google Workspace accounts. Re-sign in after enabling.")
+            }
             GmailIntervalRow(
                 anchor: .gmailSync,
                 title: "Check for new emails",
@@ -87,6 +91,9 @@ struct GmailSettingsView: View {
                 HStack(spacing: Theme.Spacing.sm) {
                     Button(String(localized: "Gmail API")) {
                         openURL(GmailOAuth.consoleGmailAPIURL)
+                    }
+                    Button(String(localized: "Google Chat API")) {
+                        openURL(GmailOAuth.consoleChatAPIURL)
                     }
                     Button(String(localized: "Consent Screen")) {
                         openURL(GmailOAuth.consoleConsentURL)

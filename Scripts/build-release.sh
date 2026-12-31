@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 unset CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH OBJC_INCLUDE_PATH
 IDENTITY="Tinycast Self-Signed"
-DERIVED="build/DerivedData"
+DERIVED="build/DerivedDataRelease"
 
 if ! security find-identity -p codesigning | grep -q "$IDENTITY"; then
     echo "✗ '$IDENTITY' code-signing identity not found — create it once (docs/signing.md)." >&2
@@ -23,6 +23,9 @@ xcodebuild build \
     CODE_SIGN_STYLE=Manual \
     CODE_SIGN_IDENTITY="$IDENTITY" \
     OTHER_CODE_SIGN_FLAGS="--timestamp=none" \
+    SWIFT_COMPILATION_MODE=singlefile \
+    DEBUG_INFORMATION_FORMAT=dwarf \
+    COMPILER_INDEX_STORE_ENABLE=NO \
     ${1:+MARKETING_VERSION="$1"} \
     -quiet
 

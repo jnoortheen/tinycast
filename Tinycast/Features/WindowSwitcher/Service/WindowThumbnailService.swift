@@ -1,5 +1,4 @@
 import AppKit
-import ScreenCaptureKit
 
 struct AltTabThumbnailCache: Sendable {
     struct Entry: Sendable {
@@ -93,24 +92,8 @@ final class WindowThumbnailService {
         maxPixelDimension: Int = 440,
         onImage: @escaping @MainActor (UInt32, NSImage) -> Void
     ) {
+        _ = (targets, maxPixelDimension, onImage)
         cancelCapture()
-        guard Permissions.hasScreenRecording(), !targets.isEmpty else { return }
-
-        let currentGeneration = generation
-        let targetsByID = Dictionary(uniqueKeysWithValues: targets.map { ($0.windowID, $0) })
-        let windowIDs = targets.map(\.windowID)
-        captureTask = Task { [weak self] in
-            await Self.captureBatch(
-                windowIDs: windowIDs,
-                maxPixelDimension: maxPixelDimension
-            ) { windowID, cgImage in
-                guard let self, self.generation == currentGeneration else { return }
-                let target = targetsByID[windowID]
-                self.cache.insert(
-                    cgImage, for: windowID, title: target?.title ?? "", size: target?.size ?? .zero)
-                onImage(windowID, Self.nsImage(from: cgImage))
-            }
-        }
     }
 
     func cancelCapture() {
@@ -134,46 +117,5 @@ final class WindowThumbnailService {
 
     private static func nsImage(from cgImage: CGImage) -> NSImage {
         NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
-    }
-
-    @concurrent
-    private static func captureBatch(
-        windowIDs: [UInt32],
-        maxPixelDimension: Int,
-        onFrame: @escaping @MainActor @Sendable (UInt32, CGImage) -> Void
-    ) async {
-        guard let content = try? await SCShareableContent.excludingDesktopWindows(
-            false, onScreenWindowsOnly: false)
-        else { return }
-        guard !Task.isCancelled else { return }
-
-        var windowsByID: [UInt32: SCWindow] = [:]
-        windowsByID.reserveCapacity(content.windows.count)
-        for window in content.windows {
-            windowsByID[window.windowID] = window
-        }
-
-        for windowID in windowIDs {
-            if Task.isCancelled { return }
-            guard let scWindow = windowsByID[windowID],
-                scWindow.frame.width > 1, scWindow.frame.height > 1
-            else { continue }
-
-            let filter = SCContentFilter(desktopIndependentWindow: scWindow)
-            let config = SCStreamConfiguration()
-            let scale = min(
-                1.0,
-                Double(maxPixelDimension) / max(scWindow.frame.width, scWindow.frame.height))
-            config.width = max(1, Int((scWindow.frame.width * scale).rounded()))
-            config.height = max(1, Int((scWindow.frame.height * scale).rounded()))
-            config.showsCursor = false
-            config.scalesToFit = true
-
-            guard let cgImage = try? await SCScreenshotManager.captureImage(
-                contentFilter: filter, configuration: config)
-            else { continue }
-            if Task.isCancelled { return }
-            await onFrame(windowID, cgImage)
-        }
     }
 }

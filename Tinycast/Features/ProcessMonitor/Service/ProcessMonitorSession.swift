@@ -24,6 +24,8 @@ final class ProcessMonitorSession {
     private(set) var collapsedGroupIDs: Set<String> = []
     private(set) var inspectedProcess: ProcessInspection?
     var sortOrder: ProcessMonitorSort = .cpu
+    var isGrouped = true
+    var pollIntervalSeconds = ProcessMonitorConfiguration.defaultPollIntervalSeconds
 
     @ObservationIgnored private let environment: Environment
     @ObservationIgnored private var previousSnapshot: ProcessSampleSnapshot?
@@ -32,6 +34,7 @@ final class ProcessMonitorSession {
     @ObservationIgnored private var refreshGeneration = 0
     @ObservationIgnored private var inspectGeneration = 0
     @ObservationIgnored private var selectedPIDForInspection: Int32?
+    @ObservationIgnored private var pendingCollapseOnLoad = false
 
     init(environment: Environment) {
         self.environment = environment
@@ -50,8 +53,43 @@ final class ProcessMonitorSession {
                 }))
     }
 
-    func open() {
+    func open(
+        pollIntervalSeconds: Int? = nil,
+        isGrouped: Bool? = nil,
+        collapseGroupsByDefault: Bool = false,
+        defaultSort: ProcessMonitorSort? = nil
+    ) {
+        if let pollIntervalSeconds {
+            self.pollIntervalSeconds = Self.clampedPollInterval(pollIntervalSeconds)
+        }
+        if let isGrouped {
+            self.isGrouped = isGrouped
+        }
+        if let defaultSort {
+            self.sortOrder = defaultSort
+        }
+        collapsedGroupIDs.removeAll()
+        pendingCollapseOnLoad = self.isGrouped && collapseGroupsByDefault
+        if pendingCollapseOnLoad, !processes.isEmpty {
+            applyPendingCollapse()
+        }
         refresh(measureCPU: previousSnapshot == nil, continuePolling: isAutoRefreshEnabled)
+    }
+
+    func updatePollInterval(_ seconds: Int) {
+        let clamped = Self.clampedPollInterval(seconds)
+        guard clamped != pollIntervalSeconds else { return }
+        pollIntervalSeconds = clamped
+        if refreshTask != nil, isAutoRefreshEnabled {
+            refresh(measureCPU: false, continuePolling: true)
+        }
+    }
+
+    func toggleGrouping() {
+        isGrouped.toggle()
+        if !isGrouped {
+            collapsedGroupIDs.removeAll()
+        }
     }
 
     func refresh(measureCPU: Bool = false, continuePolling: Bool = false) {
@@ -81,7 +119,7 @@ final class ProcessMonitorSession {
             while continuePolling, isAutoRefreshEnabled, !Task.isCancelled,
                 generation == refreshGeneration
             {
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(for: .seconds(pollIntervalSeconds))
                 guard !Task.isCancelled, generation == refreshGeneration, isAutoRefreshEnabled else {
                     return
                 }
@@ -133,6 +171,12 @@ final class ProcessMonitorSession {
         runInspect(pid: pid)
     }
 
+    func flatProcesses(matching query: String, filter: ProcessMonitorFilter) -> [ProcessEntry] {
+        ProcessGrouping.flatProcesses(
+            processes, currentUID: environment.currentUID(), query: query,
+            filter: filter, sort: sortOrder)
+    }
+
     func groups(matching query: String, filter: ProcessMonitorFilter) -> [ProcessAppGroup] {
         ProcessGrouping.group(
             processes, currentUID: environment.currentUID(), query: query,
@@ -140,6 +184,9 @@ final class ProcessMonitorSession {
     }
 
     func rows(matching query: String, filter: ProcessMonitorFilter) -> [ProcessMonitorRow] {
+        if !isGrouped {
+            return flatProcesses(matching: query, filter: filter).map(ProcessMonitorRow.process)
+        }
         let grouped = groups(matching: query, filter: filter)
         return ProcessGrouping.rows(from: grouped, collapsedGroupIDs: collapsedGroupIDs, query: query)
     }
@@ -194,8 +241,26 @@ final class ProcessMonitorSession {
     private func apply(_ snapshot: ProcessSampleSnapshot) {
         previousSnapshot = snapshot
         processes = snapshot.entries
+        if pendingCollapseOnLoad, !processes.isEmpty {
+            applyPendingCollapse()
+        }
         loadState = .ready
         lastUpdated = Date()
         sampleRevision &+= 1
+    }
+
+    private func applyPendingCollapse() {
+        pendingCollapseOnLoad = false
+        guard isGrouped else { return }
+        let allGroups = ProcessGrouping.group(
+            processes, currentUID: environment.currentUID(), query: "",
+            filter: .all, sort: sortOrder)
+        collapsedGroupIDs = Set(allGroups.map(\.id))
+    }
+
+    private static func clampedPollInterval(_ seconds: Int) -> Int {
+        min(
+            max(seconds, ProcessMonitorConfiguration.pollIntervalSecondsRange.lowerBound),
+            ProcessMonitorConfiguration.pollIntervalSecondsRange.upperBound)
     }
 }

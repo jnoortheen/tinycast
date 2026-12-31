@@ -6,6 +6,7 @@ import Observation
 final class GmailSession {
     var messages: [GmailMessage] = []
     var unreadCounts: [UUID: Int] = [:]
+    var unreadChatCounts: [UUID: Int] = [:]
     var authStatuses: [UUID: GmailAccountAuthStatus] = [:]
     var lastSyncedAt: [UUID: Date] = [:]
     var lastErrors: [UUID: String] = [:]
@@ -20,7 +21,7 @@ final class GmailSession {
     func totalUnreadCount(for accounts: [GmailAccount]) -> Int {
         accounts
             .filter(\.isEnabled)
-            .reduce(0) { $0 + (unreadCounts[$1.id] ?? 0) }
+            .reduce(0) { $0 + (unreadCounts[$1.id] ?? 0) + (unreadChatCounts[$1.id] ?? 0) }
     }
 
     func accountSummaries(for accounts: [GmailAccount]) -> [GmailAccountSummary] {
@@ -30,15 +31,23 @@ final class GmailSession {
                 email: account.email,
                 displayName: account.displayName,
                 isEnabled: account.isEnabled,
-                unreadCount: unreadCounts[account.id] ?? 0,
+                unreadCount: (unreadCounts[account.id] ?? 0) + (unreadChatCounts[account.id] ?? 0),
                 authStatus: authStatuses[account.id] ?? .signedOut,
                 lastSyncedAt: lastSyncedAt[account.id],
                 lastError: lastErrors[account.id])
         }
     }
 
-    func replaceMessages(_ accountMessages: [GmailMessage], for accountID: UUID) {
-        var remaining = messages.filter { $0.accountID != accountID }
+    func replaceMessages(
+        _ accountMessages: [GmailMessage],
+        kind: GmailMessage.Kind? = nil,
+        for accountID: UUID
+    ) {
+        var remaining = messages.filter { message in
+            guard message.accountID == accountID else { return true }
+            if let kind { return message.kind != kind }
+            return false
+        }
         remaining.append(contentsOf: accountMessages)
         remaining.sort { lhs, rhs in
             if lhs.date != rhs.date { return lhs.date > rhs.date }
@@ -47,9 +56,15 @@ final class GmailSession {
         messages = remaining
     }
 
+    func clearChatMessages() {
+        messages.removeAll { $0.isChat }
+        unreadChatCounts = [:]
+    }
+
     func removeAccountState(_ accountID: UUID) {
         messages.removeAll { $0.accountID == accountID }
         unreadCounts.removeValue(forKey: accountID)
+        unreadChatCounts.removeValue(forKey: accountID)
         authStatuses.removeValue(forKey: accountID)
         lastSyncedAt.removeValue(forKey: accountID)
         lastErrors.removeValue(forKey: accountID)
@@ -70,6 +85,7 @@ final class GmailSession {
     func reset() {
         messages = []
         unreadCounts = [:]
+        unreadChatCounts = [:]
         lastSyncedAt = [:]
         lastErrors = [:]
         isRefreshing = false

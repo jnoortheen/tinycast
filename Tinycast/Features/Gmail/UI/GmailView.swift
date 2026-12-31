@@ -102,6 +102,11 @@ private struct GmailRow: View {
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: metrics.spacing.xxs) {
                 HStack(spacing: metrics.spacing.xs) {
+                    if message.isChat {
+                        Image(systemName: "bubble.left.fill")
+                            .font(.caption2)
+                            .foregroundStyle(Theme.Colors.brand)
+                    }
                     Text(message.senderDisplay)
                         .font(metrics.typography.menuRow)
                         .fontWeight(message.isUnread ? .semibold : .regular)
@@ -223,29 +228,36 @@ struct GmailPreviewPane: View {
             }
 
             HStack(spacing: metrics.spacing.sm) {
-                BarButton(isCompact: false) {
-                    onToggleRead(message)
-                } label: {
-                    Label(
-                        message.isUnread
-                            ? String(localized: "Mark as Read")
-                            : String(localized: "Mark as Unread"),
-                        systemImage: message.isUnread ? "envelope.open" : "envelope.badge"
-                    )
-                    .font(.caption)
-                }
-                BarButton(isCompact: false) {
-                    onDelete(message)
-                } label: {
-                    Label(String(localized: "Delete"), systemImage: "trash")
+                if !message.isChat {
+                    BarButton(isCompact: false) {
+                        onToggleRead(message)
+                    } label: {
+                        Label(
+                            message.isUnread
+                                ? String(localized: "Mark as Read")
+                                : String(localized: "Mark as Unread"),
+                            systemImage: message.isUnread ? "envelope.open" : "envelope.badge"
+                        )
                         .font(.caption)
-                        .foregroundStyle(Theme.Colors.destructive)
+                    }
+                    BarButton(isCompact: false) {
+                        onDelete(message)
+                    } label: {
+                        Label(String(localized: "Delete"), systemImage: "trash")
+                            .font(.caption)
+                            .foregroundStyle(Theme.Colors.destructive)
+                    }
                 }
                 BarButton(isCompact: false) {
                     onOpenInBrowser(message)
                 } label: {
-                    Label(String(localized: "Open in Gmail"), systemImage: "safari")
-                        .font(.caption)
+                    Label(
+                        message.isChat
+                            ? String(localized: "Open in Google Chat")
+                            : String(localized: "Open in Gmail"),
+                        systemImage: message.isChat ? "bubble.left.and.bubble.right" : "safari"
+                    )
+                    .font(.caption)
                 }
             }
             .padding(.top, metrics.spacing.xs)

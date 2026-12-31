@@ -6,7 +6,7 @@ final class AltTabSession {
     private(set) var items: [AltTabWindowItem] = []
     var selectedIndex = 0
     private(set) var thumbnails: [UInt32: NSImage] = [:]
-    var style: AltTabAppearanceStyle = .thumbnails
+    var style: AltTabAppearanceStyle = .titles
     var layout: AltTabLayout?
     private(set) var isShowing = false
     private(set) var triggerKind: AltTabTriggerKind = .allWindows

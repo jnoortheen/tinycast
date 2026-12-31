@@ -42,6 +42,40 @@ protocol GmailAPI: Sendable {
         messageID: String,
         accessToken: String
     ) async throws
+
+    func fetchChatSpaces(
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatSpace]
+
+    func fetchSpaceReadTime(
+        spaceID: String,
+        accessToken: String
+    ) async throws -> Date?
+
+    func fetchChatMessages(
+        spaceID: String,
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatMessage]
+}
+
+extension GmailAPI {
+    func fetchChatSpaces(
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatSpace] { [] }
+
+    func fetchSpaceReadTime(
+        spaceID: String,
+        accessToken: String
+    ) async throws -> Date? { nil }
+
+    func fetchChatMessages(
+        spaceID: String,
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatMessage] { [] }
 }
 
 struct LiveGmailAPI: GmailAPI {
@@ -118,6 +152,35 @@ struct LiveGmailAPI: GmailAPI {
             messageID: messageID,
             accessToken: accessToken)
     }
+
+    func fetchChatSpaces(
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatSpace] {
+        try await GmailAPIClient.fetchChatSpaces(
+            accessToken: accessToken,
+            pageSize: pageSize)
+    }
+
+    func fetchSpaceReadTime(
+        spaceID: String,
+        accessToken: String
+    ) async throws -> Date? {
+        try await GmailAPIClient.fetchSpaceReadTime(
+            spaceID: spaceID,
+            accessToken: accessToken)
+    }
+
+    func fetchChatMessages(
+        spaceID: String,
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatMessage] {
+        try await GmailAPIClient.fetchChatMessages(
+            spaceID: spaceID,
+            accessToken: accessToken,
+            pageSize: pageSize)
+    }
 }
 
 enum GmailAPIClient {
@@ -140,6 +203,7 @@ enum GmailAPIClient {
     }
 
     private static let baseURL = "https://gmail.googleapis.com/gmail/v1/users/me"
+    private static let chatBaseURL = "https://chat.googleapis.com/v1"
 
     /// Private ephemeral session so Gmail responses never touch the shared URL cache.
     private static let session: URLSession = {
@@ -281,14 +345,56 @@ enum GmailAPIClient {
             accessToken: accessToken)
     }
 
+    static func fetchChatSpaces(
+        accessToken: String,
+        pageSize: Int = 50
+    ) async throws -> [GmailAPIParser.ChatSpace] {
+        let query = [URLQueryItem(name: "pageSize", value: String(pageSize))]
+        let data = try await authorizedRequest(
+            base: chatBaseURL,
+            path: "/spaces",
+            queryItems: query,
+            accessToken: accessToken)
+        return try GmailAPIParser.parseChatSpaces(data)
+    }
+
+    static func fetchSpaceReadTime(
+        spaceID: String,
+        accessToken: String
+    ) async throws -> Date? {
+        let data = try await authorizedRequest(
+            base: chatBaseURL,
+            path: "/users/me/spaces/\(spaceID)/spaceReadState",
+            accessToken: accessToken)
+        return try GmailAPIParser.parseSpaceReadTime(data)
+    }
+
+    static func fetchChatMessages(
+        spaceID: String,
+        accessToken: String,
+        pageSize: Int = 10
+    ) async throws -> [GmailAPIParser.ChatMessage] {
+        let query = [
+            URLQueryItem(name: "pageSize", value: String(pageSize)),
+            URLQueryItem(name: "orderBy", value: "createTime DESC")
+        ]
+        let data = try await authorizedRequest(
+            base: chatBaseURL,
+            path: "/spaces/\(spaceID)/messages",
+            queryItems: query,
+            accessToken: accessToken)
+        return try GmailAPIParser.parseChatMessages(data)
+    }
+
     private static func authorizedRequest(
+        base: String = baseURL,
         path: String,
         queryItems: [URLQueryItem] = [],
         method: String = "GET",
         body: Data? = nil,
         accessToken: String
     ) async throws -> Data {
-        guard var components = URLComponents(string: baseURL + path) else {
+        guard var components = URLComponents(string: base + path) else {
             throw APIError.invalidURL
         }
         if !queryItems.isEmpty { components.queryItems = queryItems }

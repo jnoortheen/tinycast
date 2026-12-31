@@ -103,6 +103,9 @@ extension SettingsAnchor {
     static let pomodoroBehavior = Self(tab: .pomodoro, title: "Behaviour")
     static let pomodoroCommands = Self(tab: .pomodoro, title: "Commands")
 
+    static let processMonitorDisplay = Self(tab: .processMonitor, title: "Polling & Display")
+    static let processMonitorCommands = Self(tab: .processMonitor, title: "Commands")
+
     static let gmailGmail = Self(tab: .gmail, title: "Gmail")
     static let gmailSync = Self(tab: .gmail, title: "Menu Bar & Sync")
     static let gmailOAuth = Self(tab: .gmail, title: "Google OAuth")
@@ -138,7 +141,6 @@ extension SettingsAnchor {
     static let permissionsFullDiskAccess = Self(tab: .permissions, title: "Full Disk Access")
     static let permissionsCalendars = Self(tab: .permissions, title: "Calendars")
     static let permissionsMicrophone = Self(tab: .permissions, title: "Microphone")
-    static let permissionsScreenRecording = Self(tab: .permissions, title: "Screen Recording")
 
     static let iCloudSyncSwitch = Self(tab: .iCloudSync, title: "iCloud Sync")
     static let iCloudSyncContent = Self(tab: .iCloudSync, title: "Content")

@@ -75,7 +75,13 @@ extension SettingsBackup {
             pomodoroPersistentAlert: s.pomodoroPersistentAlert,
             gmailEnabled: s.gmailEnabled,
             gmailShowInMenuBar: s.gmailShowInMenuBar,
+            gmailCheckChats: s.gmailCheckChats,
             gmailPollIntervalMinutes: s.gmailPollIntervalMinutes,
+            processMonitorPollIntervalSeconds: s.processMonitorPollIntervalSeconds,
+            processMonitorGroupByDefault: s.processMonitorGroupByDefault,
+            processMonitorCollapseGroupsByDefault: s.processMonitorCollapseGroupsByDefault,
+            processMonitorDefaultSort: s.processMonitorDefaultSort.rawValue,
+            processMonitorDefaultFilter: s.processMonitorDefaultFilter.rawValue,
             windowManagementEnabled: s.windowManagementEnabled,
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
             windowGap: s.windowGap,
@@ -498,10 +504,36 @@ extension SettingsBackup {
             settings.gmailShowInMenuBar = flag
             count += 1
         }
+        if let flag = s.gmailCheckChats {
+            settings.gmailCheckChats = flag
+            count += 1
+        }
         if let minutes = s.gmailPollIntervalMinutes,
             GmailConfiguration.pollIntervalMinutesRange.contains(minutes)
         {
             settings.gmailPollIntervalMinutes = minutes
+            count += 1
+        }
+        if let seconds = s.processMonitorPollIntervalSeconds,
+            ProcessMonitorConfiguration.pollIntervalSecondsRange.contains(seconds)
+        {
+            settings.processMonitorPollIntervalSeconds = seconds
+            count += 1
+        }
+        if let flag = s.processMonitorGroupByDefault {
+            settings.processMonitorGroupByDefault = flag
+            count += 1
+        }
+        if let flag = s.processMonitorCollapseGroupsByDefault {
+            settings.processMonitorCollapseGroupsByDefault = flag
+            count += 1
+        }
+        if let raw = s.processMonitorDefaultSort, let sort = ProcessMonitorSort(rawValue: raw) {
+            settings.processMonitorDefaultSort = sort
+            count += 1
+        }
+        if let raw = s.processMonitorDefaultFilter, let filter = ProcessMonitorFilter(rawValue: raw) {
+            settings.processMonitorDefaultFilter = filter
             count += 1
         }
         if let apps = s.altTabExcludedApps {

@@ -313,4 +313,77 @@ struct GmailOAuthListenerTests {
         }
         await listener.close()
     }
+
+    @Test func oauthScopeIncludesChatScopesOnlyWhenRequested() {
+        #expect(GmailOAuth.scope(includeChats: false) == GmailOAuth.scope)
+        let withChats = GmailOAuth.scope(includeChats: true)
+        #expect(withChats.contains(GmailOAuth.scope))
+        for chatScope in GmailOAuth.chatScopes {
+            #expect(withChats.contains(chatScope))
+        }
+    }
+
+    @Test func parseGoogleChatSpacesReadStateAndUnreadMessages() throws {
+        let spacesData = Data(
+            """
+            {
+              "spaces": [
+                {
+                  "name": "spaces/AAA123",
+                  "displayName": "Engineering",
+                  "spaceType": "SPACE",
+                  "lastActiveTime": "2026-03-30T14:35:00.000Z",
+                  "spaceUri": "https://chat.google.com/room/AAA123"
+                }
+              ]
+            }
+            """.utf8)
+        let spaces = try GmailAPIParser.parseChatSpaces(spacesData)
+        #expect(spaces.count == 1)
+        #expect(spaces[0].spaceID == "AAA123")
+        #expect(spaces[0].title == "Engineering")
+
+        let readData = Data(#"{"lastReadTime":"2026-03-30T14:00:00Z"}"#.utf8)
+        let lastRead = try GmailAPIParser.parseSpaceReadTime(readData)
+        #expect(lastRead != nil)
+
+        let messagesData = Data(
+            """
+            {
+              "messages": [
+                {
+                  "name": "spaces/AAA123/messages/m2",
+                  "sender": {"displayName": "Alice"},
+                  "createTime": "2026-03-30T14:35:00Z",
+                  "text": "Deploy is green"
+                },
+                {
+                  "name": "spaces/AAA123/messages/m1",
+                  "sender": {"displayName": "Bob"},
+                  "createTime": "2026-03-30T13:50:00Z",
+                  "text": "Earlier message"
+                }
+              ]
+            }
+            """.utf8)
+        let chatMessages = try GmailAPIParser.parseChatMessages(messagesData)
+        let accountID = UUID()
+        let result = GmailAPIParser.makeUnreadChatMessage(
+            space: spaces[0],
+            messages: chatMessages,
+            lastReadTime: lastRead,
+            accountID: accountID,
+            accountEmail: "me@workspace.com")
+        #expect(result?.unreadCount == 1)
+        #expect(result?.message.isChat == true)
+        #expect(result?.message.senderDisplay == "Alice")
+        #expect(result?.message.displaySubject == "Engineering")
+        #expect(result?.message.snippet == "Deploy is green")
+        #expect(
+            result?.message.webURL?.absoluteString
+                == "https://chat.google.com/room/AAA123?authuser=me@workspace.com")
+        #expect(
+            GmailAPIParser.chatWebURL(spaceURI: nil, accountEmail: "user2@workspace.com")?
+                .absoluteString == "https://chat.google.com?authuser=user2@workspace.com")
+    }
 }

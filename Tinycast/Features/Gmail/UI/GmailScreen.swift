@@ -20,12 +20,14 @@ struct GmailScreen: PaletteScreen {
     var actsWithoutRows: Bool { true }
 
     var primaryActionTitle: String {
-        guard item(at: vm.selection) != nil else {
+        guard let message = item(at: vm.selection) else {
             return accounts.accounts.isEmpty
                 ? String(localized: "Open Gmail Settings")
                 : String(localized: "Refresh")
         }
-        return String(localized: "Open in Gmail")
+        return message.isChat
+            ? String(localized: "Open in Google Chat")
+            : String(localized: "Open in Gmail")
     }
 
     func hasPrimaryAction(at selection: Int) -> Bool { true }
@@ -51,7 +53,7 @@ struct GmailScreen: PaletteScreen {
 
     /// ⌘↵ — toggle read / unread on the selected email.
     func secondary(at selection: Int) -> Bool {
-        guard let message = item(at: selection) else { return false }
+        guard let message = item(at: selection), !message.isChat else { return false }
         core.gmailCoordinator.toggleRead(message)
         return true
     }
@@ -59,7 +61,7 @@ struct GmailScreen: PaletteScreen {
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
         switch shortcut {
         case .commandDelete, .delete:
-            guard let message = item(at: selection) else { return false }
+            guard let message = item(at: selection), !message.isChat else { return false }
             core.gmailCoordinator.deleteMessage(message)
             return true
         case .restart:
@@ -75,46 +77,50 @@ struct GmailScreen: PaletteScreen {
         if let message = item(at: selection) {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Open in Gmail"),
-                    systemImage: "safari",
+                    title: message.isChat
+                        ? String(localized: "Open in Google Chat")
+                        : String(localized: "Open in Gmail"),
+                    systemImage: message.isChat ? "bubble.left.and.bubble.right" : "safari",
                     shortcut: "↵"
                 ) {
                     core.gmailCoordinator.openInBrowser(message)
                 })
-            items.append(
-                PopoverMenuItem(
-                    title: message.isUnread
-                        ? String(localized: "Mark as Read")
-                        : String(localized: "Mark as Unread"),
-                    systemImage: message.isUnread ? "envelope.open" : "envelope.badge",
-                    shortcut: "⌘↵"
-                ) {
-                    core.gmailCoordinator.toggleRead(message)
-                })
-            items.append(
-                PopoverMenuItem(
-                    title: String(localized: "Move to Trash"),
-                    systemImage: "trash",
-                    shortcut: "⌘⌫",
-                    isDestructive: true
-                ) {
-                    core.gmailCoordinator.deleteMessage(message)
-                })
-            items.append(
-                PopoverMenuItem(
-                    title: String(localized: "Copy Sender Address"),
-                    systemImage: "person.crop.circle",
-                    startsSection: true
-                ) {
-                    core.gmailCoordinator.copySender(message)
-                })
-            items.append(
-                PopoverMenuItem(
-                    title: String(localized: "Copy Subject"),
-                    systemImage: "doc.on.doc"
-                ) {
-                    core.gmailCoordinator.copySubject(message)
-                })
+            if !message.isChat {
+                items.append(
+                    PopoverMenuItem(
+                        title: message.isUnread
+                            ? String(localized: "Mark as Read")
+                            : String(localized: "Mark as Unread"),
+                        systemImage: message.isUnread ? "envelope.open" : "envelope.badge",
+                        shortcut: "⌘↵"
+                    ) {
+                        core.gmailCoordinator.toggleRead(message)
+                    })
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Move to Trash"),
+                        systemImage: "trash",
+                        shortcut: "⌘⌫",
+                        isDestructive: true
+                    ) {
+                        core.gmailCoordinator.deleteMessage(message)
+                    })
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Copy Sender Address"),
+                        systemImage: "person.crop.circle",
+                        startsSection: true
+                    ) {
+                        core.gmailCoordinator.copySender(message)
+                    })
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Copy Subject"),
+                        systemImage: "doc.on.doc"
+                    ) {
+                        core.gmailCoordinator.copySubject(message)
+                    })
+            }
         }
         items.append(
             PopoverMenuItem(

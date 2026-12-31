@@ -33,6 +33,14 @@ private final class StubGmailAPI: GmailAPI, Sendable {
                 { _, _, _, _, _ in throw GmailAPIClient.APIError.httpStatus(404) }
         var setUnreadHandler: @Sendable (String, Bool, String) async throws -> Void = { _, _, _ in }
         var trashMessageHandler: @Sendable (String, String) async throws -> Void = { _, _ in }
+        var fetchChatSpacesHandler:
+            @Sendable (String, Int) async throws -> [GmailAPIParser.ChatSpace] = { _, _ in [] }
+        var fetchSpaceReadTimeHandler: @Sendable (String, String) async throws -> Date? = { _, _ in
+            nil
+        }
+        var fetchChatMessagesHandler:
+            @Sendable (String, String, Int) async throws -> [GmailAPIParser.ChatMessage] =
+                { _, _, _ in [] }
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -136,6 +144,31 @@ private final class StubGmailAPI: GmailAPI, Sendable {
             return state.trashMessageHandler
         }
         try await handler(messageID, accessToken)
+    }
+
+    func fetchChatSpaces(
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatSpace] {
+        let handler = state.withLock { $0.fetchChatSpacesHandler }
+        return try await handler(accessToken, pageSize)
+    }
+
+    func fetchSpaceReadTime(
+        spaceID: String,
+        accessToken: String
+    ) async throws -> Date? {
+        let handler = state.withLock { $0.fetchSpaceReadTimeHandler }
+        return try await handler(spaceID, accessToken)
+    }
+
+    func fetchChatMessages(
+        spaceID: String,
+        accessToken: String,
+        pageSize: Int
+    ) async throws -> [GmailAPIParser.ChatMessage] {
+        let handler = state.withLock { $0.fetchChatMessagesHandler }
+        return try await handler(spaceID, accessToken, pageSize)
     }
 }
 
@@ -303,7 +336,11 @@ struct GmailCoordinatorTests {
         coordinator.applyEnabled()
         #expect(recorder.menuBars.isEmpty)
 
-        _ = accountStore.upsert(email: "work@gmail.com")
+        let account = accountStore.upsert(email: "work@gmail.com")
+        coordinator.applyMenuBarSetting()
+        #expect(recorder.menuBars.isEmpty)
+
+        session.unreadCounts[account.id] = 2
         coordinator.applyMenuBarSetting()
         #expect(recorder.menuBars.count == 1)
         #expect(!recorder.menuBars[0].isRemoved)
@@ -315,10 +352,19 @@ struct GmailCoordinatorTests {
         settings.gmailShowInMenuBar = true
         coordinator.applyMenuBarSetting()
         #expect(recorder.menuBars.count == 2)
+        #expect(!recorder.menuBars[1].isRemoved)
+
+        session.unreadCounts[account.id] = 0
+        coordinator.applyMenuBarSetting()
+        #expect(recorder.menuBars[1].isRemoved)
+
+        session.unreadCounts[account.id] = 1
+        coordinator.applyMenuBarSetting()
+        #expect(recorder.menuBars.count == 3)
 
         settings.gmailEnabled = false
         coordinator.applyEnabled()
-        #expect(recorder.menuBars[1].isRemoved)
+        #expect(recorder.menuBars[2].isRemoved)
         #expect(!appIndex.isCommandEnabled(.gmail))
         #expect(!appIndex.isCommandEnabled(.refreshGmail))
     }
@@ -612,5 +658,47 @@ struct GmailCoordinatorTests {
         #expect(!session.hasOAuthClient)
         #expect(session.oauthClientID.isEmpty)
         #expect(!session.hasOAuthClientSecret)
+    }
+
+    @Test func refreshIncludesUnreadGoogleChatsWhenEnabledAndClearsWhenDisabled() async throws {
+        let now = Date(timeIntervalSince1970: 1_700_000_500)
+        let coordinator = makeCoordinator(clock: { now })
+        let account = try seedAccount(email: "me@workspace.com")
+        settings.gmailCheckChats = true
+
+        let space = GmailAPIParser.ChatSpace(
+            name: "spaces/ENG",
+            displayName: "Engineering",
+            spaceType: "SPACE",
+            lastActiveTime: now,
+            spaceURI: "https://chat.google.com/room/ENG")
+        api.configure { state in
+            state.fetchInboxUnreadCountHandler = { _ in 0 }
+            state.fetchInboxMessageIDsHandler = { _, _ in [] }
+            state.fetchChatSpacesHandler = { _, _ in [space] }
+            state.fetchSpaceReadTimeHandler = { _, _ in now.addingTimeInterval(-300) }
+            state.fetchChatMessagesHandler = { _, _, _ in
+                [
+                    GmailAPIParser.ChatMessage(
+                        name: "spaces/ENG/messages/1",
+                        senderName: "Alice",
+                        text: "Ship it!",
+                        createTime: now)
+                ]
+            }
+        }
+
+        await coordinator.refreshAccount(account.id)
+        #expect(coordinator.totalUnreadCount == 1)
+        #expect(session.messages.count == 1)
+        #expect(session.messages[0].isChat)
+        #expect(recorder.menuBars.count == 1)
+        #expect(!recorder.menuBars[0].isRemoved)
+
+        settings.gmailCheckChats = false
+        coordinator.applyCheckChatsSetting()
+        #expect(coordinator.totalUnreadCount == 0)
+        #expect(session.messages.isEmpty)
+        #expect(recorder.menuBars[0].isRemoved)
     }
 }

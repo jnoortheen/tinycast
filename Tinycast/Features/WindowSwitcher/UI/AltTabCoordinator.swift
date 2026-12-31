@@ -17,8 +17,6 @@ final class AltTabCoordinator {
     private var showDelayTask: Task<Void, Never>?
     private var outsideClickMonitor: Any?
     private var targetScreen: NSScreen?
-    private var pendingCaptureTargets: [WindowThumbnailService.CaptureTarget] = []
-    private var pendingCaptureMaxPixel = 440
 
     var configuration = AltTabConfiguration()
 
@@ -150,42 +148,21 @@ final class AltTabCoordinator {
         let filtered = AltTabFilter.apply(sweep.items, configuration: configuration, context: context)
         let frontmostIsFirst = Self.matchesFirstItem(filtered.first, activeFocus: activeFocus)
 
-        let liveIDs = Set(sweep.items.compactMap(\.windowID))
-        thumbnailService.prune(keeping: liveIDs)
-
-        var seededThumbnails: [UInt32: NSImage] = [:]
-        if configuration.showThumbnails {
-            for item in filtered {
-                guard let windowID = item.windowID,
-                    let cached = thumbnailService.cachedImage(for: windowID)
-                else { continue }
-                seededThumbnails[windowID] = cached
-            }
-        }
-
         let visibleFrame = (target ?? NSScreen.primary)?.visibleFrame
             ?? CGRect(x: 0, y: 0, width: 1200, height: 800)
         let metrics = settings.interfaceSize.metrics
         let layout = AltTabGridGeometry.layout(
-            itemCount: filtered.count, style: configuration.appearanceStyle,
+            itemCount: filtered.count, style: .titles,
             visibleFrame: visibleFrame, scale: metrics.scale)
 
         stateMachine.columns = layout.columns
         session.present(
             items: filtered,
             elements: sweep.elements,
-            thumbnails: seededThumbnails,
-            style: configuration.appearanceStyle,
+            thumbnails: [:],
+            style: .titles,
             layout: layout,
             triggerKind: kind)
-
-        // Defer capture until the overlay actually opens so quick switches cost zero ScreenCaptureKit work.
-        pendingCaptureMaxPixel = min(440, max(280, Int((layout.itemSize.width * 2).rounded())))
-        pendingCaptureTargets = filtered.compactMap { item in
-            guard let windowID = item.windowID else { return nil }
-            return WindowThumbnailService.CaptureTarget(
-                windowID: windowID, title: item.title, size: item.frame?.size ?? .zero)
-        }
 
         handleInput(
             .windowsLoaded(
@@ -240,7 +217,6 @@ final class AltTabCoordinator {
         panel.orderFrontRegardless()
         session.setShowing(true)
         installOutsideClickMonitor()
-        startDeferredThumbnailCapture()
     }
 
     private func commitSelection(at index: Int) {
@@ -314,7 +290,7 @@ final class AltTabCoordinator {
             ?? CGRect(x: 0, y: 0, width: 1200, height: 800)
         let metrics = settings.interfaceSize.metrics
         let layout = AltTabGridGeometry.layout(
-            itemCount: session.items.count, style: configuration.appearanceStyle,
+            itemCount: session.items.count, style: .titles,
             visibleFrame: visibleFrame, scale: metrics.scale)
         stateMachine.columns = layout.columns
         session.layout = layout
@@ -327,34 +303,11 @@ final class AltTabCoordinator {
     private func dismissOverlay() {
         showDelayTask?.cancel()
         showDelayTask = nil
-        pendingCaptureTargets = []
-        thumbnailService.cancelCapture()
         removeOutsideClickMonitor()
         panel.orderOut(nil)
         eventTap.endSession()
         session.reset()
         targetScreen = nil
-    }
-
-    private func startDeferredThumbnailCapture() {
-        guard configuration.showThumbnails,
-            configuration.appearanceStyle == .thumbnails,
-            Permissions.hasScreenRecording(),
-            !pendingCaptureTargets.isEmpty
-        else { return }
-        let dirtyIDs = mruTracker.consumeDirtyWindows()
-        let targets = pendingCaptureTargets.filter { target in
-            dirtyIDs.contains(target.windowID)
-                || thumbnailService.needsCapture(
-                    windowID: target.windowID, title: target.title,
-                    size: target.size == .zero ? nil : target.size)
-        }
-        pendingCaptureTargets = []
-        guard !targets.isEmpty else { return }
-        thumbnailService.captureThumbnails(for: targets, maxPixelDimension: pendingCaptureMaxPixel) {
-            [weak self] windowID, image in
-            self?.session.setThumbnail(image, for: windowID)
-        }
     }
 
     // MARK: - Helpers

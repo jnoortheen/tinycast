@@ -29,7 +29,8 @@ extension SettingsSuite {
                     "general", "appearance", "hyperKey", "calculator", "search", "applications",
                     "systemSettings", "systemActions", "commands", "quicklinks", "appleShortcuts", "ai",
                     "quickActions", "dictation", "fileSearch", "notes", "snippets", "navigation",
-                    "pomodoro", "gmail", "windowManagement", "clipboard", "emoji", "calendar", "brew"
+                    "pomodoro", "gmail", "processMonitor", "windowManagement", "clipboard", "emoji",
+                    "calendar", "brew"
                 ])
         }
 

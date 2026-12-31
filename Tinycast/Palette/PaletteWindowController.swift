@@ -493,6 +493,17 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
                 self.core.palette.noteEmojiGridZoom(zoom)
                 return true
             }
+            if !self.core.palette.showsForm, !self.core.palette.isEditingField,
+                !self.core.palette.isComposing,
+                event.keyCode == kVK_Delete || event.keyCode == kVK_ForwardDelete,
+                event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command,
+                Self.handlesCommandDelete(mode: self.core.palette.mode)
+            {
+                if !event.isARepeat {
+                    self.core.palette.noteCommandDeleteChord()
+                }
+                return true
+            }
             guard Self.commandCharacter(from: event) != nil else { return false }
             if self.core.palette.mode == .launcher || self.core.palette.mode == .clipboard,
                 let index = FavoriteSlots.index(forKeyCode: event.keyCode)
@@ -521,6 +532,16 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     func applyCollapsed(_ collapsed: Bool) {
         guard let panel else { return }
         positionPanel(panel, collapsed: collapsed)
+    }
+
+    /// Modes where ⌘⌫ deletes the selected row instead of clearing the search field.
+    static func handlesCommandDelete(mode: PaletteMode) -> Bool {
+        switch mode {
+        case .clipboard, .calculatorHistory, .aiHistory, .gmail:
+            true
+        default:
+            false
+        }
     }
 
     /// A new width invalidates the placement the cached anchor encoded, so re-resolve it.

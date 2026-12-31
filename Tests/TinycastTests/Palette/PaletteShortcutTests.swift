@@ -217,5 +217,21 @@ extension PaletteSuite {
         func anOpenMenuStaysOpenFor(_ shortcut: PaletteShortcut) {
             #expect(!shortcut.closesMenu)
         }
+
+        @Test(arguments: [
+            PaletteMode.clipboard, .calculatorHistory, .aiHistory, .gmail
+        ])
+        @MainActor
+        func panelInterceptsCommandDeleteFor(_ mode: PaletteMode) {
+            #expect(PaletteWindowController.handlesCommandDelete(mode: mode))
+        }
+
+        @Test(arguments: [
+            PaletteMode.launcher, .fileSearch, .emoji, .quicklinks, .snippets
+        ])
+        @MainActor
+        func panelLeavesCommandDeleteToSearchFieldFor(_ mode: PaletteMode) {
+            #expect(!PaletteWindowController.handlesCommandDelete(mode: mode))
+        }
     }
 }

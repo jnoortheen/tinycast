@@ -92,7 +92,13 @@ struct SettingsBackup: Codable {
         var pomodoroPersistentAlert: Bool?
         var gmailEnabled: Bool?
         var gmailShowInMenuBar: Bool?
+        var gmailCheckChats: Bool?
         var gmailPollIntervalMinutes: Int?
+        var processMonitorPollIntervalSeconds: Int?
+        var processMonitorGroupByDefault: Bool?
+        var processMonitorCollapseGroupsByDefault: Bool?
+        var processMonitorDefaultSort: String?
+        var processMonitorDefaultFilter: String?
         var windowManagementEnabled: Bool?
         var windowManagementShowInLauncher: Bool?
         var windowGap: Int?

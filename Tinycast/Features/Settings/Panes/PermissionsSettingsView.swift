@@ -9,7 +9,6 @@ struct PermissionsSettingsView: View {
     @State private var fullDiskAccess = Permissions.hasFullDiskAccess()
     @State private var calendarAccess = Permissions.calendarAccess()
     @State private var microphoneAccess = Permissions.microphoneAccess()
-    @State private var screenRecording = Permissions.hasScreenRecording()
     private let refreshTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -165,45 +164,6 @@ struct PermissionsSettingsView: View {
             } header: {
                 SettingsSectionHeader(.permissionsMicrophone)
             }
-
-            Section {
-                LabeledContent {
-                    HStack(spacing: Theme.Spacing.lg) {
-                        HStack(spacing: Theme.Spacing.xs) {
-                            Image(systemName: screenRecordingStatus.symbol)
-                                .accessibilityHidden(true)
-                            Text(screenRecordingStatus.title)
-                        }
-                        .foregroundStyle(screenRecordingStatus.tint)
-                        Button(screenRecording ? "Open…" : "Grant Access…") {
-                            if screenRecording {
-                                Permissions.openScreenRecordingSettings()
-                            } else {
-                                if !Permissions.requestScreenRecording() {
-                                    Permissions.openScreenRecordingSettings()
-                                }
-                                refresh()
-                            }
-                        }
-                        .help(
-                            screenRecording
-                                ? "Opens Privacy & Security › Screen & System Audio Recording."
-                                : "Requests Screen Recording access for live window thumbnails.")
-                    }
-                } label: {
-                    HStack(spacing: Theme.Spacing.lg) {
-                        SettingsSymbolTile(
-                            symbol: "record.circle", tint: SettingsTab.navigation.tint, scale: .feature)
-                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                            SettingsRowTitle(.permissionsScreenRecording, "Screen Recording")
-                            Text("Allows live window previews in the AltTab switcher.")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            } header: {
-                SettingsSectionHeader(.permissionsScreenRecording)
-            }
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.permissions)
@@ -215,10 +175,6 @@ struct PermissionsSettingsView: View {
 
     private var fullDiskAccessStatus: (title: String, symbol: String, tint: Color) {
         grantStatus(fullDiskAccess)
-    }
-
-    private var screenRecordingStatus: (title: String, symbol: String, tint: Color) {
-        grantStatus(screenRecording)
     }
 
     private func grantStatus(_ granted: Bool) -> (title: String, symbol: String, tint: Color) {
@@ -257,7 +213,5 @@ struct PermissionsSettingsView: View {
         if calendar != calendarAccess { calendarAccess = calendar }
         let microphone = Permissions.microphoneAccess()
         if microphone != microphoneAccess { microphoneAccess = microphone }
-        let recording = Permissions.hasScreenRecording()
-        if recording != screenRecording { screenRecording = recording }
     }
 }

@@ -1,0 +1,23 @@
+{
+	// Debug entries require name and type. Remove the slashes to use this example.
+	// "debug": [
+	//   {
+	//     "name": "main",
+	//     "type": "lldb",
+	//     "build": "clang -g main.c -o main.out",
+	//     "program": "main.out",
+	//     "args": [],
+	//     "cwd": "."
+	//   }
+	// ],
+	// Each entry requires name and command (or dependsOn); args, cwd, envFile, env, and dependsOrder are optional.
+	"configurations": [
+		{
+			"name": "install-app",
+			"command": "bash Scripts/build-release.sh",
+			"args": [],
+			"cwd": ".",
+			"env": {}
+		}
+	]
+}

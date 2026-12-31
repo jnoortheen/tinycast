@@ -39,7 +39,8 @@ enum SyncSettingScope {
             .hyperKeySecureInputCompatibility, .applications, .systemSettings, .systemActions,
             .builtInCommands, .quicklinkCommands, .aiCommands, .quickActionCommands,
             .dictationShortcut, .fileSearchCommands, .notesCommands, .snippetsCommands,
-            .navigationCommands, .pomodoroCommands, .gmailCommands, .windowShortcuts, .windowAliases,
+            .navigationCommands, .pomodoroCommands, .gmailCommands, .processMonitorCommands,
+            .windowShortcuts, .windowAliases,
             .windowManagementCommands, .clipboardCommands, .emojiCommands, .calendarCommands,
             .brewCommands:
             .hotkeysAndAliases
@@ -60,7 +61,10 @@ enum SyncSettingScope {
             .pomodoroWorkMinutes, .pomodoroShortBreakMinutes, .pomodoroLongBreakMinutes,
             .pomodoroSessionsBeforeLongBreak, .pomodoroAutoStartBreaks, .pomodoroAutoStartWork,
             .pomodoroPlaysSounds, .pomodoroPersistentAlert,
-            .gmailShowInMenuBar, .gmailPollIntervalMinutes,
+            .gmailShowInMenuBar, .gmailCheckChats, .gmailPollIntervalMinutes,
+            .processMonitorPollIntervalSeconds, .processMonitorGroupByDefault,
+            .processMonitorCollapseGroupsByDefault, .processMonitorDefaultSort,
+            .processMonitorDefaultFilter,
             .windowManagementShowInLauncher, .windowGap, .windowCycle, .windowWrapsDisplays,
             .windowKeepsProportions, .windowLayoutsShowInLauncher, .windowRoomsShowInLauncher,
             .clipboardRetention, .clipboardDefaultAction, .clipboardDisabledApps, .emojiSkinTone,

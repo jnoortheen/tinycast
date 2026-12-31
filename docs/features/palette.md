@@ -595,11 +595,13 @@ handled in `PalettePanel.sendEvent` before `super` hands the event to the respon
   chords, then publishes the resolved position to the active screen. Only the launcher and clipboard
   screens intercept these slots; other screens keep their own ⌘-number shortcuts. The compact bar
   shows no favorites, but its slots still launch them.
-- **Chords AppKit has already bound to a selector.** `⌘.` is the one that bites: AppKit binds it to
-  `cancelOperation:` alongside Escape, so `interpretKeyEvents` hands it to the field editor and
-  `onKeyPress(keys: ["."])` never fires. Pin (⌘.) therefore arrives through `onCommandShortcut`,
-  which bumps `PaletteState.pinChordToken`; `RootPaletteView` observes that and resolves the row
-  through the current screen, so **which** row gets pinned still comes from `screen.rows` alone.
+- **Chords AppKit has already bound to a selector.** `⌘.` and `⌘⌫` are the ones that bite: AppKit
+  binds `⌘.` to `cancelOperation:` and `⌘⌫` to `deleteToBeginningOfLine:`, so `interpretKeyEvents`
+  hands them to the field editor and `onKeyPress` never fires. Pin (`⌘.`) and row delete (`⌘⌫` /
+  `⌘⌦`, on modes where `PaletteWindowController.handlesCommandDelete` is true) therefore arrive
+  through `onCommandShortcut`, which bumps `PaletteState.pinChordToken` or
+  `PaletteState.commandDeleteToken`; `RootPaletteView` observes them and resolves the row through
+  the current screen, so **which** row is affected still comes from `screen.rows` alone.
 - **Emoji zoom chords.** `⌘0`, `⌘+` and `⌘-` take the same `onCommandShortcut` path on the emoji
   screen, Shift allowed since `+` is a shifted `=`. They bump `PaletteState.emojiGridZoomToken`, and
   `EmojiScreen.zoom` applies the same bounded change as its Actions rows.

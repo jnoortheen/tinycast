@@ -622,6 +622,9 @@ struct RootPaletteView: View {
             .onChange(of: processMonitorSession.collapsedGroupIDs) {
                 reconcileProcessSelection()
             }
+            .onChange(of: processMonitorSession.isGrouped) {
+                reconcileProcessSelection()
+            }
             .onChange(of: openMenu) { _, menu in
                 processMonitorSession.setAutoRefreshPaused(menu != nil || core.isShowingDialog)
             }
@@ -679,6 +682,8 @@ struct RootPaletteView: View {
             }
             // ⌘. arrives as a token rather than a key press. See `PaletteState.pinChordToken`.
             .onChange(of: vm.pinChordToken) { performShortcut(.pin) }
+            // ⌘⌫ arrives as a token rather than a key press. See `PaletteState.commandDeleteToken`.
+            .onChange(of: vm.commandDeleteToken) { performShortcut(.commandDelete) }
             .onChange(of: vm.queryRewriteToken) {
                 if menuOpen { closeMenus() }
                 searchFocused = true
@@ -1591,6 +1596,7 @@ struct RootPaletteView: View {
             return true
         }
         if modifiers.contains(.command),
+            !((event.specialKey == .delete || event.specialKey == .deleteForward) && !vm.menuQuery.isEmpty),
             (hostWindow as? PalettePanel)?.onCommandShortcut?(event) == true
         {
             return true

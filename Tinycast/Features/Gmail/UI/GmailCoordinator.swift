@@ -169,6 +169,17 @@ final class GmailCoordinator {
         syncMenuBar()
     }
 
+    func applyCheckChatsSetting() {
+        if settings.gmailCheckChats {
+            if settings.gmailEnabled, !accounts.accounts.isEmpty {
+                triggerRefresh()
+            }
+        } else {
+            session.clearChatMessages()
+            syncMenuBar()
+        }
+    }
+
     func applyPollInterval() {
         syncPolling()
     }
@@ -240,7 +251,8 @@ final class GmailCoordinator {
             redirectURI: redirectURI,
             challenge: pkce.challenge,
             state: state,
-            loginHint: loginHint)
+            loginHint: loginHint,
+            includeChats: settings.gmailCheckChats)
         guard openURL(authURL) else { throw GmailOAuth.Failure.network }
 
         let code = try await callback.code()
@@ -297,12 +309,14 @@ final class GmailCoordinator {
         } else {
             session.messages.removeAll { $0.accountID == accountID }
             session.unreadCounts.removeValue(forKey: accountID)
+            session.unreadChatCounts.removeValue(forKey: accountID)
             session.lastErrors.removeValue(forKey: accountID)
             session.lastSyncedAt.removeValue(forKey: accountID)
             lastHistoryIDs.removeValue(forKey: accountID)
             if case .account(accountID) = session.accountFilter {
                 session.accountFilter = .all
             }
+            syncMenuBar()
         }
     }
 
@@ -378,45 +392,55 @@ final class GmailCoordinator {
             }
             try Task.checkCancellation()
 
-            if let historyID = profile.historyId,
-                historyID == lastHistoryIDs[accountID],
-                session.messages.contains(where: { $0.accountID == accountID })
-            {
-                guard accounts.account(id: accountID)?.isEnabled == true else { return }
-                session.authStatuses[accountID] = .signedIn
-                session.lastSyncedAt[accountID] = clock()
-                session.lastErrors.removeValue(forKey: accountID)
-                return
-            }
+            let emailHistoryMatched =
+                profile.historyId != nil
+                && profile.historyId == lastHistoryIDs[accountID]
+                && session.messages.contains(where: { $0.accountID == accountID && !$0.isChat })
 
-            let existingByID = Dictionary(
-                uniqueKeysWithValues: session.messages
-                    .filter { $0.accountID == accountID }
-                    .map { ($0.messageID, $0) })
+            if !emailHistoryMatched {
+                let existingByID = Dictionary(
+                    uniqueKeysWithValues: session.messages
+                        .filter { $0.accountID == accountID && !$0.isChat }
+                        .map { ($0.messageID, $0) })
 
-            let (unreadCount, fetched) = try await withAuthorizedToken(for: accountID) { token in
-                async let unreadTask = api.fetchInboxUnreadCount(accessToken: token)
-                async let idsTask = api.fetchInboxMessageIDs(
-                    accessToken: token, maxResults: GmailConfiguration.maxMessagesPerAccount)
-                let (unreadCount, ids) = try await (unreadTask, idsTask)
+                let (unreadCount, fetched) = try await withAuthorizedToken(for: accountID) { token in
+                    async let unreadTask = api.fetchInboxUnreadCount(accessToken: token)
+                    async let idsTask = api.fetchInboxMessageIDs(
+                        accessToken: token, maxResults: GmailConfiguration.maxMessagesPerAccount)
+                    let (unreadCount, ids) = try await (unreadTask, idsTask)
+                    try Task.checkCancellation()
+                    let fetched = try await Self.fetchMessages(
+                        api: api,
+                        ids: ids,
+                        account: account,
+                        accessToken: token,
+                        cached: existingByID)
+                    return (unreadCount, fetched)
+                }
                 try Task.checkCancellation()
-                let fetched = try await Self.fetchMessages(
-                    api: api,
-                    ids: ids,
-                    account: account,
-                    accessToken: token,
-                    cached: existingByID)
-                return (unreadCount, fetched)
+
+                guard accounts.account(id: accountID)?.isEnabled == true else { return }
+                session.unreadCounts[accountID] = unreadCount
+                session.replaceMessages(fetched, kind: .email, for: accountID)
+                lastHistoryIDs[accountID] = profile.historyId
             }
-            try Task.checkCancellation()
+
+            if settings.gmailCheckChats {
+                let (chatUnread, chatMessages) = await refreshChats(for: account)
+                try Task.checkCancellation()
+                guard accounts.account(id: accountID)?.isEnabled == true else { return }
+                session.unreadChatCounts[accountID] = chatUnread
+                session.replaceMessages(chatMessages, kind: .chat, for: accountID)
+            } else {
+                session.unreadChatCounts.removeValue(forKey: accountID)
+                session.replaceMessages([], kind: .chat, for: accountID)
+            }
 
             guard accounts.account(id: accountID)?.isEnabled == true else { return }
-            session.unreadCounts[accountID] = unreadCount
-            session.replaceMessages(fetched, for: accountID)
             session.authStatuses[accountID] = .signedIn
             session.lastSyncedAt[accountID] = clock()
             session.lastErrors.removeValue(forKey: accountID)
-            lastHistoryIDs[accountID] = profile.historyId
+            syncMenuBar()
         } catch is CancellationError {
             return
         } catch GmailOAuth.Failure.reauthRequired, GmailAPIClient.APIError.unauthorized {
@@ -435,7 +459,7 @@ final class GmailCoordinator {
     }
 
     func setUnread(_ unread: Bool, for message: GmailMessage) {
-        guard message.isUnread != unread else { return }
+        guard !message.isChat, message.isUnread != unread else { return }
         var updated = message
         updated.isUnread = unread
         if unread {
@@ -447,6 +471,7 @@ final class GmailCoordinator {
         lastHistoryIDs.removeValue(forKey: message.accountID)
         session.updateMessage(updated)
         session.unreadCounts[message.accountID] = max(0, (session.unreadCounts[message.accountID] ?? 0) + delta)
+        syncMenuBar()
 
         let taskID = UUID()
         let api = self.api
@@ -475,6 +500,7 @@ final class GmailCoordinator {
                     self.session.updateMessage(message)
                     self.session.unreadCounts[message.accountID] = max(
                         0, (self.session.unreadCounts[message.accountID] ?? 0) - delta)
+                    self.syncMenuBar()
                 }
                 self.showMessage(String(localized: "Couldn't update email"), .danger)
             }
@@ -482,10 +508,12 @@ final class GmailCoordinator {
     }
 
     func deleteMessage(_ message: GmailMessage) {
+        guard !message.isChat else { return }
         lastHistoryIDs.removeValue(forKey: message.accountID)
         session.removeMessage(id: message.id)
         if message.isUnread {
             session.unreadCounts[message.accountID] = max(0, (session.unreadCounts[message.accountID] ?? 0) - 1)
+            syncMenuBar()
         }
 
         let taskID = UUID()
@@ -535,6 +563,7 @@ final class GmailCoordinator {
     }
 
     func syncAuthStateFromKeychain() {
+        try? secrets.preload(accountIDs: accounts.accounts.map(\.id))
         if let credentials = try? secrets.readClientCredentials() {
             applyCredentialSummary(credentials)
         }
@@ -666,6 +695,88 @@ final class GmailCoordinator {
         }
     }
 
+    private func refreshChats(for account: GmailAccount) async -> (Int, [GmailMessage]) {
+        let api = self.api
+        do {
+            return try await withAuthorizedToken(for: account.id) { token in
+                let spaces = try await api.fetchChatSpaces(accessToken: token, pageSize: 50)
+                let recent = spaces
+                    .sorted { ($0.lastActiveTime ?? .distantPast) > ($1.lastActiveTime ?? .distantPast) }
+                    .prefix(25)
+                return try await Self.fetchUnreadChats(
+                    api: api,
+                    spaces: Array(recent),
+                    account: account,
+                    accessToken: token)
+            }
+        } catch is CancellationError {
+            return (0, [])
+        } catch {
+            logger.debug(
+                "Google Chat refresh skipped for \(account.email, privacy: .private): \(error.localizedDescription)")
+            return (0, [])
+        }
+    }
+
+    nonisolated private static func fetchUnreadChats(
+        api: any GmailAPI,
+        spaces: [GmailAPIParser.ChatSpace],
+        account: GmailAccount,
+        accessToken: String
+    ) async throws -> (Int, [GmailMessage]) {
+        guard !spaces.isEmpty else { return (0, []) }
+        let maxConcurrent = 5
+        return try await withThrowingTaskGroup(of: (GmailMessage, Int)?.self) { group in
+            var results: [(GmailMessage, Int)] = []
+            var nextIndex = 0
+
+            func enqueue(_ index: Int) {
+                let space = spaces[index]
+                group.addTask {
+                    do {
+                        let lastRead = try await api.fetchSpaceReadTime(
+                            spaceID: space.spaceID, accessToken: accessToken)
+                        if let lastRead, let active = space.lastActiveTime, active <= lastRead {
+                            return nil
+                        }
+                        if lastRead != nil, space.lastActiveTime == nil {
+                            return nil
+                        }
+                        let messages = try await api.fetchChatMessages(
+                            spaceID: space.spaceID, accessToken: accessToken, pageSize: 10)
+                        return GmailAPIParser.makeUnreadChatMessage(
+                            space: space,
+                            messages: messages,
+                            lastReadTime: lastRead,
+                            accountID: account.id,
+                            accountEmail: account.email)
+                    } catch GmailAPIClient.APIError.httpStatus(403),
+                        GmailAPIClient.APIError.httpStatus(404)
+                    {
+                        return nil
+                    }
+                }
+            }
+
+            while nextIndex < min(maxConcurrent, spaces.count) {
+                enqueue(nextIndex)
+                nextIndex += 1
+            }
+
+            while let item = try await group.next() {
+                if let item { results.append(item) }
+                if nextIndex < spaces.count {
+                    enqueue(nextIndex)
+                    nextIndex += 1
+                }
+            }
+
+            let totalUnread = results.reduce(0) { $0 + $1.1 }
+            let messages = results.map(\.0)
+            return (totalUnread, messages)
+        }
+    }
+
     private func shouldRefreshOnOpen() -> Bool {
         let now = clock()
         let latest = session.lastSyncedAt.values.max()
@@ -676,6 +787,7 @@ final class GmailCoordinator {
     private func syncMenuBar() {
         let shouldShow =
             settings.gmailEnabled && settings.gmailShowInMenuBar && !accounts.accounts.isEmpty
+            && totalUnreadCount > 0
         if shouldShow {
             if menuBarController == nil {
                 menuBarController = makeMenuBar(self)

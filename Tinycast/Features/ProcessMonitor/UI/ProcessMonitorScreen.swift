@@ -7,6 +7,7 @@ struct ProcessMonitorScreen: PaletteScreen {
     let openActions: () -> Void
 
     private let groups: [ProcessAppGroup]
+    private let flatProcesses: [ProcessEntry]
     let rows: [ProcessMonitorRow]
 
     private var metrics: InterfaceMetrics { core.settings.interfaceSize.metrics }
@@ -21,10 +22,18 @@ struct ProcessMonitorScreen: PaletteScreen {
         self.core = core
         self.vm = vm
         self.openActions = openActions
-        let grouped = session.groups(matching: vm.query, filter: vm.processMonitorFilter)
-        self.groups = grouped
-        self.rows = ProcessGrouping.rows(
-            from: grouped, collapsedGroupIDs: session.collapsedGroupIDs, query: vm.query)
+        if session.isGrouped {
+            let grouped = session.groups(matching: vm.query, filter: vm.processMonitorFilter)
+            self.groups = grouped
+            self.flatProcesses = []
+            self.rows = ProcessGrouping.rows(
+                from: grouped, collapsedGroupIDs: session.collapsedGroupIDs, query: vm.query)
+        } else {
+            let flat = session.flatProcesses(matching: vm.query, filter: vm.processMonitorFilter)
+            self.groups = []
+            self.flatProcesses = flat
+            self.rows = flat.map(ProcessMonitorRow.process)
+        }
     }
 
     var primaryActionTitle: String {
@@ -93,6 +102,10 @@ struct ProcessMonitorScreen: PaletteScreen {
             coordinator.refresh()
             return true
         }
+        if shortcut == .settings {
+            coordinator.openSettings()
+            return true
+        }
         guard let row = selectedRow(at: selection) else { return false }
         switch row {
         case .group(let group):
@@ -142,7 +155,9 @@ struct ProcessMonitorScreen: PaletteScreen {
             } else {
                 HStack(spacing: 0) {
                     ProcessMonitorList(
+                        isGrouped: session.isGrouped,
                         groups: groups,
+                        flatProcesses: flatProcesses,
                         collapsedGroupIDs: session.collapsedGroupIDs,
                         isSearching: isSearching,
                         selectedID: selected?.id,
@@ -357,24 +372,34 @@ private enum ProcessActionsMenu {
         filter: ProcessMonitorFilter,
         coordinator: ProcessMonitorCoordinator
     ) {
-        if let groupID, !isCollapsed {
+        if session.isGrouped {
+            if let groupID, !isCollapsed {
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Collapse Group"), systemImage: "chevron.right",
+                        startsSection: true
+                    ) { coordinator.toggleGroupCollapsed(groupID) })
+            }
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Collapse Group"), systemImage: "chevron.right",
-                    startsSection: true
-                ) { coordinator.toggleGroupCollapsed(groupID) })
+                    title: String(localized: "Collapse All Groups"),
+                    systemImage: "rectangle.compress.vertical",
+                    startsSection: groupID == nil || isCollapsed
+                ) { coordinator.collapseAllGroups(matching: query, filter: filter) })
+            if !session.collapsedGroupIDs.isEmpty {
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Expand All Groups"),
+                        systemImage: "rectangle.expand.vertical"
+                    ) { coordinator.expandAllGroups() })
+            }
         }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Collapse All Groups"), systemImage: "rectangle.compress.vertical",
-                startsSection: groupID == nil || isCollapsed
-            ) { coordinator.collapseAllGroups(matching: query, filter: filter) })
-        if !session.collapsedGroupIDs.isEmpty {
-            items.append(
-                PopoverMenuItem(
-                    title: String(localized: "Expand All Groups"), systemImage: "rectangle.expand.vertical"
-                ) { coordinator.expandAllGroups() })
-        }
+                title: String(localized: "Group by Application"),
+                systemImage: session.isGrouped ? "checkmark" : "rectangle.3.group",
+                startsSection: !session.isGrouped
+            ) { coordinator.toggleGrouping() })
 
         for (index, sort) in ProcessMonitorSort.allCases.enumerated() {
             items.append(
@@ -398,5 +423,10 @@ private enum ProcessActionsMenu {
                 title: String(localized: "Refresh"), systemImage: "arrow.clockwise",
                 shortcut: "⌘R"
             ) { coordinator.refresh() })
+        items.append(
+            PopoverMenuItem(
+                title: String(localized: "Process Monitor Settings…"), systemImage: "gearshape",
+                startsSection: true, shortcut: "⌥⌘,"
+            ) { coordinator.openSettings() })
     }
 }
